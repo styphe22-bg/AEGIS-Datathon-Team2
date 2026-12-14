@@ -1,0 +1,71 @@
+<!DOCTYPE html>
+<html lang="fr"><head><meta charset="utf-8"><title>Preuves AEGIS — RUN-DEMO-001</title>
+<style>
+body{font-family:system-ui,-apple-system,Segoe UI,Roboto,sans-serif;margin:0;color:#1d2433;background:#f6f7f9}
+main{max-width:1200px;margin:0 auto;padding:24px}
+h1{font-size:22px;margin:0 0 4px} h2{font-size:17px;margin:28px 0 8px;border-bottom:1px solid #dde1e7;padding-bottom:4px}
+.sub{color:#5b6475;font-size:13px}
+.cards{display:flex;gap:12px;flex-wrap:wrap;margin-top:16px}
+.card{background:#fff;border:1px solid #dde1e7;border-radius:8px;padding:12px 16px;min-width:150px}
+.card b{display:block;font-size:22px}
+.ok{color:#1a7f37}.ko{color:#c62828}.warn{color:#9a6700}
+table{border-collapse:collapse;width:100%;background:#fff;font-size:13px}
+th,td{border:1px solid #dde1e7;padding:5px 8px;text-align:left;vertical-align:top}
+th{background:#eef1f5}
+code{font-family:ui-monospace,Menlo,Consolas,monospace;font-size:12px;word-break:break-all}
+details{margin:6px 0} .pill{border-radius:10px;padding:1px 8px;font-size:12px;background:#eef1f5}
+.High{background:#fde2e1}.Medium{background:#fff1c2}.Low{background:#e3f2e6}
+</style></head><body><main>
+<h1>Paquet de preuves AEGIS — run RUN-DEMO-001</h1>
+<div class="sub">Version de preuves 1 · checklist 1.0.0 ·
+calculé le 2026-12-14T14:14:41+00:00</div>
+
+<div class="cards">
+  <div class="card">Complétude<b class="ok">100.0 %</b>107 / 107 éléments, seuil 95 %</div>
+  <div class="card">Statut du paquet<b class="ok">complet</b>0 élément(s) manquant(s)</div>
+  <div class="card">Acceptation (§7.2)<b class="ok">possible</b>0 bloquant(s)</div>
+  <div class="card">Alertes avec code motif et observations<b class="ok">100.0 %</b>2 / 2</div>
+  <div class="card">Exclusions<b>19</b>avec raison enregistrée</div>
+</div>
+
+<h2>Identité du run</h2>
+<table><thead><tr><th>Run</th><th>Début</th><th>Fin</th><th>Lancé par</th><th>Jeu</th><th>Rejeu de</th></tr></thead><tbody><tr><td>RUN-DEMO-001</td><td>2026-12-14T14:14:40+00:00</td><td>2026-12-14T14:14:40+00:00</td><td>pytest</td><td>test</td><td><span class='sub'>—</span></td></tr></tbody></table>
+
+<h2>Données d'entrée</h2>
+<table><thead><tr><th>Source BIS</th><th>Téléchargé le</th><th>Fichier source</th><th>SHA-256 source</th><th>Jeu utilisé</th><th>SHA-256 jeu</th><th>Version du schéma</th></tr></thead><tbody><tr><td>https://data.bis.org/topics/CREDIT_GAPS/data</td><td>2026-12-14</td><td>WS_TC_csv_flat.csv</td><td>b77ad2edf199a4b4479347afaf387d435a12480d0dc5b8e042c4c8991587d080</td><td>test.csv</td><td>2cf3d2a01eb1fae797e6e578242e79a31ec7d8d6f6074e6592c6e3408007d04f</td><td>reference.csv v1</td></tr></tbody></table>
+
+<h2>Bloquants et éléments manquants</h2>
+<p class='sub'>Aucun bloquant</p>
+<details ><summary>0 élément(s) manquant(s)</summary>
+<p class='sub'>Aucun élément manquant</p>
+</details>
+<h3>Alertes d'écart de preuve (AN08)</h3>
+<p class='sub'>Aucune alerte d&#x27;écart</p>
+
+<h2>Complétude par composante (annexe B)</h2>
+<table><thead><tr><th>Composante</th><th>Complets</th><th>Manquants</th><th>Exclus</th><th>Taux</th></tr></thead><tbody><tr><td>Run identity</td><td>4</td><td>0</td><td>0</td><td>100.0 %</td></tr><tr><td>Input evidence</td><td>8</td><td>0</td><td>0</td><td>100.0 %</td></tr><tr><td>Configuration</td><td>6</td><td>0</td><td>0</td><td>100.0 %</td></tr><tr><td>Model evidence</td><td>15</td><td>0</td><td>2</td><td>100.0 %</td></tr><tr><td>Execution evidence</td><td>37</td><td>0</td><td>0</td><td>100.0 %</td></tr><tr><td>Alert evidence</td><td>26</td><td>0</td><td>0</td><td>100.0 %</td></tr><tr><td>Review evidence</td><td>0</td><td>0</td><td>16</td><td>n/a</td></tr><tr><td>Output evidence</td><td>3</td><td>0</td><td>0</td><td>100.0 %</td></tr><tr><td>Reproducibility</td><td>2</td><td>0</td><td>1</td><td>100.0 %</td></tr><tr><td>Index of evidence files</td><td>6</td><td>0</td><td>0</td><td>100.0 %</td></tr></tbody></table>
+<details><summary>Exclusions et raisons (19)</summary>
+<table><thead><tr><th>Élément</th><th>Raison</th></tr></thead><tbody><tr><td>METHOD.random_seed[M1_RULES]</td><td>Méthode sans processus aléatoire : pas de graine (annexe B.1)</td></tr><tr><td>METHOD.random_seed[M2_MEDIAN_MAD]</td><td>Méthode sans processus aléatoire : pas de graine (annexe B.1)</td></tr><tr><td>REVIEW.reviewer_id[POINT_SPIKE-CRED_FR-2022-Q4]</td><td>Alerte encore au statut New : pas de décision à enregistrer (annexe B.1)</td></tr><tr><td>REVIEW.decided_at[POINT_SPIKE-CRED_FR-2022-Q4]</td><td>Alerte encore au statut New : pas de décision à enregistrer (annexe B.1)</td></tr><tr><td>REVIEW.reason[POINT_SPIKE-CRED_FR-2022-Q4]</td><td>Alerte encore au statut New : pas de décision à enregistrer (annexe B.1)</td></tr><tr><td>REVIEW.action[POINT_SPIKE-CRED_FR-2022-Q4]</td><td>Alerte encore au statut New : pas de décision à enregistrer (annexe B.1)</td></tr><tr><td>REVIEW.feedback_label[POINT_SPIKE-CRED_FR-2022-Q4]</td><td>Alerte encore au statut New : pas de décision à enregistrer (annexe B.1)</td></tr><tr><td>REVIEW.follow_up_owner[POINT_SPIKE-CRED_FR-2022-Q4]</td><td>Alerte encore au statut New : pas de décision à enregistrer (annexe B.1)</td></tr><tr><td>REVIEW.info_needed[POINT_SPIKE-CRED_FR-2022-Q4]</td><td>Alerte encore au statut New : pas de décision à enregistrer (annexe B.1)</td></tr><tr><td>REVIEW.target_review_date[POINT_SPIKE-CRED_FR-2022-Q4]</td><td>Alerte encore au statut New : pas de décision à enregistrer (annexe B.1)</td></tr><tr><td>REVIEW.reviewer_id[DUPLICATE-CRED_FR-2021-Q4]</td><td>Alerte encore au statut New : pas de décision à enregistrer (annexe B.1)</td></tr><tr><td>REVIEW.decided_at[DUPLICATE-CRED_FR-2021-Q4]</td><td>Alerte encore au statut New : pas de décision à enregistrer (annexe B.1)</td></tr><tr><td>REVIEW.reason[DUPLICATE-CRED_FR-2021-Q4]</td><td>Alerte encore au statut New : pas de décision à enregistrer (annexe B.1)</td></tr><tr><td>REVIEW.action[DUPLICATE-CRED_FR-2021-Q4]</td><td>Alerte encore au statut New : pas de décision à enregistrer (annexe B.1)</td></tr><tr><td>REVIEW.feedback_label[DUPLICATE-CRED_FR-2021-Q4]</td><td>Alerte encore au statut New : pas de décision à enregistrer (annexe B.1)</td></tr><tr><td>REVIEW.follow_up_owner[DUPLICATE-CRED_FR-2021-Q4]</td><td>Alerte encore au statut New : pas de décision à enregistrer (annexe B.1)</td></tr><tr><td>REVIEW.info_needed[DUPLICATE-CRED_FR-2021-Q4]</td><td>Alerte encore au statut New : pas de décision à enregistrer (annexe B.1)</td></tr><tr><td>REVIEW.target_review_date[DUPLICATE-CRED_FR-2021-Q4]</td><td>Alerte encore au statut New : pas de décision à enregistrer (annexe B.1)</td></tr><tr><td>REPRO.comparison</td><td>Run original : la comparaison est enregistrée dans le run rejoué</td></tr></tbody></table></details>
+
+<h2>Configuration et méthodes</h2>
+<table><thead><tr><th>Version du catalogue</th><th>Seuils</th><th>Pays</th><th>Séries</th></tr></thead><tbody><tr><td>1.0</td><td><code>{&quot;mad_z&quot;: 3.5}</code></td><td><code>[&quot;FR&quot;, &quot;DE&quot;]</code></td><td><code>[&quot;CRED_FR&quot;, &quot;CRED_DE&quot;]</code></td></tr></tbody></table>
+<p></p>
+<table><thead><tr><th>Méthode</th><th>Nom</th><th>Version</th><th>Réglages</th><th>Période d&#x27;apprentissage</th><th>Graine</th></tr></thead><tbody><tr><td>M1_RULES</td><td>Règles prédéfinies</td><td>1.0</td><td><code>{&quot;duplicates&quot;: true}</code></td><td>n/a (règles)</td><td><span class='sub'>—</span></td></tr><tr><td>M2_MEDIAN_MAD</td><td>Médiane et MAD</td><td>1.0</td><td><code>{&quot;mad_z&quot;: 3.5}</code></td><td>toutes les périodes de la série</td><td><span class='sub'>—</span></td></tr><tr><td>M3_ISOFOREST</td><td>Isolation Forest</td><td>1.0</td><td><code>{&quot;n_estimators&quot;: 100}</code></td><td>2021-Q1 à 2023-Q4</td><td>42</td></tr></tbody></table>
+
+<h2>Journal d'exécution</h2>
+<table><thead><tr><th>Étape</th><th>Statut</th><th>Début</th><th>Fin</th><th>Lignes</th><th>Avertissements</th><th>Échecs</th></tr></thead><tbody><tr><td>load</td><td>success</td><td>2026-12-14T14:14:40+00:00</td><td>2026-12-14T14:14:40+00:00</td><td>25</td><td><code>[]</code></td><td><code>[]</code></td></tr><tr><td>quality</td><td>success</td><td>2026-12-14T14:14:40+00:00</td><td>2026-12-14T14:14:40+00:00</td><td>25</td><td><code>[]</code></td><td><code>[]</code></td></tr><tr><td>detect</td><td>success</td><td>2026-12-14T14:14:40+00:00</td><td>2026-12-14T14:14:40+00:00</td><td>25</td><td><code>[]</code></td><td><code>[]</code></td></tr><tr><td>explain</td><td>success</td><td>2026-12-14T14:14:40+00:00</td><td>2026-12-14T14:14:40+00:00</td><td>2</td><td><code>[]</code></td><td><code>[]</code></td></tr><tr><td>review</td><td>success</td><td>2026-12-14T14:14:40+00:00</td><td>2026-12-14T14:14:40+00:00</td><td>0</td><td><code>[]</code></td><td><code>[]</code></td></tr></tbody></table>
+
+<h2>Résultats des contrôles qualité</h2>
+<table><thead><tr><th>Contrôle</th><th>Nom</th><th>Résultat</th><th>Sévérité</th><th>Lignes concernées</th></tr></thead><tbody><tr><td>DQ-01</td><td>Doublons</td><td>fail</td><td>High</td><td>1</td></tr><tr><td>DQ-02</td><td>Valeurs manquantes</td><td>pass</td><td>High</td><td>0</td></tr></tbody></table>
+
+<h2>Alertes et décisions (2)</h2>
+<table><thead><tr><th>Rang</th><th>Alerte</th><th>Pays</th><th>Période</th><th>Valeur</th><th>Méthode</th><th>Score</th><th>Seuil</th><th>Sévérité</th><th>Code motif</th><th>Explication</th><th>Statut</th><th>Relecteur</th><th>Motif de décision</th></tr></thead><tbody><tr><td>1</td><td>POINT_SPIKE-CRED_FR-2022-Q4</td><td>FR</td><td>2022-Q4</td><td>300.0</td><td>M2_MEDIAN_MAD</td><td>88.80795</td><td>3.5</td><td>High</td><td>POINT_SPIKE</td><td>La valeur 300.0 de FR en 2022-Q4 a un score de 88.80795, au-dessus de la limite 3.5. C&#x27;est un point à examiner, pas une erreur prouvée.</td><td>New</td><td><span class='sub'>—</span></td><td><span class='sub'>—</span></td></tr><tr><td>2</td><td>DUPLICATE-CRED_FR-2021-Q4</td><td>FR</td><td>2021-Q4</td><td>101.5</td><td>M1_RULES</td><td>1</td><td>1</td><td>High</td><td>DUPLICATE</td><td>La valeur 101.5 de FR en 2021-Q4 a un score de 1, au-dessus de la limite 1. C&#x27;est un point à examiner, pas une erreur prouvée.</td><td>New</td><td><span class='sub'>—</span></td><td><span class='sub'>—</span></td></tr></tbody></table>
+
+<h2>Rejeu</h2>
+<p class='sub'>Ce run n'est pas un rejeu.</p>
+
+<h2>Index des fichiers (manifeste)</h2>
+<table><thead><tr><th>Fichier</th><th>Format</th><th>Octets</th><th>SHA-256</th><th>Créé le</th></tr></thead><tbody><tr><td>alerts.json</td><td>JSON</td><td>1253</td><td>e429dcf90b4d93e6cb29cadeae87208484ac009a8b7ba49e6ea391942cc0b920</td><td>2026-12-14T14:14:40+00:00</td></tr><tr><td>config/config.yaml</td><td>YAML</td><td>96</td><td>9cb3c1516a4d55f6100c07dcc3000324d2785eb3e47c6205d00974a39f2eab5d</td><td>2026-12-14T14:14:19+00:00</td></tr><tr><td>config/controls.yaml</td><td>YAML</td><td>13</td><td>591e6974a182d5b31bf6eb7d59d9da4a282c0ae22f7ecef87a9ddee2cc341817</td><td>2026-12-14T14:14:19+00:00</td></tr><tr><td>environment.json</td><td>JSON</td><td>276</td><td>25b096894f9e273f76459f6912271529bffbbd0698b909633d623e6a03b72773</td><td>2026-12-14T14:14:40+00:00</td></tr><tr><td>evidence/completeness_v1.json</td><td>JSON</td><td>29263</td><td>24b9148ea1999aa46a38520586d5110775ea5ce3de9d81952dad8ca3aac7c843</td><td>2026-12-14T14:14:41+00:00</td></tr><tr><td>evidence/evidence_gap_alerts_v1.json</td><td>JSON</td><td>3</td><td>37517e5f3dc66819f61f5a7bb8ace1921282415f10551d2defa5c3eb0985b570</td><td>2026-12-14T14:14:41+00:00</td></tr><tr><td>evidence/report_v1.html</td><td>HTML</td><td>18</td><td>bf471115f20d8862693b4972ae9cebd9fe698fe4bea7efac2b6ace41e8e59a4e</td><td>2026-12-14T14:14:41+00:00</td></tr><tr><td>evidence/summary_v1.json</td><td>JSON</td><td>445</td><td>59adf16d9c3e8d6707c1fe2c9a138cfb2efd00f1920d2dd6ead474d12af9ad34</td><td>2026-12-14T14:14:41+00:00</td></tr><tr><td>input/source.json</td><td>JSON</td><td>517</td><td>f071cae6bee016590b28fcaa70e03ad6753a8866948a68029ef9688abe31b6f1</td><td>2026-12-14T14:14:40+00:00</td></tr><tr><td>input/test.csv</td><td>CSV</td><td>2056</td><td>2cf3d2a01eb1fae797e6e578242e79a31ec7d8d6f6074e6592c6e3408007d04f</td><td>2026-12-14T14:14:19+00:00</td></tr><tr><td>logs/steps.jsonl</td><td>JSON Lines</td><td>863</td><td>5b7d7ed4eb63d474f3405ecbd5cc548034a7565bc1d56392bc8424141cfced37</td><td>2026-12-14T14:14:40+00:00</td></tr><tr><td>model.json</td><td>JSON</td><td>814</td><td>2438082ae852884df9bfe71a291c3b209c43da3cf5613766d06c271188ae6b1f</td><td>2026-12-14T14:14:40+00:00</td></tr><tr><td>quality/checks.json</td><td>JSON</td><td>319</td><td>28eb854a1422c4cabe7f6a5f74df178b8e7159ba81617fd3169a6a52f9908537</td><td>2026-12-14T14:14:40+00:00</td></tr><tr><td>replay_instructions.md</td><td>Markdown</td><td>594</td><td>64a03c1896b593684964aac858ac10ef749cf2cf868d239ec905c130623cb60b</td><td>2026-12-14T14:14:41+00:00</td></tr><tr><td>reviews.jsonl</td><td>JSON Lines</td><td>0</td><td>e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855</td><td>2026-12-14T14:14:40+00:00</td></tr><tr><td>run.json</td><td>JSON</td><td>336</td><td>e7c88c5c039289a135c0c4b62fc31d2d1a7196b1c71f15203c1737f480f6f6e9</td><td>2026-12-14T14:14:40+00:00</td></tr></tbody></table>
+<p class="sub">Les empreintes SHA-256 permettent de détecter toute modification ultérieure ; elles ne l'empêchent pas.
+Vérification : <code>PYTHONPATH=src python -m aegis.evidence verify &lt;dossier du run&gt;</code></p>
+</main></body></html>

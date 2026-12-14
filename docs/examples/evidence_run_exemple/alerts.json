@@ -1,0 +1,46 @@
+{
+  "run_id": "RUN-DEMO-001",
+  "alerts": [
+    {
+      "series_id": "CRED_FR",
+      "country": "FR",
+      "period": "2022-Q4",
+      "value": 300.0,
+      "method": "M2_MEDIAN_MAD",
+      "score": 88.80795,
+      "threshold": 3.5,
+      "severity": "High",
+      "reason_code": "POINT_SPIKE",
+      "observations": {
+        "median": 102.5,
+        "mad": 1.5,
+        "n_periods": 13
+      },
+      "rank": 1,
+      "alert_id": "POINT_SPIKE-CRED_FR-2022-Q4",
+      "explanation": "La valeur 300.0 de FR en 2022-Q4 a un score de 88.80795, au-dessus de la limite 3.5. C'est un point à examiner, pas une erreur prouvée.",
+      "status": "New"
+    },
+    {
+      "series_id": "CRED_FR",
+      "country": "FR",
+      "period": "2021-Q4",
+      "value": 101.5,
+      "method": "M1_RULES",
+      "score": 1,
+      "threshold": 1,
+      "severity": "High",
+      "reason_code": "DUPLICATE",
+      "observations": {
+        "duplicate_key": [
+          "CRED_FR",
+          "2021-Q4"
+        ]
+      },
+      "rank": 2,
+      "alert_id": "DUPLICATE-CRED_FR-2021-Q4",
+      "explanation": "La valeur 101.5 de FR en 2021-Q4 a un score de 1, au-dessus de la limite 1. C'est un point à examiner, pas une erreur prouvée.",
+      "status": "New"
+    }
+  ]
+}

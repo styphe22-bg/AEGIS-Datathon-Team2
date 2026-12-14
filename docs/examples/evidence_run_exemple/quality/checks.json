@@ -1,0 +1,18 @@
+{
+  "checks": [
+    {
+      "control_id": "DQ-01",
+      "name": "Doublons",
+      "status": "fail",
+      "severity": "High",
+      "affected_count": 1
+    },
+    {
+      "control_id": "DQ-02",
+      "name": "Valeurs manquantes",
+      "status": "pass",
+      "severity": "High",
+      "affected_count": 0
+    }
+  ]
+}

@@ -1,0 +1,4 @@
+controls_version: '1.0'
+thresholds: {mad_z: 3.5}
+countries: [FR, DE]
+series: [CRED_FR, CRED_DE]
