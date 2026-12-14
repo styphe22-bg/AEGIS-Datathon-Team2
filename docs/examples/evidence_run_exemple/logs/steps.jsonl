@@ -1,0 +1,5 @@
+{"step": "load", "status": "success", "started_at": "2026-12-14T14:14:40+00:00", "ended_at": "2026-12-14T14:14:40+00:00", "row_count": 25, "warnings": [], "failures": []}
+{"step": "quality", "status": "success", "started_at": "2026-12-14T14:14:40+00:00", "ended_at": "2026-12-14T14:14:40+00:00", "row_count": 25, "warnings": [], "failures": []}
+{"step": "detect", "status": "success", "started_at": "2026-12-14T14:14:40+00:00", "ended_at": "2026-12-14T14:14:40+00:00", "row_count": 25, "warnings": [], "failures": []}
+{"step": "explain", "status": "success", "started_at": "2026-12-14T14:14:40+00:00", "ended_at": "2026-12-14T14:14:40+00:00", "row_count": 2, "warnings": [], "failures": []}
+{"step": "review", "status": "success", "started_at": "2026-12-14T14:14:40+00:00", "ended_at": "2026-12-14T14:14:40+00:00", "row_count": 0, "warnings": [], "failures": []}

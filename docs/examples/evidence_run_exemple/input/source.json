@@ -1,0 +1,15 @@
+{
+  "source_url": "https://data.bis.org/topics/CREDIT_GAPS/data",
+  "download_date": "2026-12-14",
+  "source_file_name": "WS_TC_csv_flat.csv",
+  "source_sha256": "b77ad2edf199a4b4479347afaf387d435a12480d0dc5b8e042c4c8991587d080",
+  "dataset_file": "test.csv",
+  "dataset_sha256": "2cf3d2a01eb1fae797e6e578242e79a31ec7d8d6f6074e6592c6e3408007d04f",
+  "dataset_role": "test",
+  "schema_version": "reference.csv v1",
+  "structure_checks": {
+    "required_columns": "pass",
+    "types": "pass",
+    "row_count": 25
+  }
+}
