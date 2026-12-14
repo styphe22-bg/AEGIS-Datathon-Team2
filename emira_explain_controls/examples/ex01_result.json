@@ -1,0 +1,18 @@
+{
+  "control_id": "EX-01",
+  "run_id": "RUN-EXAMPLE",
+  "result": "PASS",
+  "alerts": 9,
+  "complete": 9,
+  "incomplete": 0,
+  "compliance_pct": 100.0,
+  "short_versions_used": 0,
+  "failures": [],
+  "input_sha256": "971ac643d0240a2de6a3afb2f1a3d4f06e39d30bbea9a9bf5d8964891e9b6152",
+  "catalogue_version": "CC-1.2-T2.2",
+  "catalogue_sha256": "6475a09c2e8eefcf33022c652a02db4a57e5e487d25bd16e0f5af3900ddda710",
+  "template_version": "2.0",
+  "max_words": 80,
+  "error_register_used": false,
+  "generated_at": "2026-12-14T14:24:32+00:00"
+}
