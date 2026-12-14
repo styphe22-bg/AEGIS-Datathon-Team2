@@ -1,0 +1,19 @@
+[
+  {
+    "file": "WS_TC_csv_flat.zip",
+    "csv": "WS_TC_csv_flat.csv",
+    "source": "https://data.bis.org/static/bulk/WS_TC_csv_flat.zip",
+    "retrieved_utc": "2026-12-14T14:39:54.3596372Z",
+    "sha256": "B63B150DDA1A9D84F30B398F0BBF2C2CA2BF785E987BD69FAFE8D1F741526713",
+    "bytes": 1823953
+  },
+  {
+    "file": "WS_CREDIT_GAP_csv_flat.zip",
+    "csv": "WS_CREDIT_GAP_csv_flat.csv",
+    "source": "https://data.bis.org/static/bulk/WS_CREDIT_GAP_csv_flat.zip",
+    "retrieved_utc": "2026-12-14T14:42:21.7092304Z",
+    "sha256": "3C46CD659A72C50E208F90C92819614E6EA2B2A5218101996C5EF47FF8D415B7",
+    "bytes": 255277
+  }
+]
+
