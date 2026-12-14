@@ -1,0 +1,19 @@
+{
+  "reference_filename": "bis_reference_6countries.csv",
+  "reference_path": "data/reference/bis_reference_6countries.csv",
+  "sha256": "0f87c59513c45addab4a34c6ac6f995ad1e20ba6e57420999e149d0fd7485faf",
+  "countries": [
+    "DE",
+    "ES",
+    "FR",
+    "GB",
+    "JP",
+    "US"
+  ],
+  "n_countries": 6,
+  "min_quarters_per_series": 111,
+  "total_rows": 5136,
+  "total_series": 24,
+  "created_date": "2026-12-14",
+  "note": "Unmodified reference dataset derived from BIS raw files; keep untouched."
+}
