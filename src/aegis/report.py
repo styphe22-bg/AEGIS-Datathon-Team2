@@ -20,13 +20,13 @@ h1{font-size:22px;margin:0 0 4px} h2{font-size:17px;margin:28px 0 8px;border-bot
 .cards{display:flex;gap:12px;flex-wrap:wrap;margin-top:16px}
 .card{background:#fff;border:1px solid #dde1e7;border-radius:8px;padding:12px 16px;min-width:150px}
 .card b{display:block;font-size:22px}
-.ok{color:#1a7f37}.ko{color:#c62828}.warn{color:#9a6700}
+.ok{color:#1a7f37}.ko{color:#c62828}.warn{color:#6d28d9}
 table{border-collapse:collapse;width:100%;background:#fff;font-size:13px}
 th,td{border:1px solid #dde1e7;padding:5px 8px;text-align:left;vertical-align:top}
 th{background:#eef1f5}
 code{font-family:ui-monospace,Menlo,Consolas,monospace;font-size:12px;word-break:break-all}
 details{margin:6px 0} .pill{border-radius:10px;padding:1px 8px;font-size:12px;background:#eef1f5}
-.High{background:#fde2e1}.Medium{background:#fff1c2}.Low{background:#e3f2e6}
+.High{background:#fde2e1}.Medium{background:#ede9fe}.Low{background:#e3f2e6}
 """
 
 
