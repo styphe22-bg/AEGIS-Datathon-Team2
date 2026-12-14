@@ -1,0 +1,20 @@
+[
+  {
+    "dataset_name": "BIS Credit-to-GDP gaps",
+    "raw_filename": "WS_CREDIT_GAP_csv_flat.csv",
+    "raw_path": "data/raw/WS_CREDIT_GAP_csv_flat.csv",
+    "portal_url": "https://data.bis.org/topics/CREDIT_GAPS",
+    "download_date": "2026-12-14",
+    "sha256": "09a52c79e482b29f35f67228307e2df7fc2e251b6832e61ada742a92bcabfa62",
+    "size_bytes": 6576955
+  },
+  {
+    "dataset_name": "BIS Credit to the non-financial sector (Total credit)",
+    "raw_filename": "WS_TC_csv_flat.csv",
+    "raw_path": "data/raw/WS_TC_csv_flat.csv",
+    "portal_url": "https://data.bis.org/topics/TOTAL_CREDIT",
+    "download_date": "2026-12-14",
+    "sha256": "d26c052dd7722fb4cb720b8ff3fbea8f114d6d698c8d5deeb9c2ce7233af4c15",
+    "size_bytes": 74916212
+  }
+]
