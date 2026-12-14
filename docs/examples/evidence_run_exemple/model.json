@@ -1,0 +1,37 @@
+{
+  "code_version": "git:abc1234",
+  "random_seed": 42,
+  "methods": [
+    {
+      "method_id": "M1_RULES",
+      "name": "Règles prédéfinies",
+      "version": "1.0",
+      "settings": {
+        "duplicates": true
+      },
+      "training_period": "n/a (règles)",
+      "uses_random": false
+    },
+    {
+      "method_id": "M2_MEDIAN_MAD",
+      "name": "Médiane et MAD",
+      "version": "1.0",
+      "settings": {
+        "mad_z": 3.5
+      },
+      "training_period": "toutes les périodes de la série",
+      "uses_random": false
+    },
+    {
+      "method_id": "M3_ISOFOREST",
+      "name": "Isolation Forest",
+      "version": "1.0",
+      "settings": {
+        "n_estimators": 100
+      },
+      "training_period": "2021-Q1 à 2023-Q4",
+      "uses_random": true,
+      "random_seed": 42
+    }
+  ]
+}

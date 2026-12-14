@@ -1,0 +1,24 @@
+{
+  "computed_at": "2026-12-14T14:14:41+00:00",
+  "input_rows": 25,
+  "alert_count": 2,
+  "reviewed_count": 0,
+  "alerts_by_severity": {
+    "High": 2
+  },
+  "alerts_by_status": {
+    "new": 2,
+    "confirmed anomaly": 0,
+    "expected movement": 0,
+    "false positive": 0,
+    "deferred": 0
+  },
+  "alerts_by_reason_code": {
+    "POINT_SPIKE": 1,
+    "DUPLICATE": 1
+  },
+  "alerts_by_method": {
+    "M2_MEDIAN_MAD": 1,
+    "M1_RULES": 1
+  }
+}
