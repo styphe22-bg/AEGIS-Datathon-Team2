@@ -1,0 +1,18 @@
+{
+  "reference.csv": {
+    "source_url": "https://data.bis.org/bulkdownload",
+    "download_date": "2026-12-09",
+    "source_file_name": "reference rebuilt from the AEGIS prototype v1.8 data",
+    "source_sha256": "f06332082aca1476f88c28cbbad3235ae80cfded7e075accbd122f851e41ade8",
+    "dataset_sha256": "f06332082aca1476f88c28cbbad3235ae80cfded7e075accbd122f851e41ade8",
+    "dataset_role": "reference"
+  },
+  "test.csv": {
+    "source_url": "https://data.bis.org/bulkdownload",
+    "download_date": "2026-12-09",
+    "source_file_name": "test copy embedded in the AEGIS prototype v1.8",
+    "source_sha256": "c2fb8c17c90591ae17be730727d63029f8a3e47ec23c78deec8d10f83d96a23a",
+    "dataset_sha256": "c2fb8c17c90591ae17be730727d63029f8a3e47ec23c78deec8d10f83d96a23a",
+    "dataset_role": "test"
+  }
+}
