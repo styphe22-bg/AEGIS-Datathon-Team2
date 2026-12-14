@@ -1,0 +1,12 @@
+# Runtime dependencies of detect.py and detect_cusum.py (AN04 needs only pandas and numpy)
+pandas>=3.0.5,<4
+numpy>=2.5.3,<3
+# ML detector (detect_ml.py, optional: detect.py works without it)
+scikit-learn>=1.10,<2
+# Test dependency
+pytest>=9.1.1,<10
+# Verified combinations (35/35 tests, identical alerts.json SHA-256):
+#   Python 3.13.18 + pandas 3.0.5 + numpy 2.5.3 + pytest 9.1.1
+#   Python 3.13.18 + pandas 3.1.2 + numpy 2.5.5 + pytest 9.2.0
+# V1.1 verified: Python 3.13.18 + pandas 3.1.2 + numpy 2.5.5 + scikit-learn 1.10.0 + pytest 9.2.0
+# V1.2 verified: Python 3.13.18 + pandas 3.1.2 + numpy 2.5.5 + scikit-learn 1.10.0 + pytest 9.2.0 (72 tests)

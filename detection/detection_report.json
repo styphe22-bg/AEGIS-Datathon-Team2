@@ -1,0 +1,1083 @@
+{
+  "run_id": "RUN-DEMO-001",
+  "engine": "aegis.detect",
+  "engine_version": "1.0.0",
+  "library_versions": {
+    "python": "3.13.18",
+    "pandas": "3.1.2",
+    "numpy": "2.5.5"
+  },
+  "config": {
+    "column_mapping": {
+      "series_id": "series_id",
+      "country": "country",
+      "period": "period",
+      "value": "value"
+    },
+    "optional_key_columns": [
+      "dataset",
+      "measure",
+      "unit",
+      "frequency"
+    ],
+    "missing_periods": {
+      "expected_start": "2014-Q1",
+      "expected_end": "2024-Q4",
+      "series_start": {},
+      "series_end": {},
+      "alert_on_missing_value": true,
+      "severity_default": "Medium",
+      "severity_last_required": "High"
+    },
+    "duplicates": {
+      "severity": "High"
+    },
+    "point_spikes": {
+      "window": 20,
+      "min_history": 8,
+      "threshold": 3.5,
+      "high_from": 6.0,
+      "transform_by_measure": {
+        "ratio": "diff"
+      },
+      "default_transform": "log",
+      "dispersion_floor": {
+        "log": 0.0,
+        "diff": 0.0
+      },
+      "merge_reversals": true,
+      "reversal_ratio_range": [
+        0.5,
+        2.0
+      ]
+    },
+    "ranking": {
+      "type_order": [
+        "AN01",
+        "AN02",
+        "AN03",
+        "AN04",
+        "ML01"
+      ]
+    },
+    "_comment": "Synthetic demo profile. Thresholds are initial technical assumptions, not SG regulatory thresholds.",
+    "cusum": {
+      "enabled": true,
+      "window": 20,
+      "min_history": 12,
+      "k": 2.0,
+      "h": 8.0,
+      "min_duration": 2,
+      "high_from_duration": 4,
+      "max_duration": 12,
+      "end_frac": 0.5,
+      "transform_by_measure": {
+        "ratio": "diff"
+      },
+      "default_transform": "log"
+    }
+  },
+  "input_issues": {
+    "key_columns": [
+      "series_id",
+      "country",
+      "dataset",
+      "measure",
+      "unit",
+      "frequency"
+    ],
+    "rows_in": 176,
+    "invalid_periods": [],
+    "non_numeric_values": [],
+    "non_finite_values": [],
+    "empty_series_id": []
+  },
+  "alert_counts": {
+    "AN01": 0,
+    "AN02": 0,
+    "AN03": 8,
+    "AN04": 2
+  },
+  "alerts": [
+    {
+      "alert_id": "RUN-DEMO-001-AN03-CREDIT_FR-2020Q1",
+      "run_id": "RUN-DEMO-001",
+      "anomaly_type": "AN03",
+      "control_id": "DT-01",
+      "reason_code": "POINT_SPIKE",
+      "series_id": "CREDIT_FR",
+      "country": "FR",
+      "period": "2020-Q1",
+      "observed_value": 3129.59,
+      "method": "Rolling robust MAD score on quarter-on-quarter changes",
+      "method_version": "1.0.0",
+      "score": 94.6686,
+      "threshold": 3.5,
+      "severity": "High",
+      "rank": 1,
+      "expected_range": [
+        3741.725114,
+        3793.40206
+      ],
+      "factors": {
+        "direction": "drop",
+        "signed_score": -94.6686,
+        "transform": "log",
+        "change_formula": "ln(v_t / v_t-1)",
+        "previous_period": "2019-Q4",
+        "previous_value": 3728.12,
+        "observed_change": -0.17500208,
+        "historical_window": 20,
+        "history_count": 20,
+        "history_from": "2015-Q1",
+        "history_to": "2019-Q4",
+        "historical_median": 0.01050093,
+        "mad": 0.00132166,
+        "robust_spread": 0.0019595,
+        "dispersion_floor": 0.0,
+        "floor_applied": false,
+        "high_from": 6.0,
+        "expected_range_meaning": "level range for which |score| <= threshold, given the previous value",
+        "reversal_next_period": null,
+        "score_meaning": "absolute robust score (number of robust spreads from the historical median); not a probability, not proof of an error"
+      },
+      "evidence_links": [],
+      "review_status": "New",
+      "series_dimensions": {
+        "series_id": "CREDIT_FR",
+        "country": "FR",
+        "dataset": "SYNTHETIC_CREDIT",
+        "measure": "credit",
+        "unit": "USD bn",
+        "frequency": "Q"
+      }
+    },
+    {
+      "alert_id": "RUN-DEMO-001-AN03-CREDIT_FR-2019Q1",
+      "run_id": "RUN-DEMO-001",
+      "anomaly_type": "AN03",
+      "control_id": "DT-01",
+      "reason_code": "POINT_SPIKE",
+      "series_id": "CREDIT_FR",
+      "country": "FR",
+      "period": "2019-Q1",
+      "observed_value": 3623.47,
+      "method": "Rolling robust MAD score on quarter-on-quarter changes",
+      "method_version": "1.0.0",
+      "score": 63.4149,
+      "threshold": 3.5,
+      "severity": "High",
+      "rank": 2,
+      "expected_range": [
+        2990.431501,
+        3051.106793
+      ],
+      "factors": {
+        "direction": "spike",
+        "signed_score": 63.4149,
+        "transform": "log",
+        "change_formula": "ln(v_t / v_t-1)",
+        "previous_period": "2018-Q4",
+        "previous_value": 2988.73,
+        "observed_change": 0.19258358,
+        "historical_window": 20,
+        "history_count": 19,
+        "history_from": "2014-Q2",
+        "history_to": "2018-Q4",
+        "historical_median": 0.0106125,
+        "mad": 0.00193547,
+        "robust_spread": 0.00286953,
+        "dispersion_floor": 0.0,
+        "floor_applied": false,
+        "high_from": 6.0,
+        "expected_range_meaning": "level range for which |score| <= threshold, given the previous value",
+        "reversal_next_period": null,
+        "score_meaning": "absolute robust score (number of robust spreads from the historical median); not a probability, not proof of an error"
+      },
+      "evidence_links": [],
+      "review_status": "New",
+      "series_dimensions": {
+        "series_id": "CREDIT_FR",
+        "country": "FR",
+        "dataset": "SYNTHETIC_CREDIT",
+        "measure": "credit",
+        "unit": "USD bn",
+        "frequency": "Q"
+      }
+    },
+    {
+      "alert_id": "RUN-DEMO-001-AN03-RATIO_DE-2022Q2",
+      "run_id": "RUN-DEMO-001",
+      "anomaly_type": "AN03",
+      "control_id": "DT-01",
+      "reason_code": "POINT_SPIKE",
+      "series_id": "RATIO_DE",
+      "country": "DE",
+      "period": "2022-Q2",
+      "observed_value": 98.61,
+      "method": "Rolling robust MAD score on quarter-on-quarter changes",
+      "method_version": "1.0.0",
+      "score": 44.8536,
+      "threshold": 3.5,
+      "severity": "High",
+      "rank": 3,
+      "expected_range": [
+        72.085033,
+        75.924967
+      ],
+      "factors": {
+        "direction": "spike",
+        "signed_score": 44.8536,
+        "transform": "diff",
+        "change_formula": "v_t - v_t-1",
+        "previous_period": "2022-Q1",
+        "previous_value": 73.96,
+        "observed_change": 24.65,
+        "historical_window": 20,
+        "history_count": 20,
+        "history_from": "2017-Q2",
+        "history_to": "2022-Q1",
+        "historical_median": 0.045,
+        "mad": 0.37,
+        "robust_spread": 0.548562,
+        "dispersion_floor": 0.0,
+        "floor_applied": false,
+        "high_from": 6.0,
+        "expected_range_meaning": "level range for which |score| <= threshold, given the previous value",
+        "reversal_next_period": null,
+        "score_meaning": "absolute robust score (number of robust spreads from the historical median); not a probability, not proof of an error"
+      },
+      "evidence_links": [],
+      "review_status": "New",
+      "series_dimensions": {
+        "series_id": "RATIO_DE",
+        "country": "DE",
+        "dataset": "SYNTHETIC_CREDIT",
+        "measure": "ratio",
+        "unit": "% of GDP",
+        "frequency": "Q"
+      }
+    },
+    {
+      "alert_id": "RUN-DEMO-001-AN03-RATIO_DE-2021Q2",
+      "run_id": "RUN-DEMO-001",
+      "anomaly_type": "AN03",
+      "control_id": "DT-01",
+      "reason_code": "POINT_SPIKE",
+      "series_id": "RATIO_DE",
+      "country": "DE",
+      "period": "2021-Q2",
+      "observed_value": 73.82,
+      "method": "Rolling robust MAD score on quarter-on-quarter changes",
+      "method_version": "1.0.0",
+      "score": 39.3373,
+      "threshold": 3.5,
+      "severity": "High",
+      "rank": 4,
+      "expected_range": [
+        96.135578,
+        100.494422
+      ],
+      "factors": {
+        "direction": "drop",
+        "signed_score": -39.3373,
+        "transform": "diff",
+        "change_formula": "v_t - v_t-1",
+        "previous_period": "2021-Q1",
+        "previous_value": 98.24,
+        "observed_change": -24.42,
+        "historical_window": 20,
+        "history_count": 20,
+        "history_from": "2016-Q2",
+        "history_to": "2021-Q1",
+        "historical_median": 0.075,
+        "mad": 0.42,
+        "robust_spread": 0.622692,
+        "dispersion_floor": 0.0,
+        "floor_applied": false,
+        "high_from": 6.0,
+        "expected_range_meaning": "level range for which |score| <= threshold, given the previous value",
+        "reversal_next_period": null,
+        "score_meaning": "absolute robust score (number of robust spreads from the historical median); not a probability, not proof of an error"
+      },
+      "evidence_links": [],
+      "review_status": "New",
+      "series_dimensions": {
+        "series_id": "RATIO_DE",
+        "country": "DE",
+        "dataset": "SYNTHETIC_CREDIT",
+        "measure": "ratio",
+        "unit": "% of GDP",
+        "frequency": "Q"
+      }
+    },
+    {
+      "alert_id": "RUN-DEMO-001-AN03-RATIO_FR-2020Q3",
+      "run_id": "RUN-DEMO-001",
+      "anomaly_type": "AN03",
+      "control_id": "DT-01",
+      "reason_code": "POINT_SPIKE",
+      "series_id": "RATIO_FR",
+      "country": "FR",
+      "period": "2020-Q3",
+      "observed_value": 141.6,
+      "method": "Rolling robust MAD score on quarter-on-quarter changes",
+      "method_version": "1.0.0",
+      "score": 16.1445,
+      "threshold": 3.5,
+      "severity": "High",
+      "rank": 5,
+      "expected_range": [
+        130.241251,
+        134.288749
+      ],
+      "factors": {
+        "direction": "spike",
+        "signed_score": 16.1445,
+        "transform": "diff",
+        "change_formula": "v_t - v_t-1",
+        "previous_period": "2020-Q2",
+        "previous_value": 132.17,
+        "observed_change": 9.43,
+        "historical_window": 20,
+        "history_count": 20,
+        "history_from": "2015-Q3",
+        "history_to": "2020-Q2",
+        "historical_median": 0.095,
+        "mad": 0.39,
+        "robust_spread": 0.578214,
+        "dispersion_floor": 0.0,
+        "floor_applied": false,
+        "high_from": 6.0,
+        "expected_range_meaning": "level range for which |score| <= threshold, given the previous value",
+        "reversal_next_period": {
+          "period": "2020-Q4",
+          "signed_score": -14.1884,
+          "observed_change": -8.74
+        },
+        "score_meaning": "absolute robust score (number of robust spreads from the historical median); not a probability, not proof of an error"
+      },
+      "evidence_links": [],
+      "review_status": "New",
+      "series_dimensions": {
+        "series_id": "RATIO_FR",
+        "country": "FR",
+        "dataset": "SYNTHETIC_CREDIT",
+        "measure": "ratio",
+        "unit": "% of GDP",
+        "frequency": "Q"
+      }
+    },
+    {
+      "alert_id": "RUN-DEMO-001-AN04-CREDIT_FR-2019Q1",
+      "run_id": "RUN-DEMO-001",
+      "anomaly_type": "AN04",
+      "control_id": "DT-01",
+      "reason_code": "PERSISTENT_SHIFT",
+      "series_id": "CREDIT_FR",
+      "country": "FR",
+      "period": "2019-Q1",
+      "observed_value": 3623.47,
+      "method": "Page CUSUM on robust-standardised quarterly changes + level persistence",
+      "method_version": "1.0.0",
+      "score": 62.6846,
+      "threshold": 8.0,
+      "severity": "High",
+      "rank": 6,
+      "expected_range": [
+        3003.330946,
+        3038.002149
+      ],
+      "factors": {
+        "direction": "up",
+        "transform": "log",
+        "shift_start": "2019-Q1",
+        "shift_end": "2019-Q4",
+        "last_shifted_period": "2019-Q4",
+        "duration_quarters": 4,
+        "ongoing": false,
+        "ended_reason": "returned",
+        "shift_pct": 19.8,
+        "shift_abs": null,
+        "level_deviation": 0.180653,
+        "before_period": "2018-Q4",
+        "before_value": 2988.73,
+        "after_values": [
+          {
+            "period": "2019-Q1",
+            "value": 3623.47
+          },
+          {
+            "period": "2019-Q2",
+            "value": 3659.29
+          },
+          {
+            "period": "2019-Q3",
+            "value": 3694.32
+          },
+          {
+            "period": "2019-Q4",
+            "value": 3728.12
+          }
+        ],
+        "cusum_peak": 62.6846,
+        "k": 2.0,
+        "h": 8.0,
+        "reference_median_change": 0.0106125,
+        "reference_robust_spread": 0.00286953,
+        "reference_from": "2014-Q2",
+        "reference_to": "2018-Q4",
+        "reference_count": 19,
+        "min_duration": 2,
+        "high_from_duration": 4,
+        "max_duration": 12,
+        "expected_range_meaning": "level range for the first shifted quarter: previous value moved by the reference median change +/- k robust spreads",
+        "score_meaning": "largest CUSUM statistic reached (robust-spread units, threshold h); not a probability, not proof of an error",
+        "also_flagged_by_an03": true,
+        "linked_an03_alert_ids": [
+          "RUN-DEMO-001-AN03-CREDIT_FR-2019Q1",
+          "RUN-DEMO-001-AN03-CREDIT_FR-2020Q1"
+        ]
+      },
+      "evidence_links": [],
+      "review_status": "New",
+      "series_dimensions": {
+        "series_id": "CREDIT_FR",
+        "country": "FR",
+        "dataset": "SYNTHETIC_CREDIT",
+        "measure": "credit",
+        "unit": "USD bn",
+        "frequency": "Q"
+      }
+    },
+    {
+      "alert_id": "RUN-DEMO-001-AN04-RATIO_DE-2021Q2",
+      "run_id": "RUN-DEMO-001",
+      "anomaly_type": "AN04",
+      "control_id": "DT-01",
+      "reason_code": "PERSISTENT_SHIFT",
+      "series_id": "RATIO_DE",
+      "country": "DE",
+      "period": "2021-Q2",
+      "observed_value": 73.82,
+      "method": "Page CUSUM on robust-standardised quarterly changes + level persistence",
+      "method_version": "1.0.0",
+      "score": 37.4657,
+      "threshold": 8.0,
+      "severity": "High",
+      "rank": 7,
+      "expected_range": [
+        97.069616,
+        99.560384
+      ],
+      "factors": {
+        "direction": "down",
+        "transform": "diff",
+        "shift_start": "2021-Q2",
+        "shift_end": "2022-Q1",
+        "last_shifted_period": "2022-Q1",
+        "duration_quarters": 4,
+        "ongoing": false,
+        "ended_reason": "returned",
+        "shift_pct": null,
+        "shift_abs": -24.49,
+        "level_deviation": -24.49,
+        "before_period": "2021-Q1",
+        "before_value": 98.24,
+        "after_values": [
+          {
+            "period": "2021-Q2",
+            "value": 73.82
+          },
+          {
+            "period": "2021-Q3",
+            "value": 73.96
+          },
+          {
+            "period": "2021-Q4",
+            "value": 73.98
+          },
+          {
+            "period": "2022-Q1",
+            "value": 73.96
+          }
+        ],
+        "cusum_peak": 37.4657,
+        "k": 2.0,
+        "h": 8.0,
+        "reference_median_change": 0.075,
+        "reference_robust_spread": 0.622692,
+        "reference_from": "2016-Q2",
+        "reference_to": "2021-Q1",
+        "reference_count": 20,
+        "min_duration": 2,
+        "high_from_duration": 4,
+        "max_duration": 12,
+        "expected_range_meaning": "level range for the first shifted quarter: previous value moved by the reference median change +/- k robust spreads",
+        "score_meaning": "largest CUSUM statistic reached (robust-spread units, threshold h); not a probability, not proof of an error",
+        "also_flagged_by_an03": true,
+        "linked_an03_alert_ids": [
+          "RUN-DEMO-001-AN03-RATIO_DE-2021Q2",
+          "RUN-DEMO-001-AN03-RATIO_DE-2022Q2"
+        ]
+      },
+      "evidence_links": [],
+      "review_status": "New",
+      "series_dimensions": {
+        "series_id": "RATIO_DE",
+        "country": "DE",
+        "dataset": "SYNTHETIC_CREDIT",
+        "measure": "ratio",
+        "unit": "% of GDP",
+        "frequency": "Q"
+      }
+    },
+    {
+      "alert_id": "RUN-DEMO-001-AN03-CREDIT_FR-2024Q1",
+      "run_id": "RUN-DEMO-001",
+      "anomaly_type": "AN03",
+      "control_id": "DT-01",
+      "reason_code": "POINT_SPIKE",
+      "series_id": "CREDIT_FR",
+      "country": "FR",
+      "period": "2024-Q1",
+      "observed_value": 3688.24,
+      "method": "Rolling robust MAD score on quarter-on-quarter changes",
+      "method_version": "1.0.0",
+      "score": 4.3244,
+      "threshold": 3.5,
+      "severity": "Medium",
+      "rank": 8,
+      "expected_range": [
+        3634.037968,
+        3682.491184
+      ],
+      "factors": {
+        "direction": "spike",
+        "signed_score": 4.3244,
+        "transform": "log",
+        "change_formula": "ln(v_t / v_t-1)",
+        "previous_period": "2023-Q4",
+        "previous_value": 3622.62,
+        "observed_change": 0.01795186,
+        "historical_window": 20,
+        "history_count": 20,
+        "history_from": "2019-Q1",
+        "history_to": "2023-Q4",
+        "historical_median": 0.00976943,
+        "mad": 0.00127624,
+        "robust_spread": 0.00189215,
+        "dispersion_floor": 0.0,
+        "floor_applied": false,
+        "high_from": 6.0,
+        "expected_range_meaning": "level range for which |score| <= threshold, given the previous value",
+        "reversal_next_period": null,
+        "score_meaning": "absolute robust score (number of robust spreads from the historical median); not a probability, not proof of an error"
+      },
+      "evidence_links": [],
+      "review_status": "New",
+      "series_dimensions": {
+        "series_id": "CREDIT_FR",
+        "country": "FR",
+        "dataset": "SYNTHETIC_CREDIT",
+        "measure": "credit",
+        "unit": "USD bn",
+        "frequency": "Q"
+      }
+    },
+    {
+      "alert_id": "RUN-DEMO-001-AN03-CREDIT_FR-2022Q2",
+      "run_id": "RUN-DEMO-001",
+      "anomaly_type": "AN03",
+      "control_id": "DT-01",
+      "reason_code": "POINT_SPIKE",
+      "series_id": "CREDIT_FR",
+      "country": "FR",
+      "period": "2022-Q2",
+      "observed_value": 3438.31,
+      "method": "Rolling robust MAD score on quarter-on-quarter changes",
+      "method_version": "1.0.0",
+      "score": 4.1254,
+      "threshold": 3.5,
+      "severity": "Medium",
+      "rank": 9,
+      "expected_range": [
+        3442.158476,
+        3485.531867
+      ],
+      "factors": {
+        "direction": "drop",
+        "signed_score": -4.1254,
+        "transform": "log",
+        "change_formula": "ln(v_t / v_t-1)",
+        "previous_period": "2022-Q1",
+        "previous_value": 3429.14,
+        "observed_change": 0.00267057,
+        "historical_window": 20,
+        "history_count": 20,
+        "history_from": "2017-Q2",
+        "history_to": "2022-Q1",
+        "historical_median": 0.01005019,
+        "mad": 0.00120656,
+        "robust_spread": 0.00178884,
+        "dispersion_floor": 0.0,
+        "floor_applied": false,
+        "high_from": 6.0,
+        "expected_range_meaning": "level range for which |score| <= threshold, given the previous value",
+        "reversal_next_period": null,
+        "score_meaning": "absolute robust score (number of robust spreads from the historical median); not a probability, not proof of an error"
+      },
+      "evidence_links": [],
+      "review_status": "New",
+      "series_dimensions": {
+        "series_id": "CREDIT_FR",
+        "country": "FR",
+        "dataset": "SYNTHETIC_CREDIT",
+        "measure": "credit",
+        "unit": "USD bn",
+        "frequency": "Q"
+      }
+    },
+    {
+      "alert_id": "RUN-DEMO-001-AN03-CREDIT_FR-2021Q3",
+      "run_id": "RUN-DEMO-001",
+      "anomaly_type": "AN03",
+      "control_id": "DT-01",
+      "reason_code": "POINT_SPIKE",
+      "series_id": "CREDIT_FR",
+      "country": "FR",
+      "period": "2021-Q3",
+      "observed_value": 3351.82,
+      "method": "Rolling robust MAD score on quarter-on-quarter changes",
+      "method_version": "1.0.0",
+      "score": 3.9191,
+      "threshold": 3.5,
+      "severity": "Medium",
+      "rank": 10,
+      "expected_range": [
+        3315.41943,
+        3349.753072
+      ],
+      "factors": {
+        "direction": "spike",
+        "signed_score": 3.9191,
+        "transform": "log",
+        "change_formula": "ln(v_t / v_t-1)",
+        "previous_period": "2021-Q2",
+        "previous_value": 3298.44,
+        "observed_change": 0.01605385,
+        "historical_window": 20,
+        "history_count": 20,
+        "history_from": "2016-Q3",
+        "history_to": "2021-Q2",
+        "historical_median": 0.01028576,
+        "mad": 0.00099271,
+        "robust_spread": 0.00147178,
+        "dispersion_floor": 0.0,
+        "floor_applied": false,
+        "high_from": 6.0,
+        "expected_range_meaning": "level range for which |score| <= threshold, given the previous value",
+        "reversal_next_period": null,
+        "score_meaning": "absolute robust score (number of robust spreads from the historical median); not a probability, not proof of an error"
+      },
+      "evidence_links": [],
+      "review_status": "New",
+      "series_dimensions": {
+        "series_id": "CREDIT_FR",
+        "country": "FR",
+        "dataset": "SYNTHETIC_CREDIT",
+        "measure": "credit",
+        "unit": "USD bn",
+        "frequency": "Q"
+      }
+    }
+  ],
+  "duplicate_exclusions": [],
+  "not_evaluable": [
+    {
+      "series_key": "CREDIT_DE|DE|SYNTHETIC_CREDIT|credit|USD bn|Q",
+      "series_id": "CREDIT_DE",
+      "country": "DE",
+      "period": "2014-Q1",
+      "reason": "previous_period_unavailable_non_consecutive"
+    },
+    {
+      "series_key": "CREDIT_DE|DE|SYNTHETIC_CREDIT|credit|USD bn|Q",
+      "series_id": "CREDIT_DE",
+      "country": "DE",
+      "period": "2014-Q2",
+      "reason": "insufficient_history",
+      "history_count": 0,
+      "min_history": 8
+    },
+    {
+      "series_key": "CREDIT_DE|DE|SYNTHETIC_CREDIT|credit|USD bn|Q",
+      "series_id": "CREDIT_DE",
+      "country": "DE",
+      "period": "2014-Q3",
+      "reason": "insufficient_history",
+      "history_count": 1,
+      "min_history": 8
+    },
+    {
+      "series_key": "CREDIT_DE|DE|SYNTHETIC_CREDIT|credit|USD bn|Q",
+      "series_id": "CREDIT_DE",
+      "country": "DE",
+      "period": "2014-Q4",
+      "reason": "insufficient_history",
+      "history_count": 2,
+      "min_history": 8
+    },
+    {
+      "series_key": "CREDIT_DE|DE|SYNTHETIC_CREDIT|credit|USD bn|Q",
+      "series_id": "CREDIT_DE",
+      "country": "DE",
+      "period": "2015-Q1",
+      "reason": "insufficient_history",
+      "history_count": 3,
+      "min_history": 8
+    },
+    {
+      "series_key": "CREDIT_DE|DE|SYNTHETIC_CREDIT|credit|USD bn|Q",
+      "series_id": "CREDIT_DE",
+      "country": "DE",
+      "period": "2015-Q2",
+      "reason": "insufficient_history",
+      "history_count": 4,
+      "min_history": 8
+    },
+    {
+      "series_key": "CREDIT_DE|DE|SYNTHETIC_CREDIT|credit|USD bn|Q",
+      "series_id": "CREDIT_DE",
+      "country": "DE",
+      "period": "2015-Q3",
+      "reason": "insufficient_history",
+      "history_count": 5,
+      "min_history": 8
+    },
+    {
+      "series_key": "CREDIT_DE|DE|SYNTHETIC_CREDIT|credit|USD bn|Q",
+      "series_id": "CREDIT_DE",
+      "country": "DE",
+      "period": "2015-Q4",
+      "reason": "insufficient_history",
+      "history_count": 6,
+      "min_history": 8
+    },
+    {
+      "series_key": "CREDIT_DE|DE|SYNTHETIC_CREDIT|credit|USD bn|Q",
+      "series_id": "CREDIT_DE",
+      "country": "DE",
+      "period": "2016-Q1",
+      "reason": "insufficient_history",
+      "history_count": 7,
+      "min_history": 8
+    },
+    {
+      "series_key": "CREDIT_FR|FR|SYNTHETIC_CREDIT|credit|USD bn|Q",
+      "series_id": "CREDIT_FR",
+      "country": "FR",
+      "period": "2014-Q1",
+      "reason": "previous_period_unavailable_non_consecutive"
+    },
+    {
+      "series_key": "CREDIT_FR|FR|SYNTHETIC_CREDIT|credit|USD bn|Q",
+      "series_id": "CREDIT_FR",
+      "country": "FR",
+      "period": "2014-Q2",
+      "reason": "insufficient_history",
+      "history_count": 0,
+      "min_history": 8
+    },
+    {
+      "series_key": "CREDIT_FR|FR|SYNTHETIC_CREDIT|credit|USD bn|Q",
+      "series_id": "CREDIT_FR",
+      "country": "FR",
+      "period": "2014-Q3",
+      "reason": "insufficient_history",
+      "history_count": 1,
+      "min_history": 8
+    },
+    {
+      "series_key": "CREDIT_FR|FR|SYNTHETIC_CREDIT|credit|USD bn|Q",
+      "series_id": "CREDIT_FR",
+      "country": "FR",
+      "period": "2014-Q4",
+      "reason": "insufficient_history",
+      "history_count": 2,
+      "min_history": 8
+    },
+    {
+      "series_key": "CREDIT_FR|FR|SYNTHETIC_CREDIT|credit|USD bn|Q",
+      "series_id": "CREDIT_FR",
+      "country": "FR",
+      "period": "2015-Q1",
+      "reason": "insufficient_history",
+      "history_count": 3,
+      "min_history": 8
+    },
+    {
+      "series_key": "CREDIT_FR|FR|SYNTHETIC_CREDIT|credit|USD bn|Q",
+      "series_id": "CREDIT_FR",
+      "country": "FR",
+      "period": "2015-Q2",
+      "reason": "insufficient_history",
+      "history_count": 4,
+      "min_history": 8
+    },
+    {
+      "series_key": "CREDIT_FR|FR|SYNTHETIC_CREDIT|credit|USD bn|Q",
+      "series_id": "CREDIT_FR",
+      "country": "FR",
+      "period": "2015-Q3",
+      "reason": "insufficient_history",
+      "history_count": 5,
+      "min_history": 8
+    },
+    {
+      "series_key": "CREDIT_FR|FR|SYNTHETIC_CREDIT|credit|USD bn|Q",
+      "series_id": "CREDIT_FR",
+      "country": "FR",
+      "period": "2015-Q4",
+      "reason": "insufficient_history",
+      "history_count": 6,
+      "min_history": 8
+    },
+    {
+      "series_key": "CREDIT_FR|FR|SYNTHETIC_CREDIT|credit|USD bn|Q",
+      "series_id": "CREDIT_FR",
+      "country": "FR",
+      "period": "2016-Q1",
+      "reason": "insufficient_history",
+      "history_count": 7,
+      "min_history": 8
+    },
+    {
+      "series_key": "RATIO_DE|DE|SYNTHETIC_CREDIT|ratio|% of GDP|Q",
+      "series_id": "RATIO_DE",
+      "country": "DE",
+      "period": "2014-Q1",
+      "reason": "previous_period_unavailable_non_consecutive"
+    },
+    {
+      "series_key": "RATIO_DE|DE|SYNTHETIC_CREDIT|ratio|% of GDP|Q",
+      "series_id": "RATIO_DE",
+      "country": "DE",
+      "period": "2014-Q2",
+      "reason": "insufficient_history",
+      "history_count": 0,
+      "min_history": 8
+    },
+    {
+      "series_key": "RATIO_DE|DE|SYNTHETIC_CREDIT|ratio|% of GDP|Q",
+      "series_id": "RATIO_DE",
+      "country": "DE",
+      "period": "2014-Q3",
+      "reason": "insufficient_history",
+      "history_count": 1,
+      "min_history": 8
+    },
+    {
+      "series_key": "RATIO_DE|DE|SYNTHETIC_CREDIT|ratio|% of GDP|Q",
+      "series_id": "RATIO_DE",
+      "country": "DE",
+      "period": "2014-Q4",
+      "reason": "insufficient_history",
+      "history_count": 2,
+      "min_history": 8
+    },
+    {
+      "series_key": "RATIO_DE|DE|SYNTHETIC_CREDIT|ratio|% of GDP|Q",
+      "series_id": "RATIO_DE",
+      "country": "DE",
+      "period": "2015-Q1",
+      "reason": "insufficient_history",
+      "history_count": 3,
+      "min_history": 8
+    },
+    {
+      "series_key": "RATIO_DE|DE|SYNTHETIC_CREDIT|ratio|% of GDP|Q",
+      "series_id": "RATIO_DE",
+      "country": "DE",
+      "period": "2015-Q2",
+      "reason": "insufficient_history",
+      "history_count": 4,
+      "min_history": 8
+    },
+    {
+      "series_key": "RATIO_DE|DE|SYNTHETIC_CREDIT|ratio|% of GDP|Q",
+      "series_id": "RATIO_DE",
+      "country": "DE",
+      "period": "2015-Q3",
+      "reason": "insufficient_history",
+      "history_count": 5,
+      "min_history": 8
+    },
+    {
+      "series_key": "RATIO_DE|DE|SYNTHETIC_CREDIT|ratio|% of GDP|Q",
+      "series_id": "RATIO_DE",
+      "country": "DE",
+      "period": "2015-Q4",
+      "reason": "insufficient_history",
+      "history_count": 6,
+      "min_history": 8
+    },
+    {
+      "series_key": "RATIO_DE|DE|SYNTHETIC_CREDIT|ratio|% of GDP|Q",
+      "series_id": "RATIO_DE",
+      "country": "DE",
+      "period": "2016-Q1",
+      "reason": "insufficient_history",
+      "history_count": 7,
+      "min_history": 8
+    },
+    {
+      "series_key": "RATIO_FR|FR|SYNTHETIC_CREDIT|ratio|% of GDP|Q",
+      "series_id": "RATIO_FR",
+      "country": "FR",
+      "period": "2014-Q1",
+      "reason": "previous_period_unavailable_non_consecutive"
+    },
+    {
+      "series_key": "RATIO_FR|FR|SYNTHETIC_CREDIT|ratio|% of GDP|Q",
+      "series_id": "RATIO_FR",
+      "country": "FR",
+      "period": "2014-Q2",
+      "reason": "insufficient_history",
+      "history_count": 0,
+      "min_history": 8
+    },
+    {
+      "series_key": "RATIO_FR|FR|SYNTHETIC_CREDIT|ratio|% of GDP|Q",
+      "series_id": "RATIO_FR",
+      "country": "FR",
+      "period": "2014-Q3",
+      "reason": "insufficient_history",
+      "history_count": 1,
+      "min_history": 8
+    },
+    {
+      "series_key": "RATIO_FR|FR|SYNTHETIC_CREDIT|ratio|% of GDP|Q",
+      "series_id": "RATIO_FR",
+      "country": "FR",
+      "period": "2014-Q4",
+      "reason": "insufficient_history",
+      "history_count": 2,
+      "min_history": 8
+    },
+    {
+      "series_key": "RATIO_FR|FR|SYNTHETIC_CREDIT|ratio|% of GDP|Q",
+      "series_id": "RATIO_FR",
+      "country": "FR",
+      "period": "2015-Q1",
+      "reason": "insufficient_history",
+      "history_count": 3,
+      "min_history": 8
+    },
+    {
+      "series_key": "RATIO_FR|FR|SYNTHETIC_CREDIT|ratio|% of GDP|Q",
+      "series_id": "RATIO_FR",
+      "country": "FR",
+      "period": "2015-Q2",
+      "reason": "insufficient_history",
+      "history_count": 4,
+      "min_history": 8
+    },
+    {
+      "series_key": "RATIO_FR|FR|SYNTHETIC_CREDIT|ratio|% of GDP|Q",
+      "series_id": "RATIO_FR",
+      "country": "FR",
+      "period": "2015-Q3",
+      "reason": "insufficient_history",
+      "history_count": 5,
+      "min_history": 8
+    },
+    {
+      "series_key": "RATIO_FR|FR|SYNTHETIC_CREDIT|ratio|% of GDP|Q",
+      "series_id": "RATIO_FR",
+      "country": "FR",
+      "period": "2015-Q4",
+      "reason": "insufficient_history",
+      "history_count": 6,
+      "min_history": 8
+    },
+    {
+      "series_key": "RATIO_FR|FR|SYNTHETIC_CREDIT|ratio|% of GDP|Q",
+      "series_id": "RATIO_FR",
+      "country": "FR",
+      "period": "2016-Q1",
+      "reason": "insufficient_history",
+      "history_count": 7,
+      "min_history": 8
+    }
+  ],
+  "cusum": {
+    "config": {
+      "enabled": true,
+      "window": 20,
+      "min_history": 12,
+      "k": 2.0,
+      "h": 8.0,
+      "min_duration": 2,
+      "high_from_duration": 4,
+      "max_duration": 12,
+      "end_frac": 0.5,
+      "transform_by_measure": {
+        "ratio": "diff"
+      },
+      "default_transform": "log"
+    },
+    "cusum_version": "1.0.0",
+    "coverage": [
+      {
+        "series_id": "CREDIT_DE",
+        "country": "DE",
+        "from": "2014-Q2",
+        "to": "2024-Q4",
+        "changes": 43,
+        "evaluable": true,
+        "zero_dispersion_quarters": 0,
+        "events": 0
+      },
+      {
+        "series_id": "CREDIT_FR",
+        "country": "FR",
+        "from": "2014-Q2",
+        "to": "2024-Q4",
+        "changes": 43,
+        "evaluable": true,
+        "zero_dispersion_quarters": 0,
+        "events": 1
+      },
+      {
+        "series_id": "RATIO_DE",
+        "country": "DE",
+        "from": "2014-Q2",
+        "to": "2024-Q4",
+        "changes": 43,
+        "evaluable": true,
+        "zero_dispersion_quarters": 0,
+        "events": 1
+      },
+      {
+        "series_id": "RATIO_FR",
+        "country": "FR",
+        "from": "2014-Q2",
+        "to": "2024-Q4",
+        "changes": 43,
+        "evaluable": true,
+        "zero_dispersion_quarters": 0,
+        "events": 0
+      }
+    ],
+    "status": "initial thresholds on simulated data; codes AN04 / DT-01 / PERSISTENT_SHIFT to be confirmed in controls.yaml"
+  },
+  "input_file": {
+    "path": "data/synthetic_shift_test.csv",
+    "sha256": "066b7d17438d2afcd4758fe91f16d274cbb9404eb87b430865c57cbf47215931"
+  },
+  "output_file": {
+    "path": "alerts.json",
+    "sha256": "6869e1ee6a2811c07fa52601d72a2ae10f1b43dd8ab59e38b657aee9567d87c3"
+  }
+}

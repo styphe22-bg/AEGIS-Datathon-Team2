@@ -1,0 +1,26 @@
+{
+  "_comment": "Synthetic demo profile. Thresholds are initial technical assumptions, not SG regulatory thresholds.",
+  "column_mapping": {"series_id": "series_id", "country": "country", "period": "period", "value": "value"},
+  "missing_periods": {"expected_start": "2014-Q1", "expected_end": "2024-Q4"},
+  "point_spikes": {
+    "window": 20,
+    "min_history": 8,
+    "threshold": 3.5,
+    "high_from": 6.0,
+    "transform_by_measure": {"ratio": "diff"},
+    "default_transform": "log"
+  },
+  "cusum": {
+    "enabled": true,
+    "window": 20,
+    "min_history": 12,
+    "k": 2.0,
+    "h": 8.0,
+    "min_duration": 2,
+    "high_from_duration": 4,
+    "max_duration": 12,
+    "end_frac": 0.5,
+    "transform_by_measure": {"ratio": "diff"},
+    "default_transform": "log"
+  }
+}
