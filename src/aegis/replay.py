@@ -1,23 +1,26 @@
 #!/usr/bin/env python3
-"""Rejeu d'un run AEGIS et comparaison des résultats (brief §7.2).
+"""Replay an AEGIS run and compare the results (brief section 7.2).
 
-1. Vérifie l'intégrité du run d'origine (SHA-256 du manifeste).
-2. Relance run.py avec les MÊMES données, configuration et graine.
-3. Compare les alertes : mêmes identifiants, mêmes codes motif / rang / sévérité,
-   écarts de score sous une tolérance documentée.
-4. Écrit replay_comparison.json dans le NOUVEAU run (l'original n'est jamais modifié),
-   puis reconstruit les preuves du nouveau run.
+1. Check the integrity of the original run (SHA-256 against its manifest).
+2. Run run.py again with the SAME data, configuration and seed.
+3. Compare alerts: same IDs, same reason code / rank / severity, score differences
+   within a documented tolerance.
+4. Write replay_comparison.json in the NEW run (the original is never changed),
+   then build the evidence of the new run.
 
-Usage :
+Usage:
   PYTHONPATH=src python -m aegis.replay runs/RUN-001 --command "python run.py --input {input} --config {config} \\
       --controls {controls} --seed {seed} --run-id {run_id} --out {out_dir}" --runs-root runs
 
-Variables disponibles dans --command : {input} {config} {controls} {seed} {run_id}
-{out_dir} {original_run_dir} {original_run_id}.
+Placeholders in --command: {input} {config} {controls} {seed} {run_id} {out_dir}
+{original_run_dir} {original_run_id}. If an alert ID contains the run ID, the run ID is
+neutralised before comparison.
 
-HYPOTHÈSE : run.py accepte ces paramètres (à caler avec Stephen) et écrit le run dans
-{out_dir}. Si l'identifiant d'alerte contient l'identifiant du run, celui-ci est
-neutralisé avant comparaison.
+Score tolerance, in this order: --tolerance if given; otherwise parameter score_tolerance of
+control EV-04 in the run's saved catalogue (config/controls.yaml, Emira's catalogue, currently
+1e-6); otherwise DEFAULT_TOLERANCE (1e-6). Scores are stored rounded to 4 decimals by
+detect.py and the methods are deterministic, so a replay on the same versions gives a
+difference of 0; 1e-6 only absorbs floating-point noise across machines.
 """
 from __future__ import annotations
 
@@ -32,9 +35,26 @@ from typing import Callable
 
 from . import evidence as ev
 
-# Tolérance par défaut sur les scores : 1e-9 en absolu. Les méthodes sont
-# déterministes (graine fixée), donc tout écart au-delà signale un problème.
-DEFAULT_TOLERANCE = 1e-9
+# Same value as control EV-04 in the catalogue (score_tolerance: 1.0e-06). Used only when the
+# run's saved catalogue does not give one.
+DEFAULT_TOLERANCE = 1e-6
+TOLERANCE_CONTROL_ID = "EV-04"
+
+
+def catalogue_tolerance(run_dir: Path | str, checklist: dict | None = None) -> tuple[float, str]:
+    """Return (tolerance, source) read from EV-04 in the run's saved control catalogue."""
+    checklist = checklist or ev.load_checklist()
+    p = Path(run_dir) / checklist["files"]["controls"]
+    try:
+        cat = ev.load_file(p) if p.exists() else None
+        for c in (cat or {}).get("controls", []) if isinstance(cat, dict) else []:
+            if c.get("control_id") == TOLERANCE_CONTROL_ID:
+                value = (c.get("parameters") or {}).get("score_tolerance")
+                if value is not None:
+                    return float(value), f"{TOLERANCE_CONTROL_ID} score_tolerance in {checklist['files']['controls']}"
+    except Exception:
+        pass
+    return DEFAULT_TOLERANCE, "default (replay.DEFAULT_TOLERANCE), not found in the catalogue"
 
 
 def _alerts(run_dir: Path, checklist: dict) -> list[dict]:
@@ -48,9 +68,13 @@ def _norm_id(alert_id: str, run_id: str) -> str:
 
 
 def compare_runs(original_dir: Path | str, replay_dir: Path | str,
-                 tolerance: float = DEFAULT_TOLERANCE, checklist: dict | None = None) -> dict:
+                 tolerance: float | None = None, checklist: dict | None = None) -> dict:
     original_dir, replay_dir = Path(original_dir), Path(replay_dir)
     checklist = checklist or ev.load_checklist()
+    if tolerance is None:
+        tolerance, tol_source = catalogue_tolerance(original_dir, checklist)
+    else:
+        tol_source = "given explicitly"
     o_run = json.loads((original_dir / checklist["files"]["run"]).read_text(encoding="utf-8"))
     r_run = json.loads((replay_dir / checklist["files"]["run"]).read_text(encoding="utf-8"))
     o_id, r_id = o_run.get("run_id", original_dir.name), r_run.get("run_id", replay_dir.name)
@@ -92,7 +116,8 @@ def compare_runs(original_dir: Path | str, replay_dir: Path | str,
         "only_in_original": only_o,
         "only_in_replay": only_r,
         "tolerance": tolerance,
-        "tolerance_note": "Écart absolu maximal accepté sur le score ; méthodes déterministes à graine fixée.",
+        "tolerance_source": tol_source,
+        "tolerance_note": "Largest accepted absolute score difference; methods are deterministic with a fixed seed.",
         "max_score_diff": max_diff,
         "score_differences": diffs,
         "field_mismatches": field_mismatch,
@@ -101,15 +126,15 @@ def compare_runs(original_dir: Path | str, replay_dir: Path | str,
 
 
 def replay(original_dir: Path | str, command: str | None = None, runs_root: Path | str | None = None,
-           tolerance: float = DEFAULT_TOLERANCE, new_run_id: str | None = None,
+           tolerance: float | None = None, new_run_id: str | None = None,
            runner: Callable[[dict], None] | None = None, cwd: Path | str | None = None,
            build: bool = True) -> dict:
-    """Relance un run et compare. `runner` (fonction) remplace `command` si fourni."""
+    """Run again and compare. `runner` (a function) replaces `command` when given."""
     original_dir = Path(original_dir).resolve()
     checklist = ev.load_checklist()
     integrity = ev.verify(original_dir)
     if not integrity["ok"]:
-        raise RuntimeError(f"Run d'origine modifié depuis son manifeste : {integrity}")
+        raise RuntimeError(f"Original run changed since its manifest, replay refused: {integrity}")
 
     run = json.loads((original_dir / checklist["files"]["run"]).read_text(encoding="utf-8"))
     source = ev.load_file(original_dir / checklist["files"]["source"])
@@ -138,9 +163,9 @@ def replay(original_dir: Path | str, command: str | None = None, runs_root: Path
     elif command:
         subprocess.run(shlex.split(command.format(**params)), check=True, cwd=cwd)
     else:
-        raise ValueError("Donner --command ou runner")
+        raise ValueError("Give --command or runner")
 
-    # Marque le nouveau run comme rejeu (ajout d'un champ, sans toucher à l'original).
+    # Mark the new run as a replay (adds one field; the original is not touched).
     rp = out_dir / checklist["files"]["run"]
     new_run = json.loads(rp.read_text(encoding="utf-8"))
     if not new_run.get("replay_of"):
@@ -157,20 +182,21 @@ def replay(original_dir: Path | str, command: str | None = None, runs_root: Path
 
 
 def main(argv: list[str] | None = None) -> int:
-    ap = argparse.ArgumentParser(description="Rejouer un run AEGIS et comparer")
+    ap = argparse.ArgumentParser(description="Replay an AEGIS run and compare")
     ap.add_argument("original_run_dir")
-    ap.add_argument("--command", required=False, help="commande run.py avec {input} {config} ...")
+    ap.add_argument("--command", required=False, help="run.py command with {input} {config} ...")
     ap.add_argument("--runs-root", default=None)
     ap.add_argument("--run-id", default=None)
-    ap.add_argument("--tolerance", type=float, default=DEFAULT_TOLERANCE)
-    ap.add_argument("--compare-only", metavar="REPLAY_DIR", help="comparer deux runs déjà faits")
+    ap.add_argument("--tolerance", type=float, default=None,
+                    help="default: EV-04 score_tolerance from the run's catalogue")
+    ap.add_argument("--compare-only", metavar="REPLAY_DIR", help="compare two existing runs")
     a = ap.parse_args(argv)
     if a.compare_only:
         res = compare_runs(a.original_run_dir, a.compare_only, a.tolerance)
     else:
         res = replay(a.original_run_dir, a.command, a.runs_root, a.tolerance, a.run_id)
     print(json.dumps({k: v for k, v in res.items() if k != "evidence"}, indent=2, ensure_ascii=False))
-    print("IDENTIQUE" if res["identical"] else "ÉCARTS DÉTECTÉS")
+    print("IDENTICAL" if res["identical"] else "DIFFERENCES FOUND")
     return 0 if res["identical"] else 1
 
 

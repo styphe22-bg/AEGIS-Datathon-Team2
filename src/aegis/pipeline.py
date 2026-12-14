@@ -163,34 +163,45 @@ def run_pipeline(input_path, profile_path=PROFILE_PATH, controls_path=CONTROLS_P
     if stop:
         ev.write_json(out / "quality" / "checks.json", {"checks": checks})
         write_log_and_identity("stopped at load")
+        _close_evidence(out)  # stage 6 still runs: file index + pack marked incomplete
         raise RunStopped(f"{run_id} stopped at load: " + "; ".join(failures))
 
-    # 2. Quality
-    t = now()
-    dq_checks, dq_alerts, clean, meta, bridge = det.quality(rows, profile)
-    checks += dq_checks
-    step("quality", t, bridge["rows_passed"], failures=[c["detail"] for c in dq_checks if c["status"] == "fail"])
+    stage = "quality"
+    try:
+        # 2. Quality
+        t = now()
+        dq_checks, dq_alerts, clean, meta, bridge = det.quality(rows, profile)
+        checks += dq_checks
+        step("quality", t, bridge["rows_passed"], failures=[c["detail"] for c in dq_checks if c["status"] == "fail"])
 
-    # 3. Detect
-    t = now()
-    alerts = det.rank(list(dq_alerts) + list(det.detect(clean, meta, profile)))
-    step("detect", t, len(alerts))
+        # 3. Detect
+        stage = "detect"
+        t = now()
+        alerts = det.rank(list(dq_alerts) + list(det.detect(clean, meta, profile)))
+        step("detect", t, len(alerts))
 
-    # 4. Explain (Emira)
-    t = now()
-    explained = ex.explain_all(alerts, catalogue)
-    raw_alerts = json.dumps(alerts, sort_keys=True).encode()
-    ex01 = ex.ex01(explained, run_id=run_id, input_sha256=ev.hashlib.sha256(raw_alerts).hexdigest(),
-                   catalogue=catalogue, catalogue_sha256=ev.sha256_file(controls_path))
-    checks.append({"control_id": "EX-01", "name": "Explanation complete", "status": "pass" if ex01["result"] == "PASS" else "fail",
-                   "severity": "High", "affected_count": ex01["incomplete"],
-                   "detail": f"{ex01['complete']}/{ex01['alerts']} explanations complete"})
-    step("explain", t, len(explained))
+        # 4. Explain (Emira)
+        stage = "explain"
+        t = now()
+        explained = ex.explain_all(alerts, catalogue)
+        raw_alerts = json.dumps(alerts, sort_keys=True).encode()
+        ex01 = ex.ex01(explained, run_id=run_id, input_sha256=ev.hashlib.sha256(raw_alerts).hexdigest(),
+                       catalogue=catalogue, catalogue_sha256=ev.sha256_file(controls_path))
+        checks.append({"control_id": "EX-01", "name": "Explanation complete", "status": "pass" if ex01["result"] == "PASS" else "fail",
+                       "severity": "High", "affected_count": ex01["incomplete"],
+                       "detail": f"{ex01['complete']}/{ex01['alerts']} explanations complete"})
+        step("explain", t, len(explained))
 
-    ev.write_json(out / "alerts.json", {"run_id": run_id, "alerts": explained})
-    ev.write_json(out / "quality" / "checks.json", {"checks": checks, "bridge": bridge})
-    ev.write_json(out / "quality" / "ex01_result.json", ex01)
-    (out / "reviews.jsonl").write_text("", encoding="utf-8")
+        ev.write_json(out / "alerts.json", {"run_id": run_id, "alerts": explained})
+        ev.write_json(out / "quality" / "checks.json", {"checks": checks, "bridge": bridge})
+        ev.write_json(out / "quality" / "ex01_result.json", ex01)
+        (out / "reviews.jsonl").write_text("", encoding="utf-8")
+    except Exception as exc:  # unexpected failure after loading: keep the evidence, then stop
+        step(stage, now(), 0, "failed", failures=[f"{type(exc).__name__}: {exc}"])
+        ev.write_json(out / "quality" / "checks.json", {"checks": checks})
+        write_log_and_identity(f"failed at {stage}")
+        _close_evidence(out)
+        raise RunStopped(f"{run_id} failed at {stage}: {exc}") from exc
     step("review", now(), 0, "awaiting review")
 
     countries = sorted({m["country"] for m in meta.values()})
@@ -212,6 +223,14 @@ def run_pipeline(input_path, profile_path=PROFILE_PATH, controls_path=CONTROLS_P
     # 6. Evidence (Basma)
     ev.build_evidence(out)
     return out
+
+
+def _close_evidence(out: Path) -> None:
+    """Stage 6 for a run that did not finish. Never hides the original error."""
+    try:
+        ev.build_evidence(out)
+    except Exception as exc:
+        print(f"evidence pack could not be built for {out.name}: {exc}", file=sys.stderr)
 
 
 # ------------------------------------------------------------------ reading

@@ -1,7 +1,7 @@
-"""Rapport HTML lisible du paquet de preuves AEGIS (un seul fichier, sans dépendance web).
+"""Readable HTML report of an AEGIS evidence pack (single file, no web dependency).
 
-Appelé par evidence.build_evidence ; peut aussi être lancé seul :
-  PYTHONPATH=src python -m aegis.report runs/RUN-xxx   (nouvelle version de preuves)
+Called by evidence.build_evidence; can also run alone:
+  PYTHONPATH=src python -m aegis.report runs/RUN-xxx   (creates a new evidence version)
 """
 from __future__ import annotations
 
@@ -38,7 +38,7 @@ def e(v: Any) -> str:
     return html.escape(str(v))
 
 
-def table(rows: list[dict], cols: list[tuple[str, str]], empty: str = "Aucun") -> str:
+def table(rows: list[dict], cols: list[tuple[str, str]], empty: str = "None") -> str:
     if not rows:
         return f"<p class='sub'>{html.escape(empty)}</p>"
     head = "".join(f"<th>{html.escape(t)}</th>" for _, t in cols)
@@ -82,6 +82,8 @@ def render_report(run_dir: Path | str, comp: dict, entries: list[dict], checklis
     st_cls = "ok" if comp["status"] == "complete" else "warn"
     blocked = comp["acceptance_blocked"]
     cov = comp["alert_reason_coverage"]
+    outcome = comp.get("run_outcome") or {}
+    ret = comp.get("retention") or {}
 
     by_comp: dict[str, list[int]] = {}
     for it in comp["items"]:
@@ -91,82 +93,95 @@ def render_report(run_dir: Path | str, comp: dict, entries: list[dict], checklis
                   "pct": f"{round(100 * v[0] / (v[0] + v[1]), 1)} %" if v[0] + v[1] else "n/a"}
                  for k, v in by_comp.items()]
 
-    replay_html = "<p class='sub'>Ce run n'est pas un rejeu.</p>"
+    replay_html = "<p class='sub'>This run is not a replay.</p>"
     if isinstance(replay, dict):
         ok = replay.get("identical")
-        replay_html = (f"<p class='{'ok' if ok else 'ko'}'><b>{'Résultats identiques' if ok else 'Écarts détectés'}</b>"
-                       f" — run d'origine <code>{e(replay.get('original_run_id'))}</code>, "
-                       f"{e(replay.get('matched'))} alertes retrouvées, "
-                       f"{len(replay.get('only_in_original', []))} disparues, "
-                       f"{len(replay.get('only_in_replay', []))} nouvelles, "
-                       f"écart de score max {e(replay.get('max_score_diff'))} "
-                       f"(tolérance {e(replay.get('tolerance'))}).</p>")
+        replay_html = (f"<p class='{'ok' if ok else 'ko'}'><b>{'Identical results' if ok else 'Differences found'}</b>"
+                       f" - original run <code>{e(replay.get('original_run_id'))}</code>, "
+                       f"{e(replay.get('matched'))} alerts matched, "
+                       f"{len(replay.get('only_in_original', []))} missing in replay, "
+                       f"{len(replay.get('only_in_replay', []))} new, "
+                       f"max score difference {e(replay.get('max_score_diff'))} "
+                       f"(tolerance {e(replay.get('tolerance'))}, source: {e(replay.get('tolerance_source'))}).</p>")
+
+    outcome_html = ""
+    if outcome.get("failed"):
+        outcome_html = (f"<p class='ko'><b>The run did not finish: {e(outcome.get('status'))}.</b> "
+                        "This evidence pack records what was produced before the stop and is marked incomplete.</p>")
 
     return f"""<!DOCTYPE html>
-<html lang="fr"><head><meta charset="utf-8"><title>Preuves AEGIS — {e(comp.get('run_id'))}</title>
+<html lang="en"><head><meta charset="utf-8"><title>AEGIS evidence - {e(comp.get('run_id'))}</title>
 <style>{CSS}</style></head><body><main>
-<h1>Paquet de preuves AEGIS — run {e(comp.get('run_id'))}</h1>
-<div class="sub">Version de preuves {e(comp.get('version'))} · checklist {e(comp.get('checklist_version'))} ·
-calculé le {e(comp.get('computed_at'))}</div>
-
+<h1>AEGIS evidence pack - run {e(comp.get('run_id'))}</h1>
+<div class="sub">Evidence version {e(comp.get('version'))} · checklist {e(comp.get('checklist_version'))} ·
+computed {e(comp.get('computed_at'))}</div>
+{outcome_html}
 <div class="cards">
-  <div class="card">Complétude<b class="{pct_cls}">{comp['percent']} %</b>{comp['numerator']} / {comp['denominator']} éléments, seuil {comp['threshold']} %</div>
-  <div class="card">Statut du paquet<b class="{st_cls}">{'complet' if comp['status'] == 'complete' else 'incomplet'}</b>{len(comp['missing'])} élément(s) manquant(s)</div>
-  <div class="card">Acceptation (§7.2)<b class="{'ko' if blocked else 'ok'}">{'bloquée' if blocked else 'possible'}</b>{len(comp['blockers'])} bloquant(s)</div>
-  <div class="card">Alertes avec code motif et observations<b class="{'ok' if cov['percent'] == 100 else 'ko'}">{cov['percent']} %</b>{cov['with_reason_code_and_observations']} / {cov['alerts']}</div>
-  <div class="card">Exclusions<b>{comp['excluded_count']}</b>avec raison enregistrée</div>
+  <div class="card">Completion<b class="{pct_cls}">{comp['percent']} %</b>{comp['numerator']} / {comp['denominator']} items, threshold {comp['threshold']} %</div>
+  <div class="card">Pack status<b class="{st_cls}">{'complete' if comp['status'] == 'complete' else 'incomplete'}</b>{len(comp['missing'])} missing item(s)</div>
+  <div class="card">Acceptance (section 7.2)<b class="{'ko' if blocked else 'ok'}">{'blocked' if blocked else 'possible'}</b>{len(comp['blockers'])} blocker(s)</div>
+  <div class="card">Alerts with reason code and observations<b class="{'ok' if cov['percent'] == 100 else 'ko'}">{cov['percent']} %</b>{cov['with_reason_code_and_observations']} / {cov['alerts']}</div>
+  <div class="card">Exclusions<b>{comp['excluded_count']}</b>each with a recorded reason</div>
+  <div class="card">Retention<b>{e(ret.get('retention_years'))} years</b>until {e(ret.get('retain_until'))} ({e(ret.get('decision_status'))})</div>
 </div>
 
-<h2>Identité du run</h2>
-{table([{"run_id": run.get("run_id"), "started_at": run.get("started_at"), "ended_at": run.get("ended_at"),
-         "started_by": run.get("started_by"), "dataset_role": run.get("dataset_role"),
-         "replay_of": run.get("replay_of")}],
-       [("run_id", "Run"), ("started_at", "Début"), ("ended_at", "Fin"), ("started_by", "Lancé par"),
-        ("dataset_role", "Jeu"), ("replay_of", "Rejeu de")])}
+<h2>Run identity</h2>
+{table([{"run_id": run.get("run_id"), "status": run.get("status"), "started_at": run.get("started_at"),
+         "ended_at": run.get("ended_at"), "started_by": run.get("started_by"),
+         "dataset_role": run.get("dataset_role"), "replay_of": run.get("replay_of")}],
+       [("run_id", "Run"), ("status", "Status"), ("started_at", "Start"), ("ended_at", "End"),
+        ("started_by", "Started by"), ("dataset_role", "Dataset"), ("replay_of", "Replay of")])}
 
-<h2>Données d'entrée</h2>
+<h2>Input data</h2>
 {table([source] if isinstance(source, dict) else [],
-       [("source_url", "Source BIS"), ("download_date", "Téléchargé le"), ("source_file_name", "Fichier source"),
-        ("source_sha256", "SHA-256 source"), ("dataset_file", "Jeu utilisé"), ("dataset_sha256", "SHA-256 jeu"),
-        ("schema_version", "Version du schéma")], "Fichier source.json absent")}
+       [("source_url", "BIS source"), ("download_date", "Downloaded"), ("source_file_name", "Source file"),
+        ("source_sha256", "Source SHA-256"), ("dataset_file", "Dataset used"), ("dataset_sha256", "Dataset SHA-256"),
+        ("schema_version", "Schema version")], "source.json missing")}
 
-<h2>Bloquants et éléments manquants</h2>
-{table(comp['blockers'], [("id", "Élément"), ("reason", "Bloquant"), ("detail", "Détail")], "Aucun bloquant")}
-<details {'open' if comp['missing'] else ''}><summary>{len(comp['missing'])} élément(s) manquant(s)</summary>
-{table(comp['missing'], [("id", "Élément"), ("component", "Composante"), ("detail", "Détail")], "Aucun élément manquant")}
+<h2>Evidence gaps (AN08 alerts)</h2>
+{table(gaps or [], [("rank", "Rank"), ("alert_id", "Alert"), ("severity", "Severity"),
+                    ("acceptance_blocker", "Blocks acceptance"), ("missing_count", "Missing"),
+                    ("missing_items", "Items"), ("explanation", "Explanation")], "No evidence gap")}
+
+<h2>Blockers and missing items</h2>
+{table(comp['blockers'], [("id", "Item"), ("reason", "Blocker"), ("detail", "Detail")], "No blocker")}
+<details {'open' if comp['missing'] else ''}><summary>{len(comp['missing'])} missing item(s)</summary>
+{table(comp['missing'], [("id", "Item"), ("component", "Component"), ("detail", "Detail")], "No missing item")}
 </details>
-<h3>Alertes d'écart de preuve (AN08)</h3>
-{table(gaps or [], [("alert_id", "Alerte"), ("severity", "Sévérité"), ("missing_count", "Manquants"), ("explanation", "Explication")], "Aucune alerte d'écart")}
 
-<h2>Complétude par composante (annexe B)</h2>
-{table(comp_rows, [("component", "Composante"), ("complete", "Complets"), ("missing", "Manquants"), ("excluded", "Exclus"), ("pct", "Taux")])}
-<details><summary>Exclusions et raisons ({comp['excluded_count']})</summary>
-{table(comp['excluded'], [("id", "Élément"), ("reason", "Raison")])}</details>
+<h2>Completion by component (Appendix B)</h2>
+{table(comp_rows, [("component", "Component"), ("complete", "Complete"), ("missing", "Missing"), ("excluded", "Excluded"), ("pct", "Rate")])}
+<details><summary>Exclusions and reasons ({comp['excluded_count']})</summary>
+{table(comp['excluded'], [("id", "Item"), ("reason", "Reason")])}</details>
 
-<h2>Configuration et méthodes</h2>
-{table([config] if isinstance(config, dict) else [], [("controls_version", "Version du catalogue"), ("thresholds", "Seuils"), ("countries", "Pays"), ("series", "Séries")])}
+<h2>Configuration and methods</h2>
+{table([config] if isinstance(config, dict) else [], [("controls_version", "Control catalogue version"), ("thresholds", "Thresholds"), ("countries", "Countries"), ("series", "Series")])}
 <p></p>
-{table(model.get("methods", []) if isinstance(model, dict) else [], [("method_id", "Méthode"), ("name", "Nom"), ("version", "Version"), ("settings", "Réglages"), ("training_period", "Période d'apprentissage"), ("random_seed", "Graine")])}
+{table(model.get("methods", []) if isinstance(model, dict) else [], [("method_id", "Method"), ("name", "Name"), ("version", "Version"), ("settings", "Settings"), ("training_period", "Training period"), ("random_seed", "Seed")])}
 
-<h2>Journal d'exécution</h2>
-{table(steps if isinstance(steps, list) else [], [("step", "Étape"), ("status", "Statut"), ("started_at", "Début"), ("ended_at", "Fin"), ("row_count", "Lignes"), ("warnings", "Avertissements"), ("failures", "Échecs")])}
+<h2>Execution log</h2>
+{table(steps if isinstance(steps, list) else [], [("step", "Stage"), ("status", "Status"), ("started_at", "Start"), ("ended_at", "End"), ("row_count", "Rows"), ("warnings", "Warnings"), ("failures", "Failures")])}
 
-<h2>Résultats des contrôles qualité</h2>
-{table(quality.get("checks", []) if isinstance(quality, dict) else [], [("control_id", "Contrôle"), ("name", "Nom"), ("status", "Résultat"), ("severity", "Sévérité"), ("affected_count", "Lignes concernées")])}
+<h2>Data-quality control results</h2>
+{table(quality.get("checks", []) if isinstance(quality, dict) else [], [("control_id", "Control"), ("name", "Name"), ("status", "Result"), ("severity", "Severity"), ("affected_count", "Affected rows")])}
 
-<h2>Alertes et décisions ({len(rows)})</h2>
-{table(rows, [("rank", "Rang"), ("alert_id", "Alerte"), ("country", "Pays"), ("period", "Période"), ("value", "Valeur"),
-              ("method", "Méthode"), ("score", "Score"), ("threshold", "Seuil"), ("severity", "Sévérité"),
-              ("reason_code", "Code motif"), ("explanation", "Explication"), ("status", "Statut"),
-              ("reviewer", "Relecteur"), ("decision", "Motif de décision")], "Aucune alerte (zéro enregistré)")}
+<h2>Alerts and decisions ({len(rows)})</h2>
+{table(rows, [("rank", "Rank"), ("alert_id", "Alert"), ("country", "Country"), ("period", "Period"), ("value", "Value"),
+              ("method", "Method"), ("score", "Score"), ("threshold", "Threshold"), ("severity", "Severity"),
+              ("reason_code", "Reason code"), ("explanation", "Explanation"), ("status", "Status"),
+              ("reviewer", "Reviewer"), ("decision", "Decision reason")], "No alert (zero recorded)")}
 
-<h2>Rejeu</h2>
+<h2>Replay</h2>
 {replay_html}
 
-<h2>Index des fichiers (manifeste)</h2>
-{table(entries, [("path", "Fichier"), ("format", "Format"), ("size_bytes", "Octets"), ("sha256", "SHA-256"), ("created_at", "Créé le")])}
-<p class="sub">Les empreintes SHA-256 permettent de détecter toute modification ultérieure ; elles ne l'empêchent pas.
-Vérification : <code>PYTHONPATH=src python -m aegis.evidence verify &lt;dossier du run&gt;</code></p>
+<h2>Retention</h2>
+{table([ret] if ret else [], [("retention_years", "Years"), ("retain_until", "Retain until"), ("policy_version", "Policy version"),
+                              ("decision_status", "Decision status"), ("on_expiry", "On expiry"), ("policy_source", "Source")], "No retention policy")}
+
+<h2>File index (manifest)</h2>
+{table(entries, [("path", "File"), ("format", "Format"), ("size_bytes", "Bytes"), ("sha256", "SHA-256"), ("created_at", "Created")])}
+<p class="sub">SHA-256 hashes make later changes detectable; they do not prevent them.
+Check: <code>PYTHONPATH=src python -m aegis.evidence verify &lt;run folder&gt;</code></p>
 </main></body></html>
 """
 

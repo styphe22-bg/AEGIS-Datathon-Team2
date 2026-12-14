@@ -1,26 +1,27 @@
-# Checklist de preuves AEGIS, tirée de l'annexe B (tableau 12) du brief,
-# complétée par les champs d'alerte (§5.2) et de revue (§5.3), et par les
-# bloquants d'acceptation (§7.2).
+# AEGIS evidence checklist, taken from brief Appendix B (Table 12), plus the alert
+# fields (section 5.2), review fields (section 5.3) and acceptance blockers (section 7.2).
 #
-# Règle de calcul (annexe B.1) :
-#   complétude = 100 x éléments applicables complets / éléments applicables
-#   Chaque élément a le même poids. Un élément exclu n'est ni au numérateur ni
-#   au dénominateur, et la raison de l'exclusion est enregistrée.
-#   Un élément est complet seulement si sa valeur ET le fichier référencé sont
-#   présents et lisibles. Un zéro est une valeur, un vide non.
+# Calculation (Appendix B.1):
+#   completion = 100 x complete applicable items / applicable items
+#   Every item has the same weight. An excluded item is in neither the numerator nor
+#   the denominator, and the reason for the exclusion is recorded.
+#   An item is complete only if its value AND any referenced file are present and usable.
+#   Zero is a value; an empty field is not.
 #
-# HYPOTHÈSE : les chemins de fichiers ci-dessous décrivent le dossier de run
-# attendu de run.py. Si Stephen choisit d'autres noms, changez seulement la
-# section "files", le code ne bouge pas.
+# The file paths below describe the run folder written by src/aegis/pipeline.py.
+# If a file name changes, change only the "files" section; the code stays the same.
+#
+# v1.1.0 (2026-12-14): messages in English; a run that stopped or failed adds a
+# missing item RUN.outcome (computed in evidence.py).
 
-checklist_version: "1.0.0"
+checklist_version: "1.1.0"
 effective_date: "2026-12-14"
-owner: "Basma (preuves)"
-source: "MBA-ESG SG GSC Datathon - Aegis Business Case Brief, annexe B, §5.2, §5.3, §7.2"
+owner: "Basma (evidence)"
+source: "MBA-ESG SG GSC Datathon - Aegis Business Case Brief, Appendix B, sections 5.2, 5.3, 7.2"
 completion_threshold: 95
 
-# Fichiers du dossier de run (chemins relatifs au dossier du run).
-# {version} est remplacé par le numéro de version du paquet de preuves.
+# Run folder files (paths relative to the run folder).
+# {version} is replaced by the evidence pack version number.
 files:
   run: run.json
   source: input/source.json
@@ -37,8 +38,8 @@ files:
   summary: "evidence/summary_v{version}.json"
   report: "evidence/report_v{version}.html"
 
-# Autres noms acceptés pour un même champ (pour s'aligner sur l'écran de revue
-# et le détecteur sans renommer leurs champs).
+# Other accepted names for the same field (so the review screen and the detector
+# do not have to rename their fields).
 aliases:
   reviewer_id: [reviewer, reviewer_identifier, reviewer_name]
   decided_at: [decision_time, decision_datetime, reviewed_at, timestamp]
@@ -51,7 +52,7 @@ aliases:
   observations: [supporting_observations]
   explanation: [summary, plain_language_summary]
 
-# Statuts de revue (§5.3), avec équivalents acceptés.
+# Review statuses (section 5.3), with accepted equivalents.
 statuses:
   new: [new, nouveau, nouvelle]
   confirmed anomaly: [confirmed anomaly, confirmed, anomalie confirmée, anomalie confirmee]
@@ -77,14 +78,14 @@ items:
     path: dataset_file
     check: {file_ref: true}
     blocker: true
-    blocker_reason: "Données d'entrée sauvegardées absentes (§7.2)"
+    blocker_reason: "Saved input data missing (section 7.2)"
   - id: INPUT.dataset_sha256
     component: Input evidence
     file: source
     path: dataset_sha256
     check: {sha256_of: dataset_file}
     blocker: true
-    blocker_reason: "Empreinte des données d'entrée absente ou différente (§7.2)"
+    blocker_reason: "Input data hash missing or different (section 7.2)"
   - {id: INPUT.schema_version,     component: Input evidence, file: source, path: schema_version}
   - {id: INPUT.structure_checks,   component: Input evidence, file: source, path: structure_checks}
 
@@ -94,7 +95,7 @@ items:
     kind: file
     file: config
     blocker: true
-    blocker_reason: "Paramètres d'exécution absents (§7.2)"
+    blocker_reason: "Execution settings missing (section 7.2)"
   - {id: CONFIG.controls_version, component: Configuration, file: config, path: controls_version}
   - {id: CONFIG.thresholds,       component: Configuration, file: config, path: thresholds}
   - {id: CONFIG.countries,        component: Configuration, file: config, path: countries}
@@ -109,7 +110,7 @@ items:
     file: model
     records_path: methods
     record_id: method_id
-    min_records: 3          # §5.1 : au moins 3 méthodes
+    min_records: 3          # section 5.1: at least 3 methods
     fields:
       - {field: name}
       - {field: settings}
@@ -117,7 +118,7 @@ items:
       - {field: version}
       - field: random_seed
         only_if: {uses_random: true}
-        exclude_reason: "Méthode sans processus aléatoire : pas de graine (annexe B.1)"
+        exclude_reason: "Method with no random process: no seed needed (Appendix B.1)"
 
   # ---------------------------------------------------------------- Execution evidence
   - id: STEP
@@ -125,7 +126,7 @@ items:
     kind: per_record
     file: steps
     record_id: step
-    # L'étape 6 (preuves) n'est pas exigée ici : elle s'exécute pendant ce contrôle.
+    # Stage 6 (evidence) is not required here: it runs during this check.
     expected_ids: [load, quality, detect, explain, review]
     fields:
       - {field: status}
@@ -151,7 +152,7 @@ items:
     component: Alert evidence
     kind: per_record
     file: alerts
-    records_path: alerts     # accepte aussi une liste à la racine
+    records_path: alerts     # a list at the root is also accepted
     record_id: alert_id
     fields:
       - {field: series_id}
@@ -159,7 +160,7 @@ items:
       - {field: period}
       - field: value
         exclude_if: {reason_code: [MISSING_PERIOD]}
-        exclude_reason: "Période manquante : aucune valeur observée à enregistrer"
+        exclude_reason: "Missing period: no observed value to record"
       - {field: method}
       - {field: score}
       - {field: threshold}
@@ -182,7 +183,7 @@ items:
       expected movement: []
       false positive: [feedback_label]
       deferred: [info_needed, follow_up_owner, target_review_date]
-    new_exclude_reason: "Alerte encore au statut New : pas de décision à enregistrer (annexe B.1)"
+    new_exclude_reason: "Alert still New: no reviewer decision to record yet (Appendix B.1)"
 
   # ---------------------------------------------------------------- Output evidence
   - {id: OUTPUT.alert_dataset, component: Output evidence, kind: file, file: alerts}
@@ -195,18 +196,18 @@ items:
     kind: file
     file: environment
     blocker: true
-    blocker_reason: "Versions logicielles absentes (§7.2)"
+    blocker_reason: "Software versions missing (section 7.2)"
   - {id: REPRO.instructions, component: Reproducibility, kind: file, file: replay_instructions}
   - id: REPRO.comparison
     component: Reproducibility
     kind: file
     file: replay_comparison
     applies_if_any: [{file: run, path: replay_of}]
-    exclude_reason: "Run original : la comparaison est enregistrée dans le run rejoué"
+    exclude_reason: "Original run: the comparison is recorded in the replay run"
 
   # ---------------------------------------------------------------- Index of evidence files
   - id: INDEX.manifest
     component: Index of evidence files
     kind: manifest
     blocker: true
-    blocker_reason: "Index des fichiers de preuve absent (§7.2)"
+    blocker_reason: "Evidence file index missing (section 7.2)"
