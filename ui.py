@@ -73,6 +73,10 @@ def style():
 .badge{{display:inline-block;padding:3px 12px;border-radius:999px;color:#fff;font-size:.82rem;font-weight:600;margin-right:6px}}
 .step{{border-radius:14px;padding:12px;background:#fff;border:2px solid;min-height:150px;color:{NAVY};margin-bottom:8px}}
 .step b{{display:block;margin:6px 0 4px}} .step small{{color:{SLATE}}}
+.step.todo{{opacity:.5}} .step.done{{background:#f0fdfa}} .step.failed{{background:#fff1f2}} .step.waiting{{background:#f5f3ff}}
+.step.running{{animation:aegis-pulse 1.2s ease-in-out infinite}}
+.step .stat{{display:block;margin-top:6px;font-size:.82rem;font-weight:700}}
+@keyframes aegis-pulse{{0%,100%{{box-shadow:0 0 0 0 rgba(79,70,229,.40)}}50%{{box-shadow:0 0 0 7px rgba(79,70,229,.10)}}}}
 [data-testid="stSidebar"] [data-testid="stBaseButton-primary"]{{background:{INDIGO};border-color:#818cf8;color:#fff;justify-content:flex-start}}
 [data-testid="stSidebar"] [data-testid="stBaseButton-secondary"]{{background:transparent;border-color:rgba(241,245,255,.22);color:#f1f5ff;justify-content:flex-start}}
 [data-testid="stSidebar"] [data-testid="stBaseButton-secondary"]:hover{{border-color:#2dd4bf;color:#2dd4bf}}
@@ -98,7 +102,12 @@ def badge(text, color):
     return f'<span class="badge" style="background:{color}">{escape(str(text))}</span>'
 
 
-def steps():
+STATE_COLORS = {"running": INDIGO, "done": TEAL, "failed": ROSE, "waiting": VIOLET}
+
+
+def steps(states=None, where=st):
+    """The six stages as cards. With `states` ({1: "done", 2: "running", ...}) each card shows where the run is:
+    stages not started yet are dimmed, the one in progress pulses, finished ones are ticked."""
     items = [
         (T("Chargement", "Load"), T("Lire le fichier et noter son empreinte.", "Read the file and record its fingerprint."), INDIGO),
         (T("Qualité", "Quality"), T("Trous, doublons, valeurs impossibles.", "Gaps, duplicates, impossible values."), BLUE),
@@ -107,9 +116,14 @@ def steps():
         (T("Revue humaine", "Human review"), T("Une personne décide et justifie.", "A person decides and gives a reason."), ROSE),
         (T("Preuves", "Evidence"), T("Tout est conservé et vérifiable.", "Everything is kept and verifiable."), TEAL),
     ]
-    for i, (col, (name, text, color)) in enumerate(zip(st.columns(6), items), 1):
-        col.markdown(f'<div class="step" style="border-color:{color}"><span class="num" style="background:{color}">{i}</span>'
-                     f'<b>{escape(name)}</b><small>{escape(text)}</small></div>', unsafe_allow_html=True)
+    labels = {"running": T("En cours…", "In progress…"), "done": T("Terminé", "Done"), "failed": T("Échec", "Failed"),
+              "waiting": T("À vous : décider sur les alertes", "Your turn: decide on the alerts")}
+    for i, (col, (name, text, color)) in enumerate(zip(where.columns(6), items), 1):
+        state = (states or {}).get(i, "todo") if states is not None else ""
+        mark = "✓" if state == "done" else ("!" if state == "failed" else str(i))
+        status = (f'<span class="stat" style="color:{STATE_COLORS[state]}">{escape(labels[state])}</span>' if state in labels else "")
+        col.markdown(f'<div class="step {state}" style="border-color:{color}"><span class="num" style="background:{color}">{mark}</span>'
+                     f'<b>{escape(name)}</b><small>{escape(text)}</small>{status}</div>', unsafe_allow_html=True)
 
 
 def plot(fig, height=360):
