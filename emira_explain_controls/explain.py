@@ -145,6 +145,8 @@ READABLE = {"MISSING_PERIOD": "missing quarter or value", "DUPLICATE": "duplicat
             "PERSISTENT_SHIFT": "lasting change in level", "STALE_SERIES": "value repeated unchanged",
             "PEER_DIVERGENCE": "change unlike other countries", "CROSS_SERIES_INCONSISTENCY": "related series disagree",
             "EVIDENCE_GAP": "evidence missing", "VALUE_OUT_OF_LIMITS": "value outside limits",
+            "CUSUM_SHIFT": "lasting change in level (CUSUM)",
+            "ROLLING_AVERAGE_GAP": "far from the rolling average",
             "MA_DEVIATION": "value far from its recent average",
             "PERSISTENT_SHIFT_CUSUM": "lasting change in level found by a change-point method",
             "ROLLING_AVERAGE_DEVIATION": "value far from its rolling average",

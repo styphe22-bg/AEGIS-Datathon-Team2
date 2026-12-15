@@ -27,7 +27,11 @@ CODE_TO_REASON = {
     # methods added by the combined detection module (src/aegis/detect_all.py)
     "AN09": "PERSISTENT_SHIFT_CUSUM", "AN10": "ROLLING_AVERAGE_DEVIATION", "ML01": "ML_OUTLIER",
 }
-REASON_TO_CODE = {v: k for k, v in CODE_TO_REASON.items()}
+REASON_TO_CODE = {
+    **{reason: code for code, reason in CODE_TO_REASON.items()},
+    "CUSUM_SHIFT": "AN09",
+    "ROLLING_AVERAGE_GAP": "AN10",
+}
 
 # Numeric factors each template needs (None = any type, checked by the template)
 REQUIRED_FACTORS = {

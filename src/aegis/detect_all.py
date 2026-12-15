@@ -44,7 +44,7 @@ METHOD_LABELS = {
 }
 CODE_METHOD = {"AN01": "M1_RULES", "AN02": "M1_RULES", "AN03": "M3_MEDIAN_MAD", "AN09": "M5_CUSUM",
                "ML01": "M6_ISOLATION_FOREST", "AN10": "M7_ROLLING_AVERAGE"}
-CONTROL_OF = {"AN09": "DT-01", "ML01": "DT-01", "AN10": "DT-01"}
+CONTROL_OF = {"AN09": "DT-06", "ML01": "DT-07", "AN10": "DT-05"}
 NOT_A_MOVEMENT = {"AN01", "AN02", "AN05", "AN08", "VAL"}   # codes that do not describe a movement of the value
 SEVERITY_ORDER = {"High": 0, "Medium": 1, "Low": 2}
 
@@ -195,7 +195,7 @@ def rolling_average(meta: dict, cfg: dict) -> list[dict]:
             out.append({
                 "alert_id": f"AN10-{sid}-{first.replace('-', '')}", "series_id": sid, "country": m["country"],
                 "country_name": m["country_name"], "measure": m["measure"], "period": first, "periods": r["periods"],
-                "value": vals[first], "method": "M7_ROLLING_AVERAGE", "control": "DT-01", "score": round(abs(r["dev"]), 4),
+                "value": vals[first], "method": "M7_ROLLING_AVERAGE", "control": CONTROL_OF["AN10"], "score": round(abs(r["dev"]), 4),
                 "threshold": thr, "severity": sev, "reason_code": "AN10",
                 "factors": {"deviation_pct": round(r["dev"], 4), "rolling_mean": round(r["mean"], 4), "window": w,
                             "largest_gap_period": r["at"], "quarters_flagged": len(r["periods"])},
