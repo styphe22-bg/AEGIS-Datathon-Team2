@@ -1,32 +1,38 @@
 {
-  "computed_at": "2026-12-15T13:02:04+00:00",
-  "input_rows": 5138,
-  "alert_count": 287,
+  "computed_at": "2026-12-15T16:49:15+00:00",
+  "input_rows": 1202,
+  "alert_count": 170,
   "reviewed_count": 0,
   "alerts_by_severity": {
-    "High": 65,
-    "Medium": 222
+    "High": 76,
+    "Medium": 94
   },
   "alerts_by_status": {
-    "new": 287,
+    "new": 170,
     "confirmed anomaly": 0,
     "expected movement": 0,
     "false positive": 0,
     "deferred": 0
   },
   "alerts_by_reason_code": {
-    "POINT_SPIKE": 204,
+    "POINT_SPIKE": 57,
+    "PERSISTENT_SHIFT": 3,
+    "PERSISTENT_SHIFT_CUSUM": 18,
+    "ML_OUTLIER": 39,
+    "ROLLING_AVERAGE_DEVIATION": 18,
     "DUPLICATE": 2,
-    "PERSISTENT_SHIFT": 4,
-    "MISSING_PERIOD": 1,
+    "MISSING_PERIOD": 2,
     "VALUE_OUT_OF_LIMITS": 7,
-    "PEER_DIVERGENCE": 68,
+    "PEER_DIVERGENCE": 23,
     "STALE_SERIES": 1
   },
   "alerts_by_method": {
-    "M3_MEDIAN_MAD": 208,
-    "M1_RULES": 11,
-    "M4_PEER": 68
+    "M3_MEDIAN_MAD": 60,
+    "M5_CUSUM": 18,
+    "M6_ISOLATION_FOREST": 39,
+    "M7_ROLLING_AVERAGE": 18,
+    "M1_RULES": 12,
+    "M4_PEER": 23
   },
   "reviewers": [],
   "decisions_recorded": 0,
