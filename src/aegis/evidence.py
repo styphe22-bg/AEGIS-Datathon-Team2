@@ -40,6 +40,12 @@ REPO_ROOT = HERE.parents[1]  # src/aegis -> racine du dépôt
 # Surcharge possible par variable d'environnement (ex. autre version de checklist).
 DEFAULT_CHECKLIST = Path(os.environ.get("AEGIS_EVIDENCE_CHECKLIST",
                                         REPO_ROOT / "config" / "evidence_checklist.yaml"))
+DEFAULT_POLICY = Path(os.environ.get("AEGIS_EVIDENCE_POLICY",
+                                     REPO_ROOT / "config" / "evidence_policy.yaml"))
+# Used only if config/evidence_policy.yaml is missing; the value lives in the config file.
+FALLBACK_POLICY = {"policy_version": "fallback", "retention_years": 5, "decision_status": "proposed"}
+# run.json "status" values that mean the run did not finish (pipeline.py writes e.g. "stopped at load").
+FAILED_RUN_PREFIXES = ("stopped", "failed", "error", "aborted")
 EVIDENCE_DIR = "evidence"
 MANIFEST_NAME = "manifest.json"
 MISSING = object()
@@ -121,6 +127,52 @@ def is_present(value: Any, allow_empty: bool = False) -> bool:
     return True
 
 
+def load_policy(path: Path | str | None = None) -> dict:
+    """Evidence retention policy (brief Appendix B.2: configurable, never fixed in the code)."""
+    p = Path(path or DEFAULT_POLICY)
+    if not p.exists():
+        return dict(FALLBACK_POLICY, source="fallback: config/evidence_policy.yaml not found")
+    data = yaml.safe_load(p.read_text(encoding="utf-8")) or {}
+    data.setdefault("retention_years", FALLBACK_POLICY["retention_years"])
+    data["source"] = p.name
+    return data
+
+
+def retention_for(created_at: str, policy: dict) -> dict:
+    """Retention block written in every manifest: how long, until when, and on whose decision."""
+    created = dt.datetime.fromisoformat(created_at)
+    years = int(policy["retention_years"])
+    try:
+        until = created.replace(year=created.year + years)
+    except ValueError:  # 29 February
+        until = created.replace(year=created.year + years, day=28)
+    return {
+        "policy_version": policy.get("policy_version"),
+        "policy_source": policy.get("source"),
+        "retention_years": years,
+        "retain_until": until.date().isoformat(),
+        "decision_status": policy.get("decision_status"),
+        "on_expiry": policy.get("on_expiry", "review before deletion; nothing is deleted automatically"),
+    }
+
+
+def list_expired_runs(runs_root: Path | str, today: dt.date | None = None) -> list[dict]:
+    """Runs whose retention period has ended. Lists only: deletion stays a human decision."""
+    today = today or dt.date.today()
+    out = []
+    for m in sorted(Path(runs_root).glob(f"*/{MANIFEST_NAME}")):
+        until = (json.loads(m.read_text(encoding="utf-8")).get("retention") or {}).get("retain_until")
+        if until and dt.date.fromisoformat(until) < today:
+            out.append({"run_dir": str(m.parent), "retain_until": until})
+    return out
+
+
+def run_outcome(run: Any) -> dict:
+    status = run.get("status") if isinstance(run, dict) else None
+    failed = isinstance(status, str) and status.strip().lower().startswith(FAILED_RUN_PREFIXES)
+    return {"status": status, "failed": failed}
+
+
 def load_checklist(path: Path | str | None = None) -> dict:
     with open(path or DEFAULT_CHECKLIST, encoding="utf-8") as f:
         return yaml.safe_load(f)
@@ -177,16 +229,16 @@ def ensure_replay_instructions(run_dir: Path, run: dict | None) -> Path:
     if out.exists():
         return out
     run = run or {}
-    cmd = run.get("command") or "python run.py --input <données> --config <config> --run-id <nouvel id>"
+    cmd = run.get("command") or "python run.py --input <data> --config <config> --run-id <new id>"
     out.write_text(
-        "# Rejouer ce run\n\n"
-        f"Run d'origine : `{run.get('run_id', run_dir.name)}`\n\n"
-        "1. Installer les versions de `environment.json` (Python et paquets).\n"
-        "2. Vérifier l'intégrité : `PYTHONPATH=src python -m aegis.evidence verify <dossier du run>`.\n"
-        "3. Relancer avec les mêmes données, la même configuration et la même graine :\n\n"
+        "# Replay this run\n\n"
+        f"Original run: `{run.get('run_id', run_dir.name)}`\n\n"
+        "1. Install the versions listed in `environment.json` (Python and packages).\n"
+        "2. Check integrity: `PYTHONPATH=src python -m aegis.evidence verify <run folder>`.\n"
+        "3. Run again with the same data, configuration and seed:\n\n"
         f"```\n{cmd}\n```\n\n"
-        "4. Comparer : `PYTHONPATH=src python -m aegis.replay <dossier du run> --command \"...\"` ; le résultat "
-        "est écrit dans `replay_comparison.json` du nouveau run.\n",
+        "4. Compare: `PYTHONPATH=src python -m aegis.replay <run folder> --command \"...\"`; the result "
+        "is written to `replay_comparison.json` in the new run.\n",
         encoding="utf-8")
     return out
 
@@ -247,14 +299,14 @@ class _Ctx:
         if key not in self._cache:
             p = self.run_dir / self.rel(key)
             if not p.exists():
-                self._cache[key] = (MISSING, f"fichier absent : {self.rel(key)}")
+                self._cache[key] = (MISSING, f"file missing: {self.rel(key)}")
             elif p.stat().st_size == 0:
-                self._cache[key] = (MISSING, f"fichier vide : {self.rel(key)}")
+                self._cache[key] = (MISSING, f"file empty: {self.rel(key)}")
             else:
                 try:
                     self._cache[key] = (load_file(p), None)
                 except Exception as e:  # illisible = pas utilisable
-                    self._cache[key] = (MISSING, f"fichier illisible : {self.rel(key)} ({e})")
+                    self._cache[key] = (MISSING, f"file unreadable: {self.rel(key)} ({e})")
         return self._cache[key]
 
     def records(self, key: str, path: str | None) -> tuple[list, str | None]:
@@ -265,7 +317,7 @@ class _Ctx:
         if recs is MISSING and isinstance(data, list):
             recs = data
         if not isinstance(recs, list):
-            return [], f"liste '{path}' absente dans {self.rel(key)}"
+            return [], f"list '{path}' missing in {self.rel(key)}"
         return recs, None
 
 
@@ -289,22 +341,22 @@ def _check_field(ctx: _Ctx, item: dict) -> dict:
         return _item(iid, comp, "missing", err, bl, blr)
     value = get_path(data, item["path"])
     if not is_present(value, item.get("allow_empty", False)):
-        return _item(iid, comp, "missing", f"champ '{item['path']}' vide ou absent dans {ctx.rel(item['file'])}", bl, blr)
+        return _item(iid, comp, "missing", f"field '{item['path']}' empty or missing in {ctx.rel(item['file'])}", bl, blr)
     check = item.get("check") or {}
     base = (ctx.run_dir / ctx.rel(item["file"])).parent
     if check.get("file_ref"):
         target = base / str(value)
         if not target.is_file() or target.stat().st_size == 0:
-            return _item(iid, comp, "missing", f"fichier référencé introuvable ou vide : {value}", bl, blr)
+            return _item(iid, comp, "missing", f"referenced file not found or empty: {value}", bl, blr)
     if "sha256_of" in check:
         ref = get_path(data, check["sha256_of"])
         target = base / str(ref) if is_present(ref) else None
         if target is None or not target.is_file():
-            return _item(iid, comp, "missing", "fichier à vérifier introuvable", bl, blr)
+            return _item(iid, comp, "missing", "file to check not found", bl, blr)
         actual = sha256_file(target)
         if actual != str(value).lower():
             return _item(iid, comp, "missing",
-                         f"SHA-256 différent : enregistré {value}, calculé {actual}", bl, blr)
+                         f"SHA-256 mismatch: recorded {value}, computed {actual}", bl, blr)
     return _item(iid, comp, "complete")
 
 
@@ -341,21 +393,21 @@ def _check_per_record(ctx: _Ctx, item: dict) -> list[dict]:
         by_id.setdefault(key, r)  # premier enregistrement si doublon
         if not is_present(rid):
             out.append(_item(f"{iid}.{id_field}[{key}]", comp, "missing",
-                             f"identifiant '{id_field}' absent", record=key, field=id_field))
+                             f"identifier '{id_field}' missing", record=key, field=id_field))
     expected = item.get("expected_ids")
     keys = list(expected) if expected else list(by_id)
     if "min_records" in item:
         n = len(recs)
         ok = n >= item["min_records"]
         out.append(_item(f"{iid}.count", comp, "complete" if ok else "missing",
-                         f"{n} enregistrement(s), minimum {item['min_records']}"))
+                         f"{n} record(s), minimum {item['min_records']}"))
     for key in keys:
         rec = by_id.get(key)
         for f in item["fields"]:
             name = f["field"]
             fid = f"{iid}.{name}[{key}]"
             if rec is None:
-                out.append(_item(fid, comp, "missing", f"enregistrement '{key}' absent", record=key, field=name))
+                out.append(_item(fid, comp, "missing", f"record '{key}' missing", record=key, field=name))
                 continue
             if "only_if" in f and not all(get_field(rec, k, ctx.aliases) == v for k, v in f["only_if"].items()):
                 out.append(_item(fid, comp, "excluded", f.get("exclude_reason", ""), record=key, field=name))
@@ -365,10 +417,10 @@ def _check_per_record(ctx: _Ctx, item: dict) -> list[dict]:
                 continue
             val = get_field(rec, name, ctx.aliases)
             if not is_present(val, f.get("allow_empty", False)):
-                out.append(_item(fid, comp, "missing", f"champ '{name}' vide ou absent", record=key, field=name))
+                out.append(_item(fid, comp, "missing", f"field '{name}' empty or missing", record=key, field=name))
             elif "max_words" in f and word_count(val) > f["max_words"]:
                 out.append(_item(fid, comp, "missing",
-                                 f"{word_count(val)} mots, maximum {f['max_words']}", record=key, field=name))
+                                 f"{word_count(val)} words, maximum {f['max_words']}", record=key, field=name))
             else:
                 out.append(_item(fid, comp, "complete", record=key, field=name))
     return out
@@ -401,7 +453,7 @@ def _check_reviews(ctx: _Ctx, item: dict) -> list[dict]:
         fields = list(item["common"])
         if status is None:
             out.append(_item(f"{iid}.status[{aid}]", comp, "missing",
-                             f"statut non reconnu : {raw_status!r}", record=aid, field="status"))
+                             f"unknown status: {raw_status!r}", record=aid, field="status"))
             continue
         if status == "new":
             for name in fields + sorted({f for fs in item["by_status"].values() for f in fs}):
@@ -412,8 +464,8 @@ def _check_reviews(ctx: _Ctx, item: dict) -> list[dict]:
         for name in fields:
             val = get_field(rv, name, ctx.aliases) if rv else MISSING
             ok = is_present(val)
-            detail = "" if ok else (f"champ '{name}' absent de la revue ({status})" if rv
-                                    else f"statut '{status}' sans ligne dans {ctx.rel(item['reviews_file'])}")
+            detail = "" if ok else (f"field '{name}' missing from the review ({status})" if rv
+                                    else f"status '{status}' has no line in {ctx.rel(item['reviews_file'])}")
             out.append(_item(f"{iid}.{name}[{aid}]", comp, "complete" if ok else "missing",
                              detail, record=aid, field=name))
     return out
@@ -423,15 +475,15 @@ def _check_manifest(ctx: _Ctx, item: dict, entries: list[dict] | None) -> list[d
     iid, comp = item["id"], item["component"]
     bl, blr = item.get("blocker", False), item.get("blocker_reason", "")
     if not entries:
-        return [_item(iid, comp, "missing", "index des fichiers vide ou absent", bl, blr)]
-    out = [_item(iid, comp, "complete", f"{len(entries)} fichiers indexés")]
-    for field, label in [("path", "emplacements"), ("format", "formats"),
-                         ("sha256", "SHA-256"), ("created_at", "dates de création")]:
+        return [_item(iid, comp, "missing", "file index empty or missing", bl, blr)]
+    out = [_item(iid, comp, "complete", f"{len(entries)} files indexed")]
+    for field, label in [("path", "locations"), ("format", "formats"),
+                         ("sha256", "SHA-256"), ("created_at", "creation dates")]:
         bad = [e.get("path", "?") for e in entries if not is_present(e.get(field))]
         out.append(_item(f"INDEX.{field}", comp, "missing" if bad else "complete",
-                         f"absent pour : {', '.join(bad)}" if bad else label))
+                         f"missing for: {', '.join(bad)}" if bad else label))
     # L'état de complétude est écrit dans le manifeste par build_evidence.
-    out.append(_item("INDEX.completion_status", comp, "complete", "écrit dans le manifeste"))
+    out.append(_item("INDEX.completion_status", comp, "complete", "written to the manifest"))
     return out
 
 
@@ -457,7 +509,13 @@ def evaluate(run_dir: Path | str, checklist: dict | None = None, version: int = 
         elif kind == "manifest":
             items.extend(_check_manifest(ctx, it, entries))
         else:
-            raise ValueError(f"type d'élément inconnu : {kind}")
+            raise ValueError(f"unknown item kind: {kind}")
+
+    # A run that stopped or failed can never give a complete pack, even if its files look complete.
+    outcome = run_outcome(ctx.load("run")[0])
+    if outcome["failed"]:
+        items.append(_item("RUN.outcome", "Run identity", "missing",
+                           f"run did not finish: {outcome['status']}"))
 
     applicable = [i for i in items if i["status"] != "excluded"]
     done = [i for i in applicable if i["status"] == "complete"]
@@ -475,6 +533,7 @@ def evaluate(run_dir: Path | str, checklist: dict | None = None, version: int = 
     return {
         "checklist_version": checklist.get("checklist_version"),
         "computed_at": now_iso(),
+        "run_outcome": outcome,
         "numerator": len(done),
         "denominator": len(applicable),
         "excluded_count": len(items) - len(applicable),
@@ -500,14 +559,21 @@ def evaluate(run_dir: Path | str, checklist: dict | None = None, version: int = 
 # ------------------------------------------------------- alertes AN08 et résumé
 
 def evidence_gap_alerts(run_id: str, completeness: dict) -> list[dict]:
-    """Une alerte AN08 (EVIDENCE_GAP, sévérité High) par composante incomplète."""
+    """One AN08 alert (EVIDENCE_GAP, severity High per brief Appendix A.1) per incomplete component.
+
+    Groups that contain an acceptance blocker (brief section 7.2) are flagged and ranked first.
+    """
     groups: dict[str, list[dict]] = {}
     for m in completeness["missing"]:
         groups.setdefault(m["component"], []).append(m)
+    blocker_ids = {b["id"] for b in completeness.get("blockers", [])}
     alerts = []
-    for n, (comp, ms) in enumerate(sorted(groups.items()), start=1):
+    for comp, ms in sorted(groups.items()):
         slug = re.sub(r"[^A-Z0-9]+", "_", comp.upper()).strip("_")
+        blocking = [m["id"] for m in ms if m["id"] in blocker_ids]
         alerts.append({
+            "acceptance_blocker": bool(blocking),
+            "blocking_items": blocking,
             "alert_id": f"{run_id}-AN08-{slug}",
             "anomaly_type": "AN08",
             "reason_code": "EVIDENCE_GAP",
@@ -515,10 +581,13 @@ def evidence_gap_alerts(run_id: str, completeness: dict) -> list[dict]:
             "component": comp,
             "missing_count": len(ms),
             "missing_items": [m["id"] for m in ms],
-            "explanation": (f"{len(ms)} élément(s) de preuve manquent dans la composante « {comp} ». "
-                            "Le paquet de preuves est marqué incomplet jusqu'à leur ajout dans une nouvelle version."),
+            "explanation": (f"{len(ms)} evidence item(s) missing in component '{comp}'. "
+                            "The evidence pack stays incomplete until they are added in a new version."),
             "status": "New",
         })
+    alerts.sort(key=lambda g: (not g["acceptance_blocker"], -g["missing_count"], g["component"]))
+    for i, g in enumerate(alerts, 1):
+        g["rank"] = i
     return alerts
 
 
@@ -581,7 +650,7 @@ def build_evidence(run_dir: Path | str, checklist_path: Path | str | None = None
     warnings = []
     if not (run_dir / checklist["files"]["environment"]).exists():
         capture_environment(run_dir)
-        warnings.append("environment.json absent : versions capturées à l'étape preuves, pas au démarrage du run")
+        warnings.append("environment.json missing: versions captured at the evidence stage, not at run start")
     ensure_replay_instructions(run_dir, run)
     write_json(run_dir / checklist["files"]["summary"].format(version=version),
                summary_metrics(run_dir, checklist))
@@ -589,12 +658,16 @@ def build_evidence(run_dir: Path | str, checklist_path: Path | str | None = None
     report_rel = checklist["files"]["report"].format(version=version)
     if make_report:
         from .report import render_report
-        (run_dir / report_rel).write_text("<!-- brouillon -->", encoding="utf-8")
+        (run_dir / report_rel).write_text("<!-- draft -->", encoding="utf-8")
 
     comp = evaluate(run_dir, checklist, version, entries=manifest_entries(run_dir))
     comp.update({"run_id": run_id, "version": version, "warnings": warnings})
 
     gaps = evidence_gap_alerts(run_id, comp)
+    created_at = now_iso()
+    comp["retention"] = retention_for(created_at, load_policy())
+    # AN08 alerts also inside completeness, so the app can show them with their severity.
+    comp["evidence_gap_alerts"] = gaps
     write_json(ev / f"completeness_v{version}.json", comp)
     write_json(ev / f"evidence_gap_alerts_v{version}.json", gaps)
     if make_report:
@@ -604,7 +677,7 @@ def build_evidence(run_dir: Path | str, checklist_path: Path | str | None = None
     manifest = {
         "run_id": run_id,
         "manifest_version": version,
-        "created_at": now_iso(),
+        "created_at": created_at,
         "hash_algorithm": "SHA-256",
         "checklist_version": checklist.get("checklist_version"),
         "completion": {
@@ -614,8 +687,10 @@ def build_evidence(run_dir: Path | str, checklist_path: Path | str | None = None
             "denominator": comp["denominator"],
             "acceptance_blocked": comp["acceptance_blocked"],
             "missing_count": len(comp["missing"]),
+            "run_outcome": comp["run_outcome"]["status"],
         },
-        "note": "Les fichiers manifest*.json ne sont pas listés (un fichier ne peut contenir sa propre empreinte).",
+        "retention": comp["retention"],
+        "note": "manifest*.json files are not listed (a file cannot contain its own hash).",
         "files": manifest_entries(run_dir),
     }
     write_json(ev / f"manifest_v{version}.json", manifest)
@@ -630,7 +705,7 @@ def verify(run_dir: Path | str, manifest_path: Path | str | None = None) -> dict
     run_dir = Path(run_dir)
     mpath = Path(manifest_path) if manifest_path else run_dir / MANIFEST_NAME
     if not mpath.exists():
-        return {"ok": False, "error": f"manifeste absent : {mpath}", "modified": [], "missing": [], "extra": []}
+        return {"ok": False, "error": f"manifest missing: {mpath}", "modified": [], "missing": [], "extra": []}
     manifest = json.loads(mpath.read_text(encoding="utf-8"))
     listed = {e["path"]: e for e in manifest.get("files", [])}
     modified, missing = [], []
@@ -659,30 +734,30 @@ def verify(run_dir: Path | str, manifest_path: Path | str | None = None) -> dict
 # ----------------------------------------------------------------------- CLI
 
 def main(argv: list[str] | None = None) -> int:
-    ap = argparse.ArgumentParser(description="Module de preuves AEGIS")
+    ap = argparse.ArgumentParser(description="AEGIS evidence module")
     sub = ap.add_subparsers(dest="cmd", required=True)
-    b = sub.add_parser("build", help="créer le paquet de preuves d'un run")
+    b = sub.add_parser("build", help="build the evidence pack of a run")
     b.add_argument("run_dir")
     b.add_argument("--checklist", default=None)
     b.add_argument("--no-report", action="store_true")
-    v = sub.add_parser("verify", help="vérifier les SHA-256 contre le manifeste")
+    v = sub.add_parser("verify", help="check SHA-256 hashes against the manifest")
     v.add_argument("run_dir")
     v.add_argument("--manifest", default=None)
-    e = sub.add_parser("env", help="enregistrer les versions logicielles")
+    e = sub.add_parser("env", help="record software versions")
     e.add_argument("run_dir")
     a = ap.parse_args(argv)
 
     if a.cmd == "build":
         c = build_evidence(a.run_dir, a.checklist, make_report=not a.no_report)
-        print(f"Run {c['run_id']} — preuves v{c['version']} : {c['percent']} % "
-              f"({c['numerator']}/{c['denominator']}), statut {c['status']}"
-              + (", ACCEPTATION BLOQUÉE" if c["acceptance_blocked"] else ""))
+        print(f"Run {c['run_id']} - evidence v{c['version']}: {c['percent']} % "
+              f"({c['numerator']}/{c['denominator']}), status {c['status']}"
+              + (", ACCEPTANCE BLOCKED" if c["acceptance_blocked"] else ""))
         for m in c["missing"][:30]:
-            print(f"  manquant  {m['id']}  {m['detail']}")
+            print(f"  missing  {m['id']}  {m['detail']}")
         if len(c["missing"]) > 30:
-            print(f"  ... {len(c['missing']) - 30} autres, voir completeness_v{c['version']}.json")
+            print(f"  ... {len(c['missing']) - 30} more, see completeness_v{c['version']}.json")
         for w in c["warnings"]:
-            print(f"  attention {w}")
+            print(f"  warning  {w}")
         return 0 if c["status"] == "complete" else 1
     if a.cmd == "verify":
         r = verify(a.run_dir, a.manifest)

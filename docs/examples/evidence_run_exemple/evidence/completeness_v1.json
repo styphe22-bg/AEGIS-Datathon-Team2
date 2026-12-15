@@ -1,6 +1,10 @@
 {
-  "checklist_version": "1.0.0",
-  "computed_at": "2026-12-14T14:14:41+00:00",
+  "checklist_version": "1.1.0",
+  "computed_at": "2026-12-14T17:19:38+00:00",
+  "run_outcome": {
+    "status": null,
+    "failed": false
+  },
   "numerator": 107,
   "denominator": 107,
   "excluded_count": 19,
@@ -20,79 +24,79 @@
   "excluded": [
     {
       "id": "METHOD.random_seed[M1_RULES]",
-      "reason": "Méthode sans processus aléatoire : pas de graine (annexe B.1)"
+      "reason": "Method with no random process: no seed needed (Appendix B.1)"
     },
     {
       "id": "METHOD.random_seed[M2_MEDIAN_MAD]",
-      "reason": "Méthode sans processus aléatoire : pas de graine (annexe B.1)"
+      "reason": "Method with no random process: no seed needed (Appendix B.1)"
     },
     {
       "id": "REVIEW.reviewer_id[POINT_SPIKE-CRED_FR-2022-Q4]",
-      "reason": "Alerte encore au statut New : pas de décision à enregistrer (annexe B.1)"
+      "reason": "Alert still New: no reviewer decision to record yet (Appendix B.1)"
     },
     {
       "id": "REVIEW.decided_at[POINT_SPIKE-CRED_FR-2022-Q4]",
-      "reason": "Alerte encore au statut New : pas de décision à enregistrer (annexe B.1)"
+      "reason": "Alert still New: no reviewer decision to record yet (Appendix B.1)"
     },
     {
       "id": "REVIEW.reason[POINT_SPIKE-CRED_FR-2022-Q4]",
-      "reason": "Alerte encore au statut New : pas de décision à enregistrer (annexe B.1)"
+      "reason": "Alert still New: no reviewer decision to record yet (Appendix B.1)"
     },
     {
       "id": "REVIEW.action[POINT_SPIKE-CRED_FR-2022-Q4]",
-      "reason": "Alerte encore au statut New : pas de décision à enregistrer (annexe B.1)"
+      "reason": "Alert still New: no reviewer decision to record yet (Appendix B.1)"
     },
     {
       "id": "REVIEW.feedback_label[POINT_SPIKE-CRED_FR-2022-Q4]",
-      "reason": "Alerte encore au statut New : pas de décision à enregistrer (annexe B.1)"
+      "reason": "Alert still New: no reviewer decision to record yet (Appendix B.1)"
     },
     {
       "id": "REVIEW.follow_up_owner[POINT_SPIKE-CRED_FR-2022-Q4]",
-      "reason": "Alerte encore au statut New : pas de décision à enregistrer (annexe B.1)"
+      "reason": "Alert still New: no reviewer decision to record yet (Appendix B.1)"
     },
     {
       "id": "REVIEW.info_needed[POINT_SPIKE-CRED_FR-2022-Q4]",
-      "reason": "Alerte encore au statut New : pas de décision à enregistrer (annexe B.1)"
+      "reason": "Alert still New: no reviewer decision to record yet (Appendix B.1)"
     },
     {
       "id": "REVIEW.target_review_date[POINT_SPIKE-CRED_FR-2022-Q4]",
-      "reason": "Alerte encore au statut New : pas de décision à enregistrer (annexe B.1)"
+      "reason": "Alert still New: no reviewer decision to record yet (Appendix B.1)"
     },
     {
       "id": "REVIEW.reviewer_id[DUPLICATE-CRED_FR-2021-Q4]",
-      "reason": "Alerte encore au statut New : pas de décision à enregistrer (annexe B.1)"
+      "reason": "Alert still New: no reviewer decision to record yet (Appendix B.1)"
     },
     {
       "id": "REVIEW.decided_at[DUPLICATE-CRED_FR-2021-Q4]",
-      "reason": "Alerte encore au statut New : pas de décision à enregistrer (annexe B.1)"
+      "reason": "Alert still New: no reviewer decision to record yet (Appendix B.1)"
     },
     {
       "id": "REVIEW.reason[DUPLICATE-CRED_FR-2021-Q4]",
-      "reason": "Alerte encore au statut New : pas de décision à enregistrer (annexe B.1)"
+      "reason": "Alert still New: no reviewer decision to record yet (Appendix B.1)"
     },
     {
       "id": "REVIEW.action[DUPLICATE-CRED_FR-2021-Q4]",
-      "reason": "Alerte encore au statut New : pas de décision à enregistrer (annexe B.1)"
+      "reason": "Alert still New: no reviewer decision to record yet (Appendix B.1)"
     },
     {
       "id": "REVIEW.feedback_label[DUPLICATE-CRED_FR-2021-Q4]",
-      "reason": "Alerte encore au statut New : pas de décision à enregistrer (annexe B.1)"
+      "reason": "Alert still New: no reviewer decision to record yet (Appendix B.1)"
     },
     {
       "id": "REVIEW.follow_up_owner[DUPLICATE-CRED_FR-2021-Q4]",
-      "reason": "Alerte encore au statut New : pas de décision à enregistrer (annexe B.1)"
+      "reason": "Alert still New: no reviewer decision to record yet (Appendix B.1)"
     },
     {
       "id": "REVIEW.info_needed[DUPLICATE-CRED_FR-2021-Q4]",
-      "reason": "Alerte encore au statut New : pas de décision à enregistrer (annexe B.1)"
+      "reason": "Alert still New: no reviewer decision to record yet (Appendix B.1)"
     },
     {
       "id": "REVIEW.target_review_date[DUPLICATE-CRED_FR-2021-Q4]",
-      "reason": "Alerte encore au statut New : pas de décision à enregistrer (annexe B.1)"
+      "reason": "Alert still New: no reviewer decision to record yet (Appendix B.1)"
     },
     {
       "id": "REPRO.comparison",
-      "reason": "Run original : la comparaison est enregistrée dans le run rejoué"
+      "reason": "Original run: the comparison is recorded in the replay run"
     }
   ],
   "items": [
@@ -214,7 +218,7 @@
       "id": "METHOD.count",
       "component": "Model evidence",
       "status": "complete",
-      "detail": "3 enregistrement(s), minimum 3"
+      "detail": "3 record(s), minimum 3"
     },
     {
       "id": "METHOD.name[M1_RULES]",
@@ -252,7 +256,7 @@
       "id": "METHOD.random_seed[M1_RULES]",
       "component": "Model evidence",
       "status": "excluded",
-      "detail": "Méthode sans processus aléatoire : pas de graine (annexe B.1)",
+      "detail": "Method with no random process: no seed needed (Appendix B.1)",
       "record": "M1_RULES",
       "field": "random_seed"
     },
@@ -292,7 +296,7 @@
       "id": "METHOD.random_seed[M2_MEDIAN_MAD]",
       "component": "Model evidence",
       "status": "excluded",
-      "detail": "Méthode sans processus aléatoire : pas de graine (annexe B.1)",
+      "detail": "Method with no random process: no seed needed (Appendix B.1)",
       "record": "M2_MEDIAN_MAD",
       "field": "random_seed"
     },
@@ -580,7 +584,7 @@
       "id": "CONTROL.count",
       "component": "Execution evidence",
       "status": "complete",
-      "detail": "2 enregistrement(s), minimum 1"
+      "detail": "2 record(s), minimum 1"
     },
     {
       "id": "CONTROL.status[DQ-01]",
@@ -842,7 +846,7 @@
       "id": "REVIEW.reviewer_id[POINT_SPIKE-CRED_FR-2022-Q4]",
       "component": "Review evidence",
       "status": "excluded",
-      "detail": "Alerte encore au statut New : pas de décision à enregistrer (annexe B.1)",
+      "detail": "Alert still New: no reviewer decision to record yet (Appendix B.1)",
       "record": "POINT_SPIKE-CRED_FR-2022-Q4",
       "field": "reviewer_id"
     },
@@ -850,7 +854,7 @@
       "id": "REVIEW.decided_at[POINT_SPIKE-CRED_FR-2022-Q4]",
       "component": "Review evidence",
       "status": "excluded",
-      "detail": "Alerte encore au statut New : pas de décision à enregistrer (annexe B.1)",
+      "detail": "Alert still New: no reviewer decision to record yet (Appendix B.1)",
       "record": "POINT_SPIKE-CRED_FR-2022-Q4",
       "field": "decided_at"
     },
@@ -858,7 +862,7 @@
       "id": "REVIEW.reason[POINT_SPIKE-CRED_FR-2022-Q4]",
       "component": "Review evidence",
       "status": "excluded",
-      "detail": "Alerte encore au statut New : pas de décision à enregistrer (annexe B.1)",
+      "detail": "Alert still New: no reviewer decision to record yet (Appendix B.1)",
       "record": "POINT_SPIKE-CRED_FR-2022-Q4",
       "field": "reason"
     },
@@ -866,7 +870,7 @@
       "id": "REVIEW.action[POINT_SPIKE-CRED_FR-2022-Q4]",
       "component": "Review evidence",
       "status": "excluded",
-      "detail": "Alerte encore au statut New : pas de décision à enregistrer (annexe B.1)",
+      "detail": "Alert still New: no reviewer decision to record yet (Appendix B.1)",
       "record": "POINT_SPIKE-CRED_FR-2022-Q4",
       "field": "action"
     },
@@ -874,7 +878,7 @@
       "id": "REVIEW.feedback_label[POINT_SPIKE-CRED_FR-2022-Q4]",
       "component": "Review evidence",
       "status": "excluded",
-      "detail": "Alerte encore au statut New : pas de décision à enregistrer (annexe B.1)",
+      "detail": "Alert still New: no reviewer decision to record yet (Appendix B.1)",
       "record": "POINT_SPIKE-CRED_FR-2022-Q4",
       "field": "feedback_label"
     },
@@ -882,7 +886,7 @@
       "id": "REVIEW.follow_up_owner[POINT_SPIKE-CRED_FR-2022-Q4]",
       "component": "Review evidence",
       "status": "excluded",
-      "detail": "Alerte encore au statut New : pas de décision à enregistrer (annexe B.1)",
+      "detail": "Alert still New: no reviewer decision to record yet (Appendix B.1)",
       "record": "POINT_SPIKE-CRED_FR-2022-Q4",
       "field": "follow_up_owner"
     },
@@ -890,7 +894,7 @@
       "id": "REVIEW.info_needed[POINT_SPIKE-CRED_FR-2022-Q4]",
       "component": "Review evidence",
       "status": "excluded",
-      "detail": "Alerte encore au statut New : pas de décision à enregistrer (annexe B.1)",
+      "detail": "Alert still New: no reviewer decision to record yet (Appendix B.1)",
       "record": "POINT_SPIKE-CRED_FR-2022-Q4",
       "field": "info_needed"
     },
@@ -898,7 +902,7 @@
       "id": "REVIEW.target_review_date[POINT_SPIKE-CRED_FR-2022-Q4]",
       "component": "Review evidence",
       "status": "excluded",
-      "detail": "Alerte encore au statut New : pas de décision à enregistrer (annexe B.1)",
+      "detail": "Alert still New: no reviewer decision to record yet (Appendix B.1)",
       "record": "POINT_SPIKE-CRED_FR-2022-Q4",
       "field": "target_review_date"
     },
@@ -906,7 +910,7 @@
       "id": "REVIEW.reviewer_id[DUPLICATE-CRED_FR-2021-Q4]",
       "component": "Review evidence",
       "status": "excluded",
-      "detail": "Alerte encore au statut New : pas de décision à enregistrer (annexe B.1)",
+      "detail": "Alert still New: no reviewer decision to record yet (Appendix B.1)",
       "record": "DUPLICATE-CRED_FR-2021-Q4",
       "field": "reviewer_id"
     },
@@ -914,7 +918,7 @@
       "id": "REVIEW.decided_at[DUPLICATE-CRED_FR-2021-Q4]",
       "component": "Review evidence",
       "status": "excluded",
-      "detail": "Alerte encore au statut New : pas de décision à enregistrer (annexe B.1)",
+      "detail": "Alert still New: no reviewer decision to record yet (Appendix B.1)",
       "record": "DUPLICATE-CRED_FR-2021-Q4",
       "field": "decided_at"
     },
@@ -922,7 +926,7 @@
       "id": "REVIEW.reason[DUPLICATE-CRED_FR-2021-Q4]",
       "component": "Review evidence",
       "status": "excluded",
-      "detail": "Alerte encore au statut New : pas de décision à enregistrer (annexe B.1)",
+      "detail": "Alert still New: no reviewer decision to record yet (Appendix B.1)",
       "record": "DUPLICATE-CRED_FR-2021-Q4",
       "field": "reason"
     },
@@ -930,7 +934,7 @@
       "id": "REVIEW.action[DUPLICATE-CRED_FR-2021-Q4]",
       "component": "Review evidence",
       "status": "excluded",
-      "detail": "Alerte encore au statut New : pas de décision à enregistrer (annexe B.1)",
+      "detail": "Alert still New: no reviewer decision to record yet (Appendix B.1)",
       "record": "DUPLICATE-CRED_FR-2021-Q4",
       "field": "action"
     },
@@ -938,7 +942,7 @@
       "id": "REVIEW.feedback_label[DUPLICATE-CRED_FR-2021-Q4]",
       "component": "Review evidence",
       "status": "excluded",
-      "detail": "Alerte encore au statut New : pas de décision à enregistrer (annexe B.1)",
+      "detail": "Alert still New: no reviewer decision to record yet (Appendix B.1)",
       "record": "DUPLICATE-CRED_FR-2021-Q4",
       "field": "feedback_label"
     },
@@ -946,7 +950,7 @@
       "id": "REVIEW.follow_up_owner[DUPLICATE-CRED_FR-2021-Q4]",
       "component": "Review evidence",
       "status": "excluded",
-      "detail": "Alerte encore au statut New : pas de décision à enregistrer (annexe B.1)",
+      "detail": "Alert still New: no reviewer decision to record yet (Appendix B.1)",
       "record": "DUPLICATE-CRED_FR-2021-Q4",
       "field": "follow_up_owner"
     },
@@ -954,7 +958,7 @@
       "id": "REVIEW.info_needed[DUPLICATE-CRED_FR-2021-Q4]",
       "component": "Review evidence",
       "status": "excluded",
-      "detail": "Alerte encore au statut New : pas de décision à enregistrer (annexe B.1)",
+      "detail": "Alert still New: no reviewer decision to record yet (Appendix B.1)",
       "record": "DUPLICATE-CRED_FR-2021-Q4",
       "field": "info_needed"
     },
@@ -962,7 +966,7 @@
       "id": "REVIEW.target_review_date[DUPLICATE-CRED_FR-2021-Q4]",
       "component": "Review evidence",
       "status": "excluded",
-      "detail": "Alerte encore au statut New : pas de décision à enregistrer (annexe B.1)",
+      "detail": "Alert still New: no reviewer decision to record yet (Appendix B.1)",
       "record": "DUPLICATE-CRED_FR-2021-Q4",
       "field": "target_review_date"
     },
@@ -1000,19 +1004,19 @@
       "id": "REPRO.comparison",
       "component": "Reproducibility",
       "status": "excluded",
-      "detail": "Run original : la comparaison est enregistrée dans le run rejoué"
+      "detail": "Original run: the comparison is recorded in the replay run"
     },
     {
       "id": "INDEX.manifest",
       "component": "Index of evidence files",
       "status": "complete",
-      "detail": "14 fichiers indexés"
+      "detail": "14 files indexed"
     },
     {
       "id": "INDEX.path",
       "component": "Index of evidence files",
       "status": "complete",
-      "detail": "emplacements"
+      "detail": "locations"
     },
     {
       "id": "INDEX.format",
@@ -1030,16 +1034,25 @@
       "id": "INDEX.created_at",
       "component": "Index of evidence files",
       "status": "complete",
-      "detail": "dates de création"
+      "detail": "creation dates"
     },
     {
       "id": "INDEX.completion_status",
       "component": "Index of evidence files",
       "status": "complete",
-      "detail": "écrit dans le manifeste"
+      "detail": "written to the manifest"
     }
   ],
   "run_id": "RUN-DEMO-001",
   "version": 1,
-  "warnings": []
+  "warnings": [],
+  "retention": {
+    "policy_version": "EP-1.0",
+    "policy_source": "evidence_policy.yaml",
+    "retention_years": 5,
+    "retain_until": "2031-12-14",
+    "decision_status": "proposed",
+    "on_expiry": "Review before deletion; the application lists expired runs but never deletes them."
+  },
+  "evidence_gap_alerts": []
 }

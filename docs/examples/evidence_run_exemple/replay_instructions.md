@@ -1,13 +1,13 @@
-# Rejouer ce run
+# Replay this run
 
-Run d'origine : `RUN-DEMO-001`
+Original run: `RUN-DEMO-001`
 
-1. Installer les versions de `environment.json` (Python et paquets).
-2. Vérifier l'intégrité : `PYTHONPATH=src python -m aegis.evidence verify <dossier du run>`.
-3. Relancer avec les mêmes données, la même configuration et la même graine :
+1. Install the versions listed in `environment.json` (Python and packages).
+2. Check integrity: `PYTHONPATH=src python -m aegis.evidence verify <run folder>`.
+3. Run again with the same data, configuration and seed:
 
 ```
 python tests/fake_run.py --input test.csv --config config.yaml --controls controls.yaml --seed 42 --run-id <id> --out runs/<id>
 ```
 
-4. Comparer : `PYTHONPATH=src python -m aegis.replay <dossier du run> --command "..."` ; le résultat est écrit dans `replay_comparison.json` du nouveau run.
+4. Compare: `PYTHONPATH=src python -m aegis.replay <run folder> --command "..."`; the result is written to `replay_comparison.json` in the new run.

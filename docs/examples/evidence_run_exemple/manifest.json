@@ -1,130 +1,139 @@
 {
   "run_id": "RUN-DEMO-001",
   "manifest_version": 1,
-  "created_at": "2026-12-14T14:14:41+00:00",
+  "created_at": "2026-12-14T17:19:38+00:00",
   "hash_algorithm": "SHA-256",
-  "checklist_version": "1.0.0",
+  "checklist_version": "1.1.0",
   "completion": {
     "status": "complete",
     "percent": 100.0,
     "numerator": 107,
     "denominator": 107,
     "acceptance_blocked": false,
-    "missing_count": 0
+    "missing_count": 0,
+    "run_outcome": null
   },
-  "note": "Les fichiers manifest*.json ne sont pas listés (un fichier ne peut contenir sa propre empreinte).",
+  "retention": {
+    "policy_version": "EP-1.0",
+    "policy_source": "evidence_policy.yaml",
+    "retention_years": 5,
+    "retain_until": "2031-12-14",
+    "decision_status": "proposed",
+    "on_expiry": "Review before deletion; the application lists expired runs but never deletes them."
+  },
+  "note": "manifest*.json files are not listed (a file cannot contain its own hash).",
   "files": [
     {
       "path": "alerts.json",
       "format": "JSON",
       "size_bytes": 1253,
       "sha256": "e429dcf90b4d93e6cb29cadeae87208484ac009a8b7ba49e6ea391942cc0b920",
-      "created_at": "2026-12-14T14:14:40+00:00"
+      "created_at": "2026-12-14T17:19:37+00:00"
     },
     {
       "path": "config/config.yaml",
       "format": "YAML",
       "size_bytes": 96,
       "sha256": "9cb3c1516a4d55f6100c07dcc3000324d2785eb3e47c6205d00974a39f2eab5d",
-      "created_at": "2026-12-14T14:14:19+00:00"
+      "created_at": "2026-12-14T17:19:37+00:00"
     },
     {
       "path": "config/controls.yaml",
       "format": "YAML",
       "size_bytes": 13,
       "sha256": "591e6974a182d5b31bf6eb7d59d9da4a282c0ae22f7ecef87a9ddee2cc341817",
-      "created_at": "2026-12-14T14:14:19+00:00"
+      "created_at": "2026-12-14T17:19:37+00:00"
     },
     {
       "path": "environment.json",
       "format": "JSON",
-      "size_bytes": 276,
-      "sha256": "25b096894f9e273f76459f6912271529bffbbd0698b909633d623e6a03b72773",
-      "created_at": "2026-12-14T14:14:40+00:00"
+      "size_bytes": 303,
+      "sha256": "909755ae3ce1dfccb4def89cc20d4017d25804a70932791dcfc6a295bd045827",
+      "created_at": "2026-12-14T17:19:37+00:00"
     },
     {
       "path": "evidence/completeness_v1.json",
       "format": "JSON",
-      "size_bytes": 29263,
-      "sha256": "24b9148ea1999aa46a38520586d5110775ea5ce3de9d81952dad8ca3aac7c843",
-      "created_at": "2026-12-14T14:14:41+00:00"
+      "size_bytes": 29340,
+      "sha256": "e4c0ee8be77fe4fcd56414cb4820f61ff2feb79f9968c89adfb9e67cbab489e8",
+      "created_at": "2026-12-14T17:19:38+00:00"
     },
     {
       "path": "evidence/evidence_gap_alerts_v1.json",
       "format": "JSON",
       "size_bytes": 3,
       "sha256": "37517e5f3dc66819f61f5a7bb8ace1921282415f10551d2defa5c3eb0985b570",
-      "created_at": "2026-12-14T14:14:41+00:00"
+      "created_at": "2026-12-14T17:19:38+00:00"
     },
     {
       "path": "evidence/report_v1.html",
       "format": "HTML",
-      "size_bytes": 13550,
-      "sha256": "49868fdadb002b76ec422e83c7ac8f3f441d0a9096286b297d1ef26c1400cdfe",
-      "created_at": "2026-12-14T14:14:41+00:00"
+      "size_bytes": 13720,
+      "sha256": "b312963f6035283bffeb9eabd913e650f68d695868d11f64a6c9da426e606a0c",
+      "created_at": "2026-12-14T17:19:38+00:00"
     },
     {
       "path": "evidence/summary_v1.json",
       "format": "JSON",
       "size_bytes": 445,
-      "sha256": "59adf16d9c3e8d6707c1fe2c9a138cfb2efd00f1920d2dd6ead474d12af9ad34",
-      "created_at": "2026-12-14T14:14:41+00:00"
+      "sha256": "cb1ab802d6250e4a9092efb2beb8b7c3017293122353e7af0538180fbfe8c155",
+      "created_at": "2026-12-14T17:19:38+00:00"
     },
     {
       "path": "input/source.json",
       "format": "JSON",
       "size_bytes": 517,
       "sha256": "f071cae6bee016590b28fcaa70e03ad6753a8866948a68029ef9688abe31b6f1",
-      "created_at": "2026-12-14T14:14:40+00:00"
+      "created_at": "2026-12-14T17:19:37+00:00"
     },
     {
       "path": "input/test.csv",
       "format": "CSV",
       "size_bytes": 2056,
       "sha256": "2cf3d2a01eb1fae797e6e578242e79a31ec7d8d6f6074e6592c6e3408007d04f",
-      "created_at": "2026-12-14T14:14:19+00:00"
+      "created_at": "2026-12-14T17:19:37+00:00"
     },
     {
       "path": "logs/steps.jsonl",
       "format": "JSON Lines",
       "size_bytes": 863,
-      "sha256": "5b7d7ed4eb63d474f3405ecbd5cc548034a7565bc1d56392bc8424141cfced37",
-      "created_at": "2026-12-14T14:14:40+00:00"
+      "sha256": "6b76422d85a7a80c6509c130012b7be73be1b2d23302ad157abd2bab4e45b45c",
+      "created_at": "2026-12-14T17:19:37+00:00"
     },
     {
       "path": "model.json",
       "format": "JSON",
       "size_bytes": 814,
       "sha256": "2438082ae852884df9bfe71a291c3b209c43da3cf5613766d06c271188ae6b1f",
-      "created_at": "2026-12-14T14:14:40+00:00"
+      "created_at": "2026-12-14T17:19:37+00:00"
     },
     {
       "path": "quality/checks.json",
       "format": "JSON",
       "size_bytes": 319,
       "sha256": "28eb854a1422c4cabe7f6a5f74df178b8e7159ba81617fd3169a6a52f9908537",
-      "created_at": "2026-12-14T14:14:40+00:00"
+      "created_at": "2026-12-14T17:19:37+00:00"
     },
     {
       "path": "replay_instructions.md",
       "format": "Markdown",
-      "size_bytes": 594,
-      "sha256": "64a03c1896b593684964aac858ac10ef749cf2cf868d239ec905c130623cb60b",
-      "created_at": "2026-12-14T14:14:41+00:00"
+      "size_bytes": 551,
+      "sha256": "d8f5e5f8b2df81905ba502c8a71f5295f100aaa347d3b947a3c503eba7102192",
+      "created_at": "2026-12-14T17:19:38+00:00"
     },
     {
       "path": "reviews.jsonl",
       "format": "JSON Lines",
       "size_bytes": 0,
       "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
-      "created_at": "2026-12-14T14:14:40+00:00"
+      "created_at": "2026-12-14T17:19:37+00:00"
     },
     {
       "path": "run.json",
       "format": "JSON",
       "size_bytes": 336,
-      "sha256": "e7c88c5c039289a135c0c4b62fc31d2d1a7196b1c71f15203c1737f480f6f6e9",
-      "created_at": "2026-12-14T14:14:40+00:00"
+      "sha256": "5ee297f99351908b3ddd36516f54414355205526571c64f792d528fc76ca40b7",
+      "created_at": "2026-12-14T17:19:37+00:00"
     }
   ]
 }
