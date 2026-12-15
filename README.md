@@ -79,11 +79,13 @@ frozen first, then compared with the register (`evaluate_blind_test.py`).
 - Prototype test copy: 44 alerts, evidence 100 %; the 11 prototype register
   errors are all found. Reference: 20 alerts, evidence 100 %.
 - Team BIS pair, 2014-Q1 to 2026-Q2 window (24 series, 1,200 rows, 13 blind injected errors): alert counts being remeasured after the profile correction, definitive figures at the freeze. Do not cite the earlier full-history counts.
-- Detection methods: M1 rules, M2 cross-series, M3 median/MAD and M4 peer
-  run in the application pipeline (`src/aegis/detect.py`). The combined
-  engine (`src/aegis/detect_all.py`: Leo rules, CUSUM AN09, Isolation
-  Forest ML01, rolling-average AN10) is merged and tested but not yet
-  called by `pipeline.py`; it runs today via `pipeline_v2.py` and the tests.
+- Detection methods: every run executes the combined engine
+  (`src/aegis/detect_all.py`) from `pipeline.py`: M1 rules, M2 cross-series,
+  M3 median/MAD, M4 peer comparison, M5 CUSUM (AN09), M6 Isolation Forest
+  (ML01) and M7 rolling average (AN10). Method settings live in the
+  `detection:` block of the loaded profile (`config/profile.yaml` or
+  `config/profile_bis.yaml`); each run records the methods report in
+  `quality/detection_methods.json`.
 
 ## Limits
 Roles are declared, not authenticated. Data is stored as local files.
