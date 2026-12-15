@@ -1,18 +1,33 @@
 {
-  "reference.csv": {
-    "source_url": "https://data.bis.org/bulkdownload",
-    "download_date": "2026-12-09",
-    "source_file_name": "reference rebuilt from the AEGIS prototype v1.8 data",
-    "source_sha256": "f06332082aca1476f88c28cbbad3235ae80cfded7e075accbd122f851e41ade8",
-    "dataset_sha256": "f06332082aca1476f88c28cbbad3235ae80cfded7e075accbd122f851e41ade8",
-    "dataset_role": "reference"
+  "bis_reference_6countries.csv": {
+    "source_provider": "BIS (public datasets only)",
+    "source_url": "https://data.bis.org",
+    "datasets": [
+      "WS_TC",
+      "WS_CREDIT_GAP"
+    ],
+    "download_date": "2026-12-14",
+    "row_count": 5136,
+    "period_start": "1947-Q4",
+    "period_end": "2026-Q2",
+    "dataset_sha256": "05807c16c2d0ddf4d4c5febb2015eb94dde015faadc65cb71e471b1f5b8829dd",
+    "dataset_role": "reference",
+    "schema_version": "reference.csv v1"
   },
-  "test.csv": {
-    "source_url": "https://data.bis.org/bulkdownload",
-    "download_date": "2026-12-09",
-    "source_file_name": "test copy embedded in the AEGIS prototype v1.8",
-    "source_sha256": "c2fb8c17c90591ae17be730727d63029f8a3e47ec23c78deec8d10f83d96a23a",
-    "dataset_sha256": "c2fb8c17c90591ae17be730727d63029f8a3e47ec23c78deec8d10f83d96a23a",
-    "dataset_role": "test"
+  "bis_test_6countries.csv": {
+    "source_provider": "BIS (public datasets only)",
+    "source_url": "https://data.bis.org",
+    "datasets": [
+      "WS_TC",
+      "WS_CREDIT_GAP"
+    ],
+    "download_date": "2026-12-14",
+    "row_count": 5138,
+    "period_start": "1947-Q4",
+    "period_end": "2026-Q2",
+    "dataset_sha256": "0f3d7f475b7a59c2caac36ca978093c25318f344c5fde1a0eb151994898c12fe",
+    "derived_from_sha256": "05807c16c2d0ddf4d4c5febb2015eb94dde015faadc65cb71e471b1f5b8829dd",
+    "dataset_role": "test",
+    "schema_version": "reference.csv v1"
   }
 }
