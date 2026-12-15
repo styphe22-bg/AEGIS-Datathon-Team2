@@ -803,7 +803,7 @@ controls:
     tolerance_abs: 15
     signed_measures:
     - gap
-  parameters_source: detection: block of the loaded profile (config/profile_bis.yaml / config/profile.yaml, detection.rolling_average); the signed variant is set in this catalogue
+  parameters_source: 'detection: block of the loaded profile (config/profile_bis.yaml / config/profile.yaml, detection.rolling_average); the signed variant is set in this catalogue'
   severity: Medium, High from 30 %
   frequency: Every run
   reason_code: 'AN10 ROLLING_AVERAGE_DEVIATION (team addition: no AN code in the brief)'
@@ -852,7 +852,7 @@ controls:
     min_duration: 2
     high_from_duration: 4
     max_duration: 12
-  parameters_source: detection: block of the loaded profile (detection.cusum)
+  parameters_source: 'detection: block of the loaded profile (detection.cusum)'
   severity: Medium, High from 4 quarters
   frequency: Every run
   reason_code: AN09 PERSISTENT_SHIFT_CUSUM
@@ -896,7 +896,7 @@ controls:
     random_state: 42
     threshold: 0.65
     high_from: 0.75
-  parameters_source: detection: block of the loaded profile (detection.ml)
+  parameters_source: 'detection: block of the loaded profile (detection.ml)'
   severity: Medium, High from 0.75
   frequency: Every run
   reason_code: ML01 ML_OUTLIER
@@ -1678,7 +1678,7 @@ run_scope:
   rows: 1200 in the reference extract
   note: 'Identifiers changed on 2026-12-14: the former CREDIT_* / RATIO_* pair no longer exists. The extract first published gave the trend and
     the gap one identifier between them; that was repaired upstream on 15 December.'
-  settings_file: config/profile_bis.yaml (profile BIS-CREDIT-2014, detection: block included); config/profile.yaml serves the prototype pair
+  settings_file: 'config/profile_bis.yaml (profile BIS-CREDIT-2014, detection: block included); config/profile.yaml serves the prototype pair'
 open_decisions:
 - id: OD-01
   control_id: EV-04
@@ -1725,9 +1725,7 @@ open_decisions:
   current_choice: 'config/profile_bis.yaml with pipeline.py for the BIS pair, config/profile.yaml for the prototype pair; the detection: block lives in both loaded profiles'
   status: settled 2026-12-15
   owner: Stephen with Emira
-  decision_note: 'Settled on 15 December: pipeline.py calls detect_all directly, pipeline_v2.py and config/profile_v2.yaml are deleted, and the detection: block was merged into config/profile.yaml and config/profile_bis.yaml, so the documented thresholds are the ones read and recorded in every evidence pack. profile_sync checks 36 shared parameters, in sync.'
-
-    
+  decision_note: 'Settled on 15 December: pipeline.py calls detect_all directly, pipeline_v2.py and config/profile_v2.yaml are deleted, and the detection: block was merged into config/profile.yaml and config/profile_bis.yaml, so the documented thresholds are the ones read and recorded in every evidence pack. profile_sync checks 36 shared parameters, in sync.
 - id: OD-06
   control_id: DT-01
   topic: Three methods report control DT-01
@@ -1738,7 +1736,6 @@ open_decisions:
   status: settled 2026-12-15
   owner: Leo with Emira
   decision_note: 'Settled in code and catalogue on 15 December: detect_all.py maps AN09 to DT-06, AN10 to DT-05 and ML01 to DT-07, exactly as this catalogue. Each method answers to its own control.'
-    
 - id: OD-07
   control_id: DQ-01
   topic: The combined detection module re-runs the missing-period rule without the per-series start dates
@@ -1749,5 +1746,3 @@ open_decisions:
   status: settled 2026-12-15
   owner: Leo with Colombe and Emira
   decision_note: 'The 2425 missing-quarter alerts were measured on the full-history extract back to 1947. On the submitted 2014-Q1 to 2026-Q2 window, remeasured 15 December with combined detection: 2 MISSING_PERIOD alerts on the test pair, 0 on the reference, explanations 100 % complete. No longer blocking.'
-    
-    
