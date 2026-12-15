@@ -18,7 +18,8 @@ the evidence is rebuilt (for example after a reviewer decision), a new version `
 | `logs/steps.jsonl` | One line per stage: status, times, row count, warnings, failures | pipeline |
 | `quality/checks.json` | Result of every data-quality control | pipeline |
 | `alerts.json` | Alerts with score, threshold, rank, reason code, observations, explanation | pipeline |
-| `reviews.jsonl` | Reviewer decisions, append-only | app |
+| `reviews.jsonl` | Reviewer decisions, append-only: status, reviewer ID and role, time, reason, action, optional business comment | app |
+| `business_comments.jsonl` | Optional run-level business comments, signed and append-only | app |
 | `environment.json` | Python and package versions | evidence |
 | `replay_instructions.md` | How to repeat the run | evidence |
 | `evidence/completeness_vN.json` | Checklist result: numerator, denominator, exclusions with reasons, missing items | evidence |
@@ -26,7 +27,7 @@ the evidence is rebuilt (for example after a reviewer decision), a new version `
 | `evidence/summary_vN.json`, `evidence/report_vN.html` | Summary metrics; readable report | evidence |
 | `evidence/manifest_vN.json`, `manifest.json` | File index: path, format, size, SHA-256, creation time, completion status, retention | evidence |
 
-The checklist is `config/evidence_checklist.yaml` (version 1.1.0). Each Appendix B field
+The checklist is `config/evidence_checklist.yaml` (version 1.2.0). Each Appendix B field
 becomes one item, per record (one item per alert and per field), so a gap in one alert is
 not hidden by another. Completion = 100 × complete items ÷ applicable items. A pack is
 **incomplete** as soon as one item is missing, even above 95 %. **Acceptance is blocked**
@@ -36,13 +37,27 @@ when the saved input, the settings, the software versions or the file index is m
 
 Set in `config/evidence_policy.yaml`, never in the code:
 
-- `retention_years: 5`, **proposed, to be validated** with the team and SG GSC.
+- `retention_years: 5`, **validated** by the team on 15/12/2026 against the jury benchmark
+  ("at least 5 years"); policy version EP-1.1.
 - Rationale: five years is the record-keeping period commonly applied to investment-services
   records in the EU (for example MiFID II, Article 16), and covers several audit cycles.
 - Every manifest records the policy version, the number of years and the `retain_until` date;
   the report shows it.
 - At expiry nothing is deleted automatically: `evidence.list_expired_runs()` lists the runs
   to review, and deletion stays a human decision.
+
+## Reviewer identity and business comments
+
+Requested by SG GSC (Q&A of 15/12). AEGIS flags and records; it never corrects the data.
+
+- Every decision is signed: `reviewer_id`, `reviewer_role`, `decided_at`. The report lists the
+  reviewers and every decision, including earlier ones (nothing is erased).
+- A decision may carry a `business_comment` (business context, for example a known economic
+  event). It is optional and not counted in completeness.
+- A run can also carry signed run-level comments:
+  `evidence.add_business_comment(run_dir, author_id, comment, role=None, about=None)`.
+  Each call appends to `business_comments.jsonl` and builds a new evidence version.
+- Both appear in the readable report and are indexed with their SHA-256 in the manifest.
 
 ## Runs that stop or fail
 
@@ -93,22 +108,25 @@ replay being refused, then changes the saved input and shows acceptance blocked 
 ## Submission reports
 
 ```bash
-python scripts/make_evidence_reports.py --reference <reference.csv> --test <test.csv>
+python scripts/make_evidence_reports.py                       # new runs on the team BIS data
+python scripts/make_evidence_reports.py --reference-run runs/<id> --test-run runs/<id>   # reviewed runs
 ```
 
-Runs both datasets and copies each report, completeness file and manifest to
-`docs/evidence_reports/reference/` and `docs/evidence_reports/test/`.
+Copies each report, completeness file, AN08 alerts, summary and manifest to
+`docs/evidence_reports/reference/` and `docs/evidence_reports/test/`, plus `summary.json`.
+The version in the repository was built on 15/12 from the team BIS files
+(`bis_reference_6countries.csv`, `bis_test_6countries.csv`); all alerts were still New.
+For the submission, rebuild it from runs reviewed in the app.
 
 ## Tested and still open
 
 Tested (`tests/test_evidence.py`, `tests/test_evidence_v2.py`): hashes, completeness,
 exclusions, blockers, AN08 on a removed file, stopped and failed runs, retention from config,
-English messages, replay identical and refused, tolerance from EV-04, failure demo.
+English messages, replay identical and refused, tolerance from EV-04, failure demo,
+reviewer identity and business comments in the report, final reports on the team BIS data.
 
 Still open:
-- Final reports must be produced on the team's own BIS download (current data comes from the
-  prototype).
-- Retention period to validate with SG GSC.
+- Final reports should be rebuilt from runs reviewed in the app, so they show decisions.
 - Hashes detect changes but do not prevent them; files are local, not in write-once storage.
 - Creation time in the manifest is the file's last write time (files are never rewritten).
 - Reviewer identity is declared, not authenticated.

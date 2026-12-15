@@ -1,9 +1,9 @@
 # AEGIS control catalogue - single source of truth. Settings only, never in the code.
 # Any change: new catalogue_version + CHANGELOG entry, through a governed change (Light pathway for a parameter).
 catalogue_id: CC-1.2
-catalogue_version: CC-1.2-T2.2
+catalogue_version: CC-1.2-T2.3
 based_on: Executive MBA prototype v1.8, catalogue CC-1.2
-effective_date: '2026-12-14'
+effective_date: '2026-12-15'
 fields_per_brief: Appendix C.2
 notes:
 - Severities, frequencies, failure handling and actions not in the prototype catalogue are team proposals, taken from brief Appendix A.1 and C.1
@@ -55,6 +55,21 @@ anomalies:
   reason_code: VALUE_OUT_OF_LIMITS
   control_id: DQ-03
   severity_guidance: High
+- anomaly_id: AN09
+  type: Persistent shift (CUSUM)
+  reason_code: CUSUM_SHIFT
+  control_id: DT-01
+  severity_guidance: High from 4 shifted quarters, otherwise Medium
+- anomaly_id: AN10
+  type: Gap to rolling average
+  reason_code: ROLLING_AVERAGE_GAP
+  control_id: DT-01
+  severity_guidance: High from 30 % deviation, otherwise Medium
+- anomaly_id: ML01
+  type: ML outlier (Isolation Forest)
+  reason_code: ML_OUTLIER
+  control_id: DT-01
+  severity_guidance: High from score 0.75, otherwise Medium
 controls:
 - control_id: LD-01
   name: Schema check
@@ -101,10 +116,10 @@ controls:
   last_updated: '2026-12-14'
   change_reason: Enrichment with brief Appendix C.2 fields
   implementation:
-    status: planned
-    module: load step in run.py
+    status: implemented (no dedicated test)
+    module: src/aegis/pipeline.py, _load_checks()
     owner: Stephen / Imene
-    test: to add by the owner
+    test: exercised by tests/test_app.py::test_run_is_complete_and_explained; dedicated unit test to add
 - control_id: LD-02
   name: Types and formats
   layer: 1
@@ -141,10 +156,10 @@ controls:
   last_updated: '2026-12-14'
   change_reason: Enrichment with brief Appendix C.2 fields
   implementation:
-    status: planned
-    module: load step in run.py
+    status: implemented (no dedicated test)
+    module: src/aegis/pipeline.py, _load_checks()
     owner: Stephen / Imene
-    test: to add by the owner
+    test: exercised by tests/test_app.py::test_run_is_complete_and_explained; dedicated unit test to add
 - control_id: LD-03
   name: Source integrity
   layer: 1
@@ -154,7 +169,7 @@ controls:
   active: true
   datasets: reference.csv / test.csv
   fields: whole file
-  rule_logic: SHA-256 of the input file equals the hash recorded at download
+  rule_logic: SHA-256 of the input file equals the hash recorded at download (WARNING, not FAIL, when no hash was recorded at download)
   parameters:
     algorithm: SHA-256
   severity: High
@@ -178,13 +193,13 @@ controls:
     failure_handling: brief Appendix C.1
     frequency_output_evidence_action: team proposal (fields required by brief Appendix C.2)
   validation_status: pending_review
-  last_updated: '2026-12-14'
-  change_reason: Enrichment with brief Appendix C.2 fields
+  last_updated: '2026-12-15'
+  change_reason: Rule text aligned with src/aegis/pipeline.py
   implementation:
-    status: planned
-    module: load step in run.py
+    status: implemented (no dedicated test)
+    module: src/aegis/pipeline.py, _load_checks()
     owner: Stephen / Imene
-    test: to add by the owner
+    test: exercised by tests/test_app.py::test_run_is_complete_and_explained; dedicated unit test to add
 - control_id: LD-04
   name: Row count
   layer: 2
@@ -196,8 +211,7 @@ controls:
   fields: all rows
   rule_logic: expected_rows computed from run_scope; abs(rows - expected_rows) / expected_rows * 100 <= row_tolerance_pct
   parameters:
-    expected_rows: auto
-    expected_rows_rule: number of selected series x number of quarters from expected_first_period to expected_last_period (run_scope)
+    expected_rows: 600
     row_tolerance_pct: 2
   severity: Medium
   frequency: Every run
@@ -212,7 +226,7 @@ controls:
   resolution_action: Production analyst checks the extract scope
   version: '1.0'
   effective_date: '2026-12-14'
-  change_reason: expected_rows was fixed at 600 (prototype scope); now computed from the run scope
+  change_reason: Parameters aligned with config/profile.yaml (the file the code reads); catalogue and profile must stay identical
   source: prototype_v1.8 (catalogue CC-1.2)
   provenance:
     id_name_objective_owner_reviewer: prototype_v1.8
@@ -221,12 +235,13 @@ controls:
     failure_handling: team proposal
     frequency_output_evidence_action: team proposal (fields required by brief Appendix C.2)
   validation_status: pending_review
-  last_updated: '2026-12-14'
+  last_updated: '2026-12-15'
   implementation:
-    status: planned
-    module: load step in run.py
+    status: implemented (no dedicated test)
+    module: src/aegis/pipeline.py, _load_checks()
     owner: Stephen / Imene
-    test: to add by the owner
+    test: exercised by tests/test_app.py::test_run_is_complete_and_explained; dedicated unit test to add
+  parameters_source: config/profile.yaml
 - control_id: LD-05
   name: Data age (freshness)
   layer: 2
@@ -236,7 +251,7 @@ controls:
   active: true
   datasets: reference.csv / test.csv
   fields: download date (metadata)
-  rule_logic: run date - download date <= max_data_age_days
+  rule_logic: run date - download date <= max_data_age_days (WARNING, not FAIL, when the download date is not recorded)
   parameters:
     max_data_age_days: 120
   severity: High
@@ -260,13 +275,14 @@ controls:
     failure_handling: brief Appendix C.1
     frequency_output_evidence_action: team proposal (fields required by brief Appendix C.2)
   validation_status: pending_review
-  last_updated: '2026-12-14'
-  change_reason: Enrichment with brief Appendix C.2 fields
+  last_updated: '2026-12-15'
+  change_reason: Rule text aligned with src/aegis/pipeline.py
   implementation:
-    status: planned
-    module: load step in run.py
+    status: implemented (no dedicated test)
+    module: src/aegis/pipeline.py, _load_checks()
     owner: Stephen / Imene
-    test: to add by the owner
+    test: exercised by tests/test_app.py::test_run_is_complete_and_explained; dedicated unit test to add
+  parameters_source: config/profile.yaml
 - control_id: DQ-01
   name: Completeness
   layer: 2
@@ -279,7 +295,8 @@ controls:
   rule_logic: Every quarter from expected_first_period to expected_last_period exists and is filled, per series
   parameters:
     frequency: quarterly
-    expected_periods: from run_scope
+    expected_first_period: 2014-Q1
+    expected_last_period: 2026-Q2
   severity: High if the latest expected quarter is absent, otherwise Medium (brief AN01)
   frequency: Every run
   reason_code: AN01 MISSING_PERIOD
@@ -293,7 +310,7 @@ controls:
   resolution_action: Business reviewer confirms with the source; analyst corrects and reruns
   version: '1.0'
   effective_date: '2026-12-14'
-  change_reason: expected periods taken from run_scope instead of fixed values
+  change_reason: Parameters aligned with config/profile.yaml (the file the code reads); catalogue and profile must stay identical
   source: prototype_v1.8 (catalogue CC-1.2)
   provenance:
     id_name_objective_owner_reviewer: prototype_v1.8
@@ -302,12 +319,13 @@ controls:
     failure_handling: brief Appendix C.1
     frequency_output_evidence_action: team proposal (fields required by brief Appendix C.2)
   validation_status: pending_review
-  last_updated: '2026-12-14'
+  last_updated: '2026-12-15'
   implementation:
-    status: planned
-    module: detect.py (quality rules)
+    status: implemented (no dedicated test)
+    module: src/aegis/detect.py (quality rules, bridge)
     owner: Leo
-    test: to add by the owner
+    test: exercised by tests/test_evidence.py and tests/test_app.py; dedicated unit test to add
+  parameters_source: config/profile.yaml
 - control_id: DQ-02
   name: Uniqueness
   layer: 2
@@ -347,10 +365,10 @@ controls:
   last_updated: '2026-12-14'
   change_reason: Enrichment with brief Appendix C.2 fields
   implementation:
-    status: planned
-    module: detect.py (quality rules)
+    status: implemented (no dedicated test)
+    module: src/aegis/detect.py (quality rules, bridge)
     owner: Leo
-    test: to add by the owner
+    test: exercised by tests/test_evidence.py and tests/test_app.py; dedicated unit test to add
 - control_id: DQ-03
   name: Validity
   layer: 2
@@ -390,13 +408,14 @@ controls:
     failure_handling: team proposal
     frequency_output_evidence_action: team proposal (fields required by brief Appendix C.2)
   validation_status: pending_review
-  last_updated: '2026-12-14'
-  change_reason: Enrichment with brief Appendix C.2 fields
+  last_updated: '2026-12-15'
+  change_reason: Parameters aligned with config/profile.yaml (the file the code reads); catalogue and profile must stay identical
   implementation:
-    status: planned
-    module: detect.py (quality rules)
+    status: implemented (no dedicated test)
+    module: src/aegis/detect.py (quality rules, bridge)
     owner: Leo
-    test: to add by the owner
+    test: exercised by tests/test_evidence.py and tests/test_app.py; dedicated unit test to add
+  parameters_source: config/profile.yaml
 - control_id: DQ-04
   name: Timeliness
   layer: 2
@@ -408,7 +427,7 @@ controls:
   fields: series_id, period
   rule_logic: Latest period of each series equals expected_last_period
   parameters:
-    expected_periods: from run_scope
+    expected_last_period: 2026-Q2
   severity: Medium
   frequency: Every run
   reason_code: null
@@ -422,7 +441,7 @@ controls:
   resolution_action: Check the publication date of the source
   version: '1.0'
   effective_date: '2026-12-14'
-  change_reason: expected periods taken from run_scope instead of fixed values
+  change_reason: Parameters aligned with config/profile.yaml (the file the code reads); catalogue and profile must stay identical
   source: prototype_v1.8 (catalogue CC-1.2)
   provenance:
     id_name_objective_owner_reviewer: prototype_v1.8
@@ -431,12 +450,13 @@ controls:
     failure_handling: team proposal
     frequency_output_evidence_action: team proposal (fields required by brief Appendix C.2)
   validation_status: pending_review
-  last_updated: '2026-12-14'
+  last_updated: '2026-12-15'
   implementation:
-    status: planned
-    module: detect.py (quality rules)
+    status: implemented (no dedicated test)
+    module: src/aegis/detect.py (quality rules, bridge)
     owner: Leo
-    test: to add by the owner
+    test: exercised by tests/test_evidence.py and tests/test_app.py; dedicated unit test to add
+  parameters_source: config/profile.yaml
 - control_id: DQ-05
   name: Reconciliation
   layer: 1
@@ -472,10 +492,10 @@ controls:
   last_updated: '2026-12-14'
   change_reason: Enrichment with brief Appendix C.2 fields
   implementation:
-    status: planned
-    module: detect.py (quality rules)
+    status: implemented (no dedicated test)
+    module: src/aegis/detect.py (quality rules, bridge)
     owner: Leo
-    test: to add by the owner
+    test: exercised by tests/test_evidence.py and tests/test_app.py; dedicated unit test to add
 - control_id: DT-01
   name: Unusual change
   layer: 2
@@ -485,8 +505,10 @@ controls:
   active: true
   datasets: reference.csv / test.csv
   fields: series_id, period, value
-  rule_logic: Robust z = (log change - median of the previous `window` changes) / (MAD x 1.4826). Alert when |z| > threshold. Two opposite jumps
-    2 to 6 quarters apart = persistent shift (AN04); 1 quarter apart = spike with reversal (AN03)
+  rule_logic: 'Robust z = (log change - median of the previous `window` changes) / (MAD x 1.4826). Alert when |z| > threshold. Two opposite jumps
+    2 to 6 quarters apart = persistent shift (AN04); 1 quarter apart = spike with reversal (AN03). Code detail: the second jump must have the
+    opposite sign and a size between 0.5 and 2 times the first. A one-way step that never reverses stays a single AN03 alert; it is not reported
+    as AN04.'
   parameters:
     window: 20
     min_history: 8
@@ -517,13 +539,14 @@ controls:
     failure_handling: brief Appendix C.1
     frequency_output_evidence_action: team proposal (fields required by brief Appendix C.2)
   validation_status: pending_review
-  last_updated: '2026-12-14'
-  change_reason: Enrichment with brief Appendix C.2 fields
+  last_updated: '2026-12-15'
+  change_reason: Rule text aligned with src/aegis/detect.py (reversal size condition, no AN04 without a return)
   implementation:
-    status: planned
-    module: detect.py
+    status: implemented (no dedicated test)
+    module: src/aegis/detect.py (detection rules)
     owner: Leo
-    test: to add by the owner
+    test: exercised by tests/test_app.py; dedicated unit test to add
+  parameters_source: config/profile.yaml
 - control_id: DT-02
   name: Stale series
   layer: 2
@@ -557,13 +580,14 @@ controls:
     failure_handling: team proposal
     frequency_output_evidence_action: team proposal (fields required by brief Appendix C.2)
   validation_status: pending_review
-  last_updated: '2026-12-14'
-  change_reason: Enrichment with brief Appendix C.2 fields
+  last_updated: '2026-12-15'
+  change_reason: Parameters aligned with config/profile.yaml (the file the code reads); catalogue and profile must stay identical
   implementation:
-    status: planned
-    module: detect.py
+    status: implemented (no dedicated test)
+    module: src/aegis/detect.py (detection rules)
     owner: Leo
-    test: to add by the owner
+    test: exercised by tests/test_app.py; dedicated unit test to add
+  parameters_source: config/profile.yaml
 - control_id: DT-03
   name: Cross-series consistency
   layer: 2
@@ -599,13 +623,14 @@ controls:
     failure_handling: team proposal
     frequency_output_evidence_action: team proposal (fields required by brief Appendix C.2)
   validation_status: pending_review
-  last_updated: '2026-12-14'
-  change_reason: Enrichment with brief Appendix C.2 fields
+  last_updated: '2026-12-15'
+  change_reason: Parameters aligned with config/profile.yaml (the file the code reads); catalogue and profile must stay identical
   implementation:
-    status: planned
-    module: detect.py
+    status: implemented (no dedicated test)
+    module: src/aegis/detect.py (detection rules)
     owner: Leo
-    test: to add by the owner
+    test: exercised by tests/test_app.py; dedicated unit test to add
+  parameters_source: config/profile.yaml
 - control_id: DT-04
   name: Peer divergence
   layer: 2
@@ -642,13 +667,14 @@ controls:
     failure_handling: team proposal
     frequency_output_evidence_action: team proposal (fields required by brief Appendix C.2)
   validation_status: pending_review
-  last_updated: '2026-12-14'
-  change_reason: Enrichment with brief Appendix C.2 fields
+  last_updated: '2026-12-15'
+  change_reason: Parameters aligned with config/profile.yaml (the file the code reads); catalogue and profile must stay identical
   implementation:
-    status: planned
-    module: detect.py
+    status: implemented (no dedicated test)
+    module: src/aegis/detect.py (detection rules)
     owner: Leo
-    test: to add by the owner
+    test: exercised by tests/test_app.py; dedicated unit test to add
+  parameters_source: config/profile.yaml
 - control_id: EX-01
   name: Explanation completeness
   layer: 1
@@ -687,7 +713,7 @@ controls:
   change_reason: Enrichment with brief Appendix C.2 fields
   implementation:
     status: implemented and tested
-    module: 'explain.py: explain_all(), ex01()'
+    module: 'emira_explain_controls/explain.py: explain_all(), ex01(); called by src/aegis/pipeline.py stage 4'
     owner: Emira
     test: tests/test_explain.py, tests/test_integration.py
 - control_id: RV-01
@@ -703,18 +729,23 @@ controls:
   parameters:
     required_fields:
       Confirmed anomaly:
+      - reviewer_id
       - reason
       - action
       Expected movement:
-      - explanation
+      - reviewer_id
+      - reason
       False positive:
+      - reviewer_id
       - reason
-      - feedback
+      - feedback_label
       Deferred:
+      - reviewer_id
       - reason
-      - needed
-      - follow_up
-      - target
+      - info_needed
+      - follow_up_owner
+      - target_review_date
+    note: '''reason'' is the brief''s ''explanation'' for Expected movement; decided_at is added by the code'
   severity: High
   frequency: Every decision
   reason_code: null
@@ -736,13 +767,14 @@ controls:
     failure_handling: brief Appendix C.1
     frequency_output_evidence_action: team proposal (fields required by brief Appendix C.2)
   validation_status: pending_review
-  last_updated: '2026-12-14'
-  change_reason: Enrichment with brief Appendix C.2 fields
+  last_updated: '2026-12-15'
+  change_reason: Field names aligned with the code (STATUS_FIELDS); the prototype names differed
   implementation:
-    status: planned
-    module: app.py
-    owner: Colombe
-    test: to add by the owner
+    status: implemented and tested
+    module: src/aegis/pipeline.py add_review() + app.py review form
+    owner: Colombe / Imene
+    test: tests/test_app.py::test_review_rules_and_history
+  parameters_source: src/aegis/pipeline.py STATUS_FIELDS
 - control_id: RV-02
   name: Deferred follow-up
   layer: 1
@@ -780,10 +812,10 @@ controls:
   last_updated: '2026-12-14'
   change_reason: Enrichment with brief Appendix C.2 fields
   implementation:
-    status: planned
-    module: app.py
+    status: planned (not in the code yet)
+    module: 'to add: review step (pipeline.py / app.py)'
     owner: Colombe
-    test: to add by the owner
+    test: to add
 - control_id: EV-01
   name: Evidence completeness
   layer: 1
@@ -820,10 +852,10 @@ controls:
   last_updated: '2026-12-14'
   change_reason: Enrichment with brief Appendix C.2 fields
   implementation:
-    status: planned
-    module: evidence.py
+    status: implemented and tested
+    module: src/aegis/evidence.py evaluate()
     owner: Basma
-    test: to add by the owner
+    test: tests/test_evidence.py::test_full_run_is_complete, test_missing_review_field_is_reported_per_alert
 - control_id: EV-02
   name: Evidence blockers
   layer: 1
@@ -864,10 +896,10 @@ controls:
   last_updated: '2026-12-14'
   change_reason: Enrichment with brief Appendix C.2 fields
   implementation:
-    status: planned
-    module: evidence.py
+    status: implemented and tested
+    module: src/aegis/evidence.py evaluate() (blockers)
     owner: Basma
-    test: to add by the owner
+    test: tests/test_evidence.py::test_missing_input_blocks_acceptance
 - control_id: EV-03
   name: Integrity re-check
   layer: 1
@@ -904,10 +936,10 @@ controls:
   last_updated: '2026-12-14'
   change_reason: Enrichment with brief Appendix C.2 fields
   implementation:
-    status: planned
-    module: evidence.py
+    status: implemented and tested
+    module: src/aegis/evidence.py verify()
     owner: Basma
-    test: to add by the owner
+    test: tests/test_evidence.py::test_verify_detects_change_and_versions_are_kept
 - control_id: EV-04
   name: Reproduction
   layer: 1
@@ -920,12 +952,12 @@ controls:
   rule_logic: Replay a saved run with its input, configuration and versions; same alert IDs and max |score difference| <= tolerance
   parameters:
     score_tolerance: 1.0e-06
-    open_decision: OD-01
   severity: High
   frequency: On request
   reason_code: null
   score: Largest score difference between the replay and the saved run
-  rationale: Tolerance 1e-6 in the catalogue; 0.005 in the prototype (scores rounded to 2 decimals)
+  rationale: '1e-6: scores are stored rounded to 4 decimals and the methods are deterministic with a fixed seed, so a real difference is at least
+    1e-4. Decided with Basma (OD-01). The prototype used 0.005 because it rounded to 2 decimals.'
   owner: Control owner
   reviewer_role: Internal reviewer or auditor
   expected_output: Comparison of alert IDs and scores
@@ -942,13 +974,13 @@ controls:
     failure_handling: team proposal
     frequency_output_evidence_action: team proposal (fields required by brief Appendix C.2)
   validation_status: pending_review
-  last_updated: '2026-12-14'
-  change_reason: Enrichment with brief Appendix C.2 fields
+  last_updated: '2026-12-15'
+  change_reason: 'OD-01 closed: tolerance 1e-6 kept'
   implementation:
-    status: planned
-    module: evidence.py
+    status: implemented and tested
+    module: src/aegis/replay.py compare_runs()
     owner: Basma
-    test: to add by the owner
+    test: tests/test_evidence.py::test_replay_identical, tests/test_evidence_v2.py (tolerance equals this catalogue)
 - control_id: RV-03
   name: Accepted-proposal sampling
   layer: 2
@@ -985,10 +1017,10 @@ controls:
   last_updated: '2026-12-14'
   change_reason: Enrichment with brief Appendix C.2 fields
   implementation:
-    status: planned
-    module: app.py
+    status: planned (not in the code yet)
+    module: 'to add: review step (pipeline.py / app.py)'
     owner: Colombe
-    test: to add by the owner
+    test: to add
 - control_id: HR-01
   name: Payroll vs HRIS headcount
   layer: 3
@@ -1362,8 +1394,10 @@ open_decisions:
   control_id: EV-04
   topic: Replay tolerance
   options:
-  - '1e-6 (catalogue CC-1.2): scores stored unrounded'
+  - 1e-6 (catalogue CC-1.2)
   - '0.005 (prototype v1.8): scores rounded to 2 decimals'
-  current_choice: 1e-6, provided evidence.py stores unrounded scores
+  current_choice: 1e-6
   owner: Basma with Emira
-  status: to confirm
+  status: decided
+  decision_note: Scores are rounded to 4 decimals in detect.py and replays are deterministic, so 1e-6 is strict but safe. replay.py reads the
+    value from EV-04 and a test keeps both in line.

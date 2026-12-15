@@ -46,7 +46,7 @@ def build_reference_dataframe(
             "bis_series_key": f"Q:{cty}:C:C:770:WS_TC",
             "country": cty,
             "country_name": cty_name,
-            "measure": "ratio",
+            "measure": "total_credit_ratio",
             "unit": str(r["UNIT_TYPE:Unit type"]),
             "period": str(r["TIME_PERIOD:Time period or range"]),
             "value": "" if pd.isna(r["OBS_VALUE:Observation Value"]) else str(r["OBS_VALUE:Observation Value"]),
@@ -59,9 +59,9 @@ def build_reference_dataframe(
         if dtype_code == "A":
             sid, meas = f"CG_RATIO_{cty}", "ratio"
         elif dtype_code == "B":
-            sid, meas = f"CG_TREND_{cty}", "credit"
+            sid, meas = f"CG_TREND_{cty}", "trend"
         elif dtype_code == "C":
-            sid, meas = f"CG_GAP_{cty}", "credit"
+            sid, meas = f"CG_GAP_{cty}", "gap"
         else:
             sid, meas = f"CG_{dtype_code}_{cty}", "credit"
         rows.append({
@@ -86,5 +86,5 @@ if __name__ == "__main__":
     out_ref = Path("data/reference/bis_reference_6countries.csv")
     out_ref.parent.mkdir(parents=True, exist_ok=True)
     ref_df = build_reference_dataframe(tc_path, cg_path)
-    ref_df.to_csv(out_ref, index=False)
+    ref_df.to_csv(out_ref, index=False, lineterminator="\n")
     print("Generated:", out_ref, "rows:", len(ref_df), "SHA-256:", sha256_file(out_ref))

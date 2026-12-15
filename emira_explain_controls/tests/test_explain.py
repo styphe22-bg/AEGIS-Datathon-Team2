@@ -54,5 +54,5 @@ def test_no_text_claims_a_confirmed_error(samples):
 def test_metadata_traces_catalogue_and_control(samples, catalogue):
     out = explain_all(samples, catalogue)
     an03 = next(x for x in out if x["anomaly_id"] == "AN03")
-    assert an03["control_id"] == "DT-01" and an03["catalogue_version"] == "CC-1.2-T2.2"
+    assert an03["control_id"] == "DT-01" and an03["catalogue_version"] == catalogue["catalogue_version"]
     assert an03["template_version"] == "2.0"

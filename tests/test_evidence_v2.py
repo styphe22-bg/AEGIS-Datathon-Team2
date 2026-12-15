@@ -40,7 +40,7 @@ def test_retention_comes_from_config_and_is_in_manifest_and_report(tmp_path):
     assert ret["retain_until"] == created.replace(year=created.year + 5).isoformat()
     html = (run / "evidence" / "report_v1.html").read_text()
     assert "Retention" in html and ret["retain_until"] in html
-    assert c["retention"]["decision_status"] == "proposed"
+    assert c["retention"]["decision_status"] == "validated"
 
 
 def test_retention_policy_can_be_changed_without_code(tmp_path, monkeypatch):
@@ -155,3 +155,39 @@ def test_tamper_demo_detects_every_change(tmp_path):
                        capture_output=True, text=True, timeout=120)
     assert p.returncode == 0, p.stdout + p.stderr
     assert "MODIFIED alerts.json" in p.stdout and "replay REFUSED" in p.stdout
+
+
+# ------------------------------------------------------------------ round 3 (15/12)
+def test_business_comment_and_reviewer_are_in_the_evidence_pack(tmp_path):
+    out = pl.run_pipeline(ROOT / "data" / "test.csv", runs_root=tmp_path / "runs")
+    aid = pl.load_run(out)["alerts"][0]["alert_id"]
+    pl.add_review(out, aid, "Expected movement", "emira", "Covid-19 rebound",
+                  reviewer_role="Business reviewer", business_comment="Known GDP fall in 2020-Q2.")
+    rec = ev.add_business_comment(out, "basma", "Data checked with SG GSC; nothing corrected.", role="Auditor")
+    assert rec["comment_id"] == "BC-001"
+    c = pl.load_run(out)["completeness"]
+    assert c["status"] == "complete"
+    v = c["version"]
+    summary = json.loads((out / "evidence" / f"summary_v{v}.json").read_text())
+    assert summary["reviewers"] == ["emira"] and summary["decisions_with_business_comment"] == 1
+    assert summary["business_comments_count"] == 1
+    html = (out / "evidence" / f"report_v{v}.html").read_text()
+    for text in ("emira", "Known GDP fall in 2020-Q2.", "nothing corrected", "Business comments (1)"):
+        assert text in html
+    manifest = json.loads((out / "manifest.json").read_text())
+    assert "business_comments.jsonl" in {f["path"] for f in manifest["files"]}
+    with pytest.raises(ValueError):
+        ev.add_business_comment(out, "", "no author")
+
+
+def test_final_reports_script_on_team_bis_data(tmp_path):
+    import subprocess
+    p = subprocess.run([sys.executable, str(ROOT / "scripts" / "make_evidence_reports.py"),
+                        "--dest", str(tmp_path / "reports"), "--runs-root", str(tmp_path / "runs")],
+                       capture_output=True, text=True, timeout=300)
+    assert p.returncode == 0, p.stdout + p.stderr
+    s = json.loads((tmp_path / "reports" / "summary.json").read_text())
+    for role in ("reference", "test"):
+        assert s[role]["percent"] >= 95 and not s[role]["acceptance_blocked"]
+        assert (tmp_path / "reports" / role / "report.html").exists()
+    assert s["reference"]["dataset"] == "bis_reference_6countries.csv"

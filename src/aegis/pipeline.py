@@ -113,7 +113,9 @@ def _load_checks(rows, fieldnames, profile, source, file_hash):
 
 
 def run_pipeline(input_path, profile_path=PROFILE_PATH, controls_path=CONTROLS_PATH, *, seed=42,
-                 run_id=None, out_dir=None, runs_root=None, started_by=None, source=None) -> Path:
+                 run_id=None, out_dir=None, runs_root=None, started_by=None, source=None, progress=None) -> Path:
+    """`progress(stage_number, state)` is called as the run advances (stage 1 to 6; state "running", "done", "failed" or
+    "waiting" for the human review). It only lets a screen follow the run: it changes nothing in the run itself."""
     input_path = Path(input_path)
     profile = yaml.safe_load(Path(profile_path).read_text(encoding="utf-8"))
     catalogue, _ = load_catalogue(controls_path)
@@ -125,6 +127,10 @@ def run_pipeline(input_path, profile_path=PROFILE_PATH, controls_path=CONTROLS_P
         (out / sub).mkdir()
     ev.capture_environment(out)
     started, steps = now(), []
+
+    def notify(stage_number, state):
+        if progress:
+            progress(stage_number, state)
 
     def step(name, start, n, status="success", warnings=(), failures=()):
         steps.append({"step": name, "status": status, "started_at": start, "ended_at": now(),
@@ -142,6 +148,7 @@ def run_pipeline(input_path, profile_path=PROFILE_PATH, controls_path=CONTROLS_P
         })
 
     # 1. Load
+    notify(1, "running")
     t = now()
     raw = input_path.read_bytes()
     (out / "input" / input_path.name).write_bytes(raw)
@@ -156,10 +163,11 @@ def run_pipeline(input_path, profile_path=PROFILE_PATH, controls_path=CONTROLS_P
         "source_url": src.get("source_url", ""), "download_date": src.get("download_date", ""),
         "source_file_name": src.get("source_file_name", ""), "source_sha256": src.get("source_sha256", ""),
         "dataset_file": input_path.name, "dataset_sha256": file_hash,
-        "dataset_role": src.get("dataset_role", "uploaded"), "schema_version": "reference.csv v1",
+        "dataset_role": src.get("dataset_role", "uploaded"), "schema_version": src.get("schema_version", "reference.csv v1"),
         "structure_checks": {c["control_id"]: c["status"] for c in checks},
     })
     step("load", t, len(rows), "failed" if stop else "success", warnings, failures)
+    notify(1, "failed" if stop else "done")
     if stop:
         ev.write_json(out / "quality" / "checks.json", {"checks": checks})
         write_log_and_identity("stopped at load")
@@ -169,19 +177,24 @@ def run_pipeline(input_path, profile_path=PROFILE_PATH, controls_path=CONTROLS_P
     stage = "quality"
     try:
         # 2. Quality
+        notify(2, "running")
         t = now()
         dq_checks, dq_alerts, clean, meta, bridge = det.quality(rows, profile)
         checks += dq_checks
         step("quality", t, bridge["rows_passed"], failures=[c["detail"] for c in dq_checks if c["status"] == "fail"])
+        notify(2, "done")
 
         # 3. Detect
         stage = "detect"
+        notify(3, "running")
         t = now()
         alerts = det.rank(list(dq_alerts) + list(det.detect(clean, meta, profile)))
         step("detect", t, len(alerts))
+        notify(3, "done")
 
         # 4. Explain (Emira)
         stage = "explain"
+        notify(4, "running")
         t = now()
         explained = ex.explain_all(alerts, catalogue)
         raw_alerts = json.dumps(alerts, sort_keys=True).encode()
@@ -191,18 +204,21 @@ def run_pipeline(input_path, profile_path=PROFILE_PATH, controls_path=CONTROLS_P
                        "severity": "High", "affected_count": ex01["incomplete"],
                        "detail": f"{ex01['complete']}/{ex01['alerts']} explanations complete"})
         step("explain", t, len(explained))
+        notify(4, "done")
 
         ev.write_json(out / "alerts.json", {"run_id": run_id, "alerts": explained})
         ev.write_json(out / "quality" / "checks.json", {"checks": checks, "bridge": bridge})
         ev.write_json(out / "quality" / "ex01_result.json", ex01)
         (out / "reviews.jsonl").write_text("", encoding="utf-8")
     except Exception as exc:  # unexpected failure after loading: keep the evidence, then stop
+        notify({"quality": 2, "detect": 3, "explain": 4}.get(stage, 2), "failed")
         step(stage, now(), 0, "failed", failures=[f"{type(exc).__name__}: {exc}"])
         ev.write_json(out / "quality" / "checks.json", {"checks": checks})
         write_log_and_identity(f"failed at {stage}")
         _close_evidence(out)
         raise RunStopped(f"{run_id} failed at {stage}: {exc}") from exc
     step("review", now(), 0, "awaiting review")
+    notify(5, "waiting")
 
     countries = sorted({m["country"] for m in meta.values()})
     (out / "config" / "config.yaml").write_text(yaml.safe_dump(dict(
@@ -221,7 +237,9 @@ def run_pipeline(input_path, profile_path=PROFILE_PATH, controls_path=CONTROLS_P
     write_log_and_identity("awaiting review")
 
     # 6. Evidence (Basma)
+    notify(6, "running")
     ev.build_evidence(out)
+    notify(6, "done")
     return out
 
 
@@ -264,15 +282,20 @@ def list_runs(runs_root: Path | None = None) -> list[Path]:
 
 
 # ------------------------------------------------------------------ stage 5
-def add_review(run_dir: Path, alert_id: str, status: str, reviewer_id: str, reason: str, **fields) -> dict:
-    """Append one human decision (never edits earlier lines) and build a new evidence version."""
-    run_dir = Path(run_dir)
+def check_review_fields(status: str, reviewer_id: str, reason: str, **fields) -> None:
+    """Raise ValueError when a decision lacks a required field (used before confirming and before writing)."""
     if status not in STATUS_FIELDS:
         raise ValueError(f"unknown status: {status}")
     required = {"reviewer_id": reviewer_id, "reason": reason, **{k: fields.get(k) for k in STATUS_FIELDS[status]}}
     missing = [k for k, v in required.items() if not str(v or "").strip()]
     if missing:
         raise ValueError("missing required field(s): " + ", ".join(missing))
+
+
+def add_review(run_dir: Path, alert_id: str, status: str, reviewer_id: str, reason: str, **fields) -> dict:
+    """Append one human decision (never edits earlier lines) and build a new evidence version."""
+    run_dir = Path(run_dir)
+    check_review_fields(status, reviewer_id, reason, **fields)
     if alert_id not in {a["alert_id"] for a in load_run(run_dir)["alerts"]}:
         raise ValueError(f"unknown alert: {alert_id}")
     record = {"alert_id": alert_id, "status": status, "reviewer_id": reviewer_id.strip(), "decided_at": now(),

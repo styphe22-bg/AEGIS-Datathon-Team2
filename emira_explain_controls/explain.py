@@ -56,7 +56,7 @@ def full_text(code: str, a: dict) -> str:
     f, who, per = a.get("factors") or {}, series_label(a), periods_of(a)
     score, thr, period = fmt(a.get("score")), fmt(a.get("threshold")), a.get("period")
     if code == "AN01":
-        return (f"{who}: {period} is flagged because of a {f['kind']}. The configuration expects every quarter "
+        return (f"{who}: {period} is flagged ({f['kind']}). The configuration expects every quarter "
                 f"from the first to the latest expected period. Nothing can be checked for this quarter. {DISCLAIMER}")
     if code == "AN02":
         return (f"{who}: {period} appears {fmt(f['duplicates'])} times with the same series and period. "
@@ -101,6 +101,27 @@ def full_text(code: str, a: dict) -> str:
         return (f"Run evidence: {len(items)} required item(s) missing ({shown}). Completion is "
                 f"{fmt(f['completion_pct'])} % against a minimum of {thr} %. The evidence pack is marked "
                 f"incomplete until these items are added.")
+    if code == "AN09":
+        lc = f.get("level_change_pct")
+        size = (f"about {fmt(abs(lc))} % {'below' if lc < 0 else 'above'} its expected path"
+                if is_number(lc) else "away from its expected path")
+        recovery = stated(f.get("ongoing"), "The shift is still ongoing.",
+                          "A return to the expected level was observed.",
+                          "A return to the expected level has not been confirmed.")
+        return (f"{who}: from {f['shift_start']} the level stays {size} for "
+                f"{fmt(f['duration_quarters'])} quarters (CUSUM). {recovery} Its score of {score} "
+                f"exceeds the limit of {thr}. A lasting shift can be a reclassification, a break or a "
+                f"loading error; compare with the preceding values.")
+    if code == "AN10":
+        return (f"{who}: in {period} the value is {fmt(f['deviation_pct'])} % away from the average of "
+                f"the previous {fmt(f['window'])} quarters ({fmt(f['rolling_mean'])}), beyond the "
+                f"±{thr} % limit. The largest gap is in {f.get('largest_gap_period', period)}. "
+                f"{DISCLAIMER}")
+    if code == "ML01":
+        return (f"{who}: the change in {period} is {fmt(f['observed_change_pct'])} "
+                f"{f.get('change_unit', '%')} and is isolated compared with past changes "
+                f"(Isolation Forest score {score}, limit {thr}). The score is not a probability "
+                f"or proof of an error; compare with the preceding values.")
     raise KeyError(code)
 
 
@@ -108,7 +129,9 @@ def full_text(code: str, a: dict) -> str:
 READABLE = {"MISSING_PERIOD": "missing quarter or value", "DUPLICATE": "duplicate row", "POINT_SPIKE": "unusual one-off change",
             "PERSISTENT_SHIFT": "lasting change in level", "STALE_SERIES": "value repeated unchanged",
             "PEER_DIVERGENCE": "change unlike other countries", "CROSS_SERIES_INCONSISTENCY": "related series disagree",
-            "EVIDENCE_GAP": "evidence missing", "VALUE_OUT_OF_LIMITS": "value outside limits"}
+            "EVIDENCE_GAP": "evidence missing", "VALUE_OUT_OF_LIMITS": "value outside limits",
+            "CUSUM_SHIFT": "lasting change in level (CUSUM)", "ROLLING_AVERAGE_GAP": "far from the rolling average",
+            "ML_OUTLIER": "isolated change (machine learning)"}
 
 
 def short_text(code: str | None, a: dict) -> str:

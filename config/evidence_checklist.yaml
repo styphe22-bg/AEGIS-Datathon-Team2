@@ -13,8 +13,11 @@
 #
 # v1.1.0 (2026-12-14): messages in English; a run that stopped or failed adds a
 # missing item RUN.outcome (computed in evidence.py).
+# v1.2.0 (2026-12-15): optional business comments (run level: business_comments.jsonl;
+# per decision: business_comment). Shown in the report and indexed in the manifest; not
+# counted as required items, so a run without comments is not marked incomplete.
 
-checklist_version: "1.1.0"
+checklist_version: "1.2.0"
 effective_date: "2026-12-14"
 owner: "Basma (evidence)"
 source: "MBA-ESG SG GSC Datathon - Aegis Business Case Brief, Appendix B, sections 5.2, 5.3, 7.2"
@@ -35,6 +38,7 @@ files:
   environment: environment.json
   replay_instructions: replay_instructions.md
   replay_comparison: replay_comparison.json
+  business_comments: business_comments.jsonl
   summary: "evidence/summary_v{version}.json"
   report: "evidence/report_v{version}.html"
 
@@ -51,6 +55,7 @@ aliases:
   target_review_date: [target_date]
   observations: [supporting_observations]
   explanation: [summary, plain_language_summary]
+  business_comment: [commentaire_metier, business_note]
 
 # Review statuses (section 5.3), with accepted equivalents.
 statuses:
