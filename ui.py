@@ -64,15 +64,18 @@ def guidance(code):
 
 def style():
     st.markdown(f"""<style>
-.block-container{{padding-top:4.5rem;max-width:1400px}}
-.hero{{background:linear-gradient(115deg,{NAVY} 0%,{INDIGO} 55%,{TEAL} 100%);color:#fff;border-radius:18px;padding:22px 28px;margin-bottom:18px;box-shadow:0 10px 28px rgba(20,33,61,.22)}}
-.hero h1{{color:#fff;font-size:1.9rem;margin:0;padding:0}} .hero p{{margin:.35rem 0 0;opacity:.95;font-size:1.02rem}}
+.block-container{{padding-top:4rem;max-width:1400px}}
+.hero{{background:linear-gradient(115deg,{NAVY} 0%,{INDIGO} 55%,{TEAL} 100%);color:#fff;border-radius:14px;padding:12px 22px;margin-bottom:14px;display:flex;flex-wrap:wrap;align-items:baseline;gap:2px 18px;box-shadow:0 6px 18px rgba(20,33,61,.18)}}
+.hero h1{{color:#fff;font-size:1.4rem;margin:0;padding:0}} .hero p{{margin:0;opacity:.95;font-size:.95rem}}
 .card{{border-radius:16px;padding:16px 18px;color:#fff;min-height:128px;box-shadow:0 8px 20px rgba(20,33,61,.16);margin-bottom:10px}}
 .card .l{{font-size:.82rem;text-transform:uppercase;letter-spacing:.04em;opacity:.92}} .card .v{{font-size:2.1rem;font-weight:700;line-height:1.2}} .card .h{{font-size:.84rem;opacity:.92}}
 .box{{border-left:6px solid;border-radius:12px;padding:12px 16px;margin:6px 0 12px;background:#f8faff;color:{NAVY}}}
 .badge{{display:inline-block;padding:3px 12px;border-radius:999px;color:#fff;font-size:.82rem;font-weight:600;margin-right:6px}}
 .step{{border-radius:14px;padding:12px;background:#fff;border:2px solid;min-height:150px;color:{NAVY};margin-bottom:8px}}
 .step b{{display:block;margin:6px 0 4px}} .step small{{color:{SLATE}}}
+[data-testid="stSidebar"] [data-testid="stBaseButton-primary"]{{background:{INDIGO};border-color:#818cf8;color:#fff;justify-content:flex-start}}
+[data-testid="stSidebar"] [data-testid="stBaseButton-secondary"]{{background:transparent;border-color:rgba(241,245,255,.22);color:#f1f5ff;justify-content:flex-start}}
+[data-testid="stSidebar"] [data-testid="stBaseButton-secondary"]:hover{{border-color:#2dd4bf;color:#2dd4bf}}
 .num{{display:inline-flex;width:30px;height:30px;border-radius:50%;align-items:center;justify-content:center;color:#fff;font-weight:700}}
 </style>""", unsafe_allow_html=True)
 
