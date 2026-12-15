@@ -56,7 +56,7 @@ def test_missing_catalogue_parameter_is_reported(catalogue, profile_stub):
 
 @pytest.fixture
 def profile_stub():
-    return {"expected_rows": 5136, "row_tolerance_pct": 2, "max_data_age_days": 120, "expected_first_period": "1947-Q4",
+    return {"expected_rows": 1200, "row_tolerance_pct": 2, "max_data_age_days": 120, "expected_first_period": "2014-Q1",
             "expected_last_period": "2026-Q2",
             "thresholds": {"value_limits": {"credit": [0, None], "ratio": [0, 400], "total_credit_ratio": [0, 400],
                                             "trend": [0, None], "gap": [None, None]},

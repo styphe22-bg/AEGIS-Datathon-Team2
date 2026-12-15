@@ -16,7 +16,7 @@ def test_all_35_controls_have_c2_fields_and_provenance(catalogue):
 
 def test_ld04_row_count_is_the_profile_value(catalogue):
     ld04 = next(c for c in catalogue["controls"] if c["control_id"] == "LD-04")
-    assert ld04["parameters"]["expected_rows"] == 5136
+    assert ld04["parameters"]["expected_rows"] == 1200
 
 
 def test_csv_is_generated_from_yaml(tmp_path, root, catalogue):
