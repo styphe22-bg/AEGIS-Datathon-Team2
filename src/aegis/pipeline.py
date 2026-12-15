@@ -18,6 +18,7 @@ from pathlib import Path
 import yaml
 
 from . import detect as det
+from . import detect_all
 from . import evidence as ev
 
 ROOT = Path(__file__).resolve().parents[2]
@@ -188,8 +189,8 @@ def run_pipeline(input_path, profile_path=PROFILE_PATH, controls_path=CONTROLS_P
         stage = "detect"
         notify(3, "running")
         t = now()
-        alerts = det.rank(list(dq_alerts) + list(det.detect(clean, meta, profile)))
-        step("detect", t, len(alerts))
+        alerts, detection_report = detect_all.detect_all(dq_alerts, clean, meta, profile, run_id)
+        step("detect", t, len(alerts), warnings=detection_report["warnings"])
         notify(3, "done")
 
         # 4. Explain (Emira)
@@ -208,6 +209,7 @@ def run_pipeline(input_path, profile_path=PROFILE_PATH, controls_path=CONTROLS_P
 
         ev.write_json(out / "alerts.json", {"run_id": run_id, "alerts": explained})
         ev.write_json(out / "quality" / "checks.json", {"checks": checks, "bridge": bridge})
+        ev.write_json(out / "quality" / "detection_methods.json", detection_report)
         ev.write_json(out / "quality" / "ex01_result.json", ex01)
         (out / "reviews.jsonl").write_text("", encoding="utf-8")
     except Exception as exc:  # unexpected failure after loading: keep the evidence, then stop
