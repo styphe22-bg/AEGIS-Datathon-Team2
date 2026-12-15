@@ -16,6 +16,9 @@ METHOD_NAMES = {
     "M2_CROSS_SERIES": ("Cohérence crédit et ratio", "Credit and ratio consistency"),
     "M3_MEDIAN_MAD": ("Variation contre l'historique", "Change against own history"),
     "M4_PEER": ("Comparaison aux autres pays", "Comparison with peer countries"),
+    "M5_CUSUM": ("CUSUM (changement durable)", "CUSUM (lasting shift)"),
+    "M6_ISOLATION_FOREST": ("Isolation Forest (apprentissage automatique)", "Isolation Forest (machine learning)"),
+    "M7_ROLLING_AVERAGE": ("Écart à la moyenne glissante", "Gap to rolling average"),
 }
 
 
