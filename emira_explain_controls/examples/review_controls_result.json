@@ -1,0 +1,54 @@
+{
+  "run_id": "RUN-20261215-141545",
+  "catalogue_version": "CC-2.0-T2.6",
+  "module_version": "1.0",
+  "decisions_read": 28,
+  "checks": [
+    {
+      "control_id": "RV-02",
+      "name": "Deferred follow-up",
+      "status": "fail",
+      "severity": "Medium",
+      "affected_count": 1,
+      "detail": "1 deferred alert(s) past their target date, 1 to escalate",
+      "evaluated_on": "2026-12-15",
+      "overdue": [
+        {
+          "alert_id": "AN03-CG_RATIO_DE-2026Q2",
+          "target_review_date": "2026-12-08",
+          "days_overdue": 7,
+          "follow_up_owner": "leo",
+          "action": "escalate to the control owner",
+          "level": 1
+        }
+      ],
+      "missing_target_date": [],
+      "parameters": {
+        "reminder_after_days": 0,
+        "escalate_after_days": 5
+      }
+    },
+    {
+      "control_id": "RV-03",
+      "name": "Accepted-proposal sampling",
+      "status": "fail",
+      "severity": "Medium",
+      "affected_count": 2,
+      "detail": "25/28 decision(s) accept the proposed status unchanged (89.29 %), limit 80.0 %; 2 sampled for second review",
+      "decisions": 28,
+      "accepted_unchanged": 25,
+      "accepted_unchanged_pct": 89.29,
+      "sample_for_second_review": [
+        "AN03-CG_GAP_FR-1995Q1",
+        "AN03-CG_TREND_US-2021Q1"
+      ],
+      "seed": 42,
+      "parameters": {
+        "max_accepted_unchanged_pct": 80.0,
+        "sample_pct": 10.0,
+        "min_sample": 1
+      }
+    }
+  ],
+  "result": "FAIL"
+}

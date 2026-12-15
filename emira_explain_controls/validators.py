@@ -23,10 +23,15 @@ STATUSES = {"New", "Confirmed anomaly", "Expected movement", "False positive", "
 CODE_TO_REASON = {
     "AN01": "MISSING_PERIOD", "AN02": "DUPLICATE", "AN03": "POINT_SPIKE", "AN04": "PERSISTENT_SHIFT",
     "AN05": "STALE_SERIES", "AN06": "PEER_DIVERGENCE", "AN07": "CROSS_SERIES_INCONSISTENCY",
-    "AN08": "EVIDENCE_GAP", "VAL": "VALUE_OUT_OF_LIMITS",
-    "AN09": "CUSUM_SHIFT", "AN10": "ROLLING_AVERAGE_GAP", "ML01": "ML_OUTLIER",
+    "AN08": "EVIDENCE_GAP", "VAL": "VALUE_OUT_OF_LIMITS", "MA_DEVIATION": "MA_DEVIATION",
+    # methods added by the combined detection module (src/aegis/detect_all.py)
+    "AN09": "PERSISTENT_SHIFT_CUSUM", "AN10": "ROLLING_AVERAGE_DEVIATION", "ML01": "ML_OUTLIER",
 }
-REASON_TO_CODE = {v: k for k, v in CODE_TO_REASON.items()}
+REASON_TO_CODE = {
+    **{reason: code for code, reason in CODE_TO_REASON.items()},
+    "CUSUM_SHIFT": "AN09",
+    "ROLLING_AVERAGE_GAP": "AN10",
+}
 
 # Numeric factors each template needs (None = any type, checked by the template)
 REQUIRED_FACTORS = {
@@ -37,14 +42,32 @@ REQUIRED_FACTORS = {
     "AN04": {"shift_start": str, "level_change_pct": float, "quarters_shifted": int},
     "AN05": {"repeated_value": float, "repeated_quarters": int},
     "AN06": {"observed_change_pct": float, "peer_median_change_pct": float, "peer_spread_pct": float},
-    "AN07": {"implied_gdp_change_pct": float},
-    "AN08": {"missing_items": list, "completion_pct": float},
-    "AN09": {"shift_start": str, "duration_quarters": int},
+    "AN07": {"implied_gdp_change_pct": float},        # replaced by IDENTITY_FACTORS when the alert carries an identity
+    "MA_DEVIATION": {"moving_average": float, "deviation": float, "deviation_unit": str},
+    "AN09": {"shift_start": str, "level_change_pct": float, "duration_quarters": int},   # or ABSOLUTE_SHIFT_FACTORS
     "AN10": {"deviation_pct": float, "rolling_mean": float, "window": int},
-    "ML01": {"observed_change_pct": float},
+    "ML01": {"model": str, "observed_change_pct": float, "change_unit": str},
+    "AN08": {"missing_items": list, "completion_pct": float},
 }
 # Codes whose score must be above the threshold for the alert to exist
-SCORE_ABOVE_THRESHOLD = {"AN03", "AN04", "AN06", "AN07", "AN09", "AN10"}
+SCORE_ABOVE_THRESHOLD = {"AN03", "AN04", "AN06", "AN07", "MA_DEVIATION", "AN09", "AN10", "ML01"}
+# AN07 has two shapes: the identity of a published triplet, or a relationship implied by two series
+IDENTITY_FACTORS = {"identity": str, "identity_residual": float}
+
+
+# AN09 states its shift as a percentage, or in the unit of the series when a percentage has no meaning
+ABSOLUTE_SHIFT_FACTORS = {"shift_start": str, "shift_abs": float, "duration_quarters": int}
+
+
+def is_absolute_shift(a: dict) -> bool:
+    """True when a CUSUM alert states its shift in the unit of the series rather than in percent."""
+    f = a.get("factors")
+    return isinstance(f, dict) and f.get("level_change_pct") is None and is_number(f.get("shift_abs"))
+
+
+def is_identity_alert(a: dict) -> bool:
+    """True when an AN07 alert states an exact identity rather than an implied relationship."""
+    return isinstance(a.get("factors"), dict) and "identity_residual" in a["factors"]
 RUN_LEVEL_CODES = {"AN08"}  # not tied to a series or a quarter
 
 
@@ -135,7 +158,12 @@ def validate_alert(a) -> tuple[list, list]:
         errors.append(f"factors: object expected, got {type(f).__name__}")
         f = {}
     if code:
-        for k, kind in REQUIRED_FACTORS[code].items():
+        needed = REQUIRED_FACTORS[code]
+        if code == "AN07" and is_identity_alert(a):
+            needed = IDENTITY_FACTORS
+        elif code == "AN09" and is_absolute_shift(a):
+            needed = ABSOLUTE_SHIFT_FACTORS
+        for k, kind in needed.items():
             if k not in f or f[k] is None:
                 errors.append(f"factors.{k}: missing")
             else:
@@ -157,8 +185,14 @@ def validate_alert(a) -> tuple[list, list]:
             errors.append(f"periods: {len(periods)} quarters listed but factors.repeated_quarters = {n}")
     if code == "AN04" and is_number(f.get("quarters_shifted")) and periods and len(periods) != int(f["quarters_shifted"]):
         errors.append(f"periods: {len(periods)} quarters listed but factors.quarters_shifted = {f['quarters_shifted']}")
-    if code == "AN07" and (not periods or len(periods) < 2):
+    if code == "AN09" and is_number(f.get("duration_quarters")) and periods and len(periods) != int(f["duration_quarters"]):
+        errors.append(f"periods: {len(periods)} quarters listed but factors.duration_quarters = {f['duration_quarters']}")
+    if code == "AN10" and is_number(f.get("quarters_flagged")) and periods and len(periods) != int(f["quarters_flagged"]):
+        errors.append(f"periods: {len(periods)} quarters listed but factors.quarters_flagged = {f['quarters_flagged']}")
+    if code == "AN07" and not is_identity_alert(a) and (not periods or len(periods) < 2):
         errors.append("periods: 2 quarters expected for a cross-series check")
+    if code == "AN07" and is_identity_alert(a) and len(periods or []) != 1:
+        errors.append("periods: 1 quarter expected for an identity check")
     if code == "VAL" and isinstance(f.get("limits"), list) and len(f["limits"]) == 2 and is_number(a.get("value")):
         lo, hi = f["limits"]
         lo_ok = lo is None or a["value"] >= lo

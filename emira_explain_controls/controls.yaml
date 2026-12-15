@@ -1,7 +1,7 @@
 # AEGIS control catalogue - single source of truth. Settings only, never in the code.
 # Any change: new catalogue_version + CHANGELOG entry, through a governed change (Light pathway for a parameter).
 catalogue_id: CC-1.2
-catalogue_version: CC-1.2-T2.3
+catalogue_version: CC-2.1-T2.7
 based_on: Executive MBA prototype v1.8, catalogue CC-1.2
 effective_date: '2026-12-15'
 fields_per_brief: Appendix C.2
@@ -9,6 +9,19 @@ notes:
 - Severities, frequencies, failure handling and actions not in the prototype catalogue are team proposals, taken from brief Appendix A.1 and C.1
   where they exist.
 - 'Layer 3 extensions (HR, FIN, REG) are illustrative: inactive, outside the BIS data.'
+- Every active control has a dedicated test that makes it react, except DQ-05, which no data input can break by construction and which carries
+  a property test instead (SG control table, 2026-12-15).
+- Identifiers changed on 2026-12-14. Controls written against CREDIT_* / RATIO_* were rewritten, not kept silent.
+- Each series family carries a measure of its own (tc_ratio, cg_ratio, cg_trend, cg_gap) so that value limits and peer comparison apply within
+  one kind of series. Grouping four families under ratio put a trend and a gap in the same peer group.
+- 'Nature follows the SG control table of 15 December 2026: 24 generic controls and 9 specific extensions, that is 73 % generic. Reaching 80 %
+  means adding generic controls or keeping two illustrative extensions per domain instead of three; it is a presentation choice, recorded here
+  rather than settled quietly.'
+- The first version of the 2026-12-14 extract gave the trend and the gap of WS_CREDIT_GAP one identifier between them, so 1292 rows of the reference
+  file shared a key. Raised on 15 December and repaired upstream the same day (commit "Fix BIS series identity"); the reference file now has no
+  duplicate key and the test file exactly its 2 injected ones.
+- 'The combined detection module added three methods on 15 December: CUSUM (AN09), Isolation Forest (ML01) and the rolling average (AN10). Each
+  was given a control, an explanation template and a place in the catalogue the same day.'
 anomalies:
 - anomaly_id: AN01
   type: Missing period
@@ -55,21 +68,26 @@ anomalies:
   reason_code: VALUE_OUT_OF_LIMITS
   control_id: DQ-03
   severity_guidance: High
-- anomaly_id: AN09
-  type: Persistent shift (CUSUM)
-  reason_code: CUSUM_SHIFT
-  control_id: DT-01
-  severity_guidance: High from 4 shifted quarters, otherwise Medium
 - anomaly_id: AN10
-  type: Gap to rolling average
-  reason_code: ROLLING_AVERAGE_GAP
-  control_id: DT-01
-  severity_guidance: High from 30 % deviation, otherwise Medium
+  type: Deviation from a rolling average
+  reason_code: ROLLING_AVERAGE_DEVIATION
+  control_id: DT-05
+  severity_guidance: Medium, High from 30 %
+- anomaly_id: AN09
+  type: Lasting shift found by a change-point method
+  reason_code: PERSISTENT_SHIFT_CUSUM
+  control_id: DT-06
+  severity_guidance: Medium, High from 4 quarters
 - anomaly_id: ML01
-  type: ML outlier (Isolation Forest)
+  type: Quarter unlike those the model was trained on
   reason_code: ML_OUTLIER
-  control_id: DT-01
-  severity_guidance: High from score 0.75, otherwise Medium
+  control_id: DT-07
+  severity_guidance: Medium, High from 0.75
+- anomaly_id: MA_DEVIATION
+  type: Deviation from a moving average, signed variant
+  reason_code: MA_DEVIATION
+  control_id: DT-05
+  severity_guidance: Medium, High above twice the tolerance
 controls:
 - control_id: LD-01
   name: Schema check
@@ -78,7 +96,7 @@ controls:
   objective: Required columns are present
   type: Preventive rule
   active: true
-  datasets: reference.csv / test.csv
+  datasets: bis_reference_6countries.csv / bis_test_6countries.csv (BIS WS_TC and WS_CREDIT_GAP, 6 countries)
   fields: series_id, dataset, bis_series_key, country, country_name, measure, unit, period, value
   rule_logic: All required columns are present in the file header
   parameters:
@@ -113,13 +131,15 @@ controls:
     failure_handling: brief Appendix C.1
     frequency_output_evidence_action: team proposal (fields required by brief Appendix C.2)
   validation_status: pending_review
-  last_updated: '2026-12-14'
-  change_reason: Enrichment with brief Appendix C.2 fields
+  last_updated: '2026-12-15'
+  change_reason: 'Failing case added: the control is now proved by a test that injects one error (SG control table, 2026-12-15)'
   implementation:
-    status: implemented (no dedicated test)
+    status: implemented and tested
     module: src/aegis/pipeline.py, _load_checks()
     owner: Stephen / Imene
-    test: exercised by tests/test_app.py::test_run_is_complete_and_explained; dedicated unit test to add
+    test: tests/test_control_failures.py::test_ld01_fails_on_a_missing_column
+    integration: called by run.py at every run
+  nature: generic
 - control_id: LD-02
   name: Types and formats
   layer: 1
@@ -127,7 +147,7 @@ controls:
   objective: Values are numeric or empty; periods are well formed
   type: Preventive rule
   active: true
-  datasets: reference.csv / test.csv
+  datasets: bis_reference_6countries.csv / bis_test_6countries.csv (BIS WS_TC and WS_CREDIT_GAP, 6 countries)
   fields: period, value
   rule_logic: period matches ^\d{4}-Q[1-4]$ and value is numeric or empty
   parameters:
@@ -153,13 +173,15 @@ controls:
     failure_handling: brief Appendix C.1
     frequency_output_evidence_action: team proposal (fields required by brief Appendix C.2)
   validation_status: pending_review
-  last_updated: '2026-12-14'
-  change_reason: Enrichment with brief Appendix C.2 fields
+  last_updated: '2026-12-15'
+  change_reason: 'Failing case added: the control is now proved by a test that injects one error (SG control table, 2026-12-15)'
   implementation:
-    status: implemented (no dedicated test)
+    status: implemented and tested
     module: src/aegis/pipeline.py, _load_checks()
     owner: Stephen / Imene
-    test: exercised by tests/test_app.py::test_run_is_complete_and_explained; dedicated unit test to add
+    test: tests/test_control_failures.py::test_ld02_fails_on_a_badly_written_period; tests/test_control_failures.py::test_ld02_fails_on_a_value_that_is_not_a_number
+    integration: called by run.py at every run
+  nature: generic
 - control_id: LD-03
   name: Source integrity
   layer: 1
@@ -167,7 +189,7 @@ controls:
   objective: The file is unchanged since it was downloaded
   type: Preventive rule
   active: true
-  datasets: reference.csv / test.csv
+  datasets: bis_reference_6countries.csv / bis_test_6countries.csv (BIS WS_TC and WS_CREDIT_GAP, 6 countries)
   fields: whole file
   rule_logic: SHA-256 of the input file equals the hash recorded at download (WARNING, not FAIL, when no hash was recorded at download)
   parameters:
@@ -194,12 +216,14 @@ controls:
     frequency_output_evidence_action: team proposal (fields required by brief Appendix C.2)
   validation_status: pending_review
   last_updated: '2026-12-15'
-  change_reason: Rule text aligned with src/aegis/pipeline.py
+  change_reason: 'Failing case added: the control is now proved by a test that injects one error (SG control table, 2026-12-15)'
   implementation:
-    status: implemented (no dedicated test)
+    status: implemented and tested
     module: src/aegis/pipeline.py, _load_checks()
     owner: Stephen / Imene
-    test: exercised by tests/test_app.py::test_run_is_complete_and_explained; dedicated unit test to add
+    test: tests/test_control_failures.py::test_ld03_fails_when_the_file_changed_since_download
+    integration: called by run.py at every run
+  nature: generic
 - control_id: LD-04
   name: Row count
   layer: 2
@@ -207,11 +231,11 @@ controls:
   objective: The volume received is as expected
   type: Detective rule
   active: true
-  datasets: reference.csv / test.csv
+  datasets: bis_reference_6countries.csv / bis_test_6countries.csv (BIS WS_TC and WS_CREDIT_GAP, 6 countries)
   fields: all rows
   rule_logic: expected_rows computed from run_scope; abs(rows - expected_rows) / expected_rows * 100 <= row_tolerance_pct
   parameters:
-    expected_rows: 600
+    expected_rows: 1200
     row_tolerance_pct: 2
   severity: Medium
   frequency: Every run
@@ -226,7 +250,7 @@ controls:
   resolution_action: Production analyst checks the extract scope
   version: '1.0'
   effective_date: '2026-12-14'
-  change_reason: Parameters aligned with config/profile.yaml (the file the code reads); catalogue and profile must stay identical
+  change_reason: Settings moved to the 2026-12-14 extract (new identifiers, longer history, negative gap values)
   source: prototype_v1.8 (catalogue CC-1.2)
   provenance:
     id_name_objective_owner_reviewer: prototype_v1.8
@@ -237,11 +261,13 @@ controls:
   validation_status: pending_review
   last_updated: '2026-12-15'
   implementation:
-    status: implemented (no dedicated test)
+    status: implemented and tested
     module: src/aegis/pipeline.py, _load_checks()
     owner: Stephen / Imene
-    test: exercised by tests/test_app.py::test_run_is_complete_and_explained; dedicated unit test to add
-  parameters_source: config/profile.yaml
+    test: tests/test_control_failures.py::test_ld04_warns_when_the_row_count_is_off
+    integration: called by run.py at every run
+  parameters_source: config/profile_bis.yaml
+  nature: generic
 - control_id: LD-05
   name: Data age (freshness)
   layer: 2
@@ -249,7 +275,7 @@ controls:
   objective: 'The extract is recent enough to be used (brief App. C.1: intake checks data age)'
   type: Preventive rule
   active: true
-  datasets: reference.csv / test.csv
+  datasets: bis_reference_6countries.csv / bis_test_6countries.csv (BIS WS_TC and WS_CREDIT_GAP, 6 countries)
   fields: download date (metadata)
   rule_logic: run date - download date <= max_data_age_days (WARNING, not FAIL, when the download date is not recorded)
   parameters:
@@ -276,13 +302,15 @@ controls:
     frequency_output_evidence_action: team proposal (fields required by brief Appendix C.2)
   validation_status: pending_review
   last_updated: '2026-12-15'
-  change_reason: Rule text aligned with src/aegis/pipeline.py
+  change_reason: 'Failing case added: the control is now proved by a test that injects one error (SG control table, 2026-12-15)'
   implementation:
-    status: implemented (no dedicated test)
+    status: implemented and tested
     module: src/aegis/pipeline.py, _load_checks()
     owner: Stephen / Imene
-    test: exercised by tests/test_app.py::test_run_is_complete_and_explained; dedicated unit test to add
-  parameters_source: config/profile.yaml
+    test: tests/test_control_failures.py::test_ld05_fails_on_a_stale_extract
+    integration: called by run.py at every run
+  parameters_source: config/profile_bis.yaml
+  nature: generic
 - control_id: DQ-01
   name: Completeness
   layer: 2
@@ -290,13 +318,15 @@ controls:
   objective: Every expected period is present and filled
   type: Detective rule
   active: true
-  datasets: reference.csv / test.csv
+  datasets: bis_reference_6countries.csv / bis_test_6countries.csv (BIS WS_TC and WS_CREDIT_GAP, 6 countries)
   fields: series_id, period, value
-  rule_logic: Every quarter from expected_first_period to expected_last_period exists and is filled, per series
+  rule_logic: Every quarter from the series own first period, as listed in the settings, to expected_last_period exists and is filled. A series
+    that starts in 1998 is not asked for 1947.
   parameters:
-    frequency: quarterly
     expected_first_period: 2014-Q1
     expected_last_period: 2026-Q2
+    frequency: quarterly
+    series_first_period: per series, from config/profile_bis.yaml
   severity: High if the latest expected quarter is absent, otherwise Medium (brief AN01)
   frequency: Every run
   reason_code: AN01 MISSING_PERIOD
@@ -310,7 +340,7 @@ controls:
   resolution_action: Business reviewer confirms with the source; analyst corrects and reruns
   version: '1.0'
   effective_date: '2026-12-14'
-  change_reason: Parameters aligned with config/profile.yaml (the file the code reads); catalogue and profile must stay identical
+  change_reason: Settings moved to the 2026-12-14 extract (new identifiers, longer history, negative gap values)
   source: prototype_v1.8 (catalogue CC-1.2)
   provenance:
     id_name_objective_owner_reviewer: prototype_v1.8
@@ -321,11 +351,13 @@ controls:
   validation_status: pending_review
   last_updated: '2026-12-15'
   implementation:
-    status: implemented (no dedicated test)
+    status: implemented and tested
     module: src/aegis/detect.py (quality rules, bridge)
     owner: Leo
-    test: exercised by tests/test_evidence.py and tests/test_app.py; dedicated unit test to add
-  parameters_source: config/profile.yaml
+    test: tests/test_control_failures.py::test_dq01_fails_and_raises_an01_on_a_missing_quarter; tests/test_control_failures.py::test_dq01_fails_and_raises_an01_on_an_empty_value
+    integration: called by run.py at every run
+  parameters_source: config/profile_bis.yaml
+  nature: generic
 - control_id: DQ-02
   name: Uniqueness
   layer: 2
@@ -333,7 +365,7 @@ controls:
   objective: One row per key
   type: Detective rule
   active: true
-  datasets: reference.csv / test.csv
+  datasets: bis_reference_6countries.csv / bis_test_6countries.csv (BIS WS_TC and WS_CREDIT_GAP, 6 countries)
   fields: series_id, period
   rule_logic: Count rows per (series_id, period); alert from 2
   parameters:
@@ -362,13 +394,15 @@ controls:
     failure_handling: team proposal
     frequency_output_evidence_action: team proposal (fields required by brief Appendix C.2)
   validation_status: pending_review
-  last_updated: '2026-12-14'
-  change_reason: Enrichment with brief Appendix C.2 fields
+  last_updated: '2026-12-15'
+  change_reason: 'Failing case added: the control is now proved by a test that injects one error (SG control table, 2026-12-15)'
   implementation:
-    status: implemented (no dedicated test)
+    status: implemented and tested
     module: src/aegis/detect.py (quality rules, bridge)
     owner: Leo
-    test: exercised by tests/test_evidence.py and tests/test_app.py; dedicated unit test to add
+    test: tests/test_control_failures.py::test_dq02_fails_and_raises_an02_on_a_duplicate_row
+    integration: called by run.py at every run
+  nature: generic
 - control_id: DQ-03
   name: Validity
   layer: 2
@@ -376,9 +410,10 @@ controls:
   objective: Values are within plausible limits
   type: Detective rule
   active: true
-  datasets: reference.csv / test.csv
+  datasets: bis_reference_6countries.csv / bis_test_6countries.csv (BIS WS_TC and WS_CREDIT_GAP, 6 countries)
   fields: measure, value
-  rule_logic: lower_limit <= value <= upper_limit per measure
+  rule_logic: lower_limit <= value <= upper_limit, per measure. Each series family carries its own measure, so the limits of a gap, which may
+    be negative, are never applied to a ratio. A limit of null means no limit on that side.
   parameters:
     value_limits:
       credit:
@@ -387,11 +422,22 @@ controls:
       ratio:
       - 0
       - 400
+      total_credit_ratio:
+      - 0
+      - 400
+      trend:
+      - 0
+      - null
+      gap:
+      - null
+      - null
   severity: High
   frequency: Every run
   reason_code: 'VALUE_OUT_OF_LIMITS (team addition: no AN code in the brief)'
   score: The value itself, compared with the documented limits
-  rationale: 'Plausible range of the measure (credit above 0; ratio 0–400 % of GDP): team choice'
+  rationale: 'Limits as applied today, one set per measure, so the limits of a ratio are never put on a gap. Two of them need a decision and are
+    recorded in OD-04: total_credit_ratio stops at 400 although Japan reaches 410.4, which raises 7 alerts on real published values, and gap has
+    no limit at all, so the control can never fire on it.'
   owner: Control owner
   reviewer_role: Business reviewer
   expected_output: One VALUE_OUT_OF_LIMITS alert per value outside limits; value excluded from detection
@@ -409,13 +455,15 @@ controls:
     frequency_output_evidence_action: team proposal (fields required by brief Appendix C.2)
   validation_status: pending_review
   last_updated: '2026-12-15'
-  change_reason: Parameters aligned with config/profile.yaml (the file the code reads); catalogue and profile must stay identical
+  change_reason: Settings moved to the 2026-12-14 extract (new identifiers, longer history, negative gap values)
   implementation:
-    status: implemented (no dedicated test)
+    status: implemented and tested
     module: src/aegis/detect.py (quality rules, bridge)
     owner: Leo
-    test: exercised by tests/test_evidence.py and tests/test_app.py; dedicated unit test to add
-  parameters_source: config/profile.yaml
+    test: tests/test_control_failures.py::test_dq03_fails_and_raises_val_on_a_value_outside_the_limits
+    integration: called by run.py at every run
+  parameters_source: config/profile_bis.yaml
+  nature: generic
 - control_id: DQ-04
   name: Timeliness
   layer: 2
@@ -423,7 +471,7 @@ controls:
   objective: The latest period is the expected one (no series lagging behind the others)
   type: Detective rule
   active: true
-  datasets: reference.csv / test.csv
+  datasets: bis_reference_6countries.csv / bis_test_6countries.csv (BIS WS_TC and WS_CREDIT_GAP, 6 countries)
   fields: series_id, period
   rule_logic: Latest period of each series equals expected_last_period
   parameters:
@@ -441,7 +489,7 @@ controls:
   resolution_action: Check the publication date of the source
   version: '1.0'
   effective_date: '2026-12-14'
-  change_reason: Parameters aligned with config/profile.yaml (the file the code reads); catalogue and profile must stay identical
+  change_reason: Settings moved to the 2026-12-14 extract (new identifiers, longer history, negative gap values)
   source: prototype_v1.8 (catalogue CC-1.2)
   provenance:
     id_name_objective_owner_reviewer: prototype_v1.8
@@ -452,11 +500,13 @@ controls:
   validation_status: pending_review
   last_updated: '2026-12-15'
   implementation:
-    status: implemented (no dedicated test)
+    status: implemented and tested
     module: src/aegis/detect.py (quality rules, bridge)
     owner: Leo
-    test: exercised by tests/test_evidence.py and tests/test_app.py; dedicated unit test to add
-  parameters_source: config/profile.yaml
+    test: tests/test_control_failures.py::test_dq04_fails_when_a_series_stops_early
+    integration: called by run.py at every run
+  parameters_source: config/profile_bis.yaml
+  nature: generic
 - control_id: DQ-05
   name: Reconciliation
   layer: 1
@@ -464,7 +514,7 @@ controls:
   objective: Rows in = rows excluded + rows passed
   type: Preventive rule
   active: true
-  datasets: reference.csv / test.csv
+  datasets: bis_reference_6countries.csv / bis_test_6countries.csv (BIS WS_TC and WS_CREDIT_GAP, 6 countries)
   fields: all rows
   rule_logic: rows_in = duplicates_excluded + empty_values_excluded + out_of_limits_excluded + rows_passed
   parameters: {}
@@ -489,13 +539,55 @@ controls:
     failure_handling: brief Appendix C.1
     frequency_output_evidence_action: team proposal (fields required by brief Appendix C.2)
   validation_status: pending_review
-  last_updated: '2026-12-14'
-  change_reason: Enrichment with brief Appendix C.2 fields
+  last_updated: '2026-12-15'
+  change_reason: 'Failing case added: the control is now proved by a test that injects one error (SG control table, 2026-12-15)'
   implementation:
-    status: implemented (no dedicated test)
+    status: implemented and tested
     module: src/aegis/detect.py (quality rules, bridge)
     owner: Leo
-    test: exercised by tests/test_evidence.py and tests/test_app.py; dedicated unit test to add
+    test: 'tests/test_control_failures.py::test_dq05_balances_even_with_every_kind_of_excluded_row (property test: no data input can break the
+      bridge, each row falls into exactly one bucket)'
+    integration: called by run.py at every run
+  nature: generic
+- control_id: DQ-06
+  name: Current quarter present
+  layer: 2
+  stage: 2 Data quality
+  type: Detective rule
+  active: true
+  nature: generic
+  objective: Every series carries a usable value at the latest expected quarter
+  datasets: bis_reference_6countries.csv / bis_test_6countries.csv (BIS WS_TC and WS_CREDIT_GAP, 6 countries)
+  fields: series_id, period, value
+  rule_logic: For each series, the latest expected period must be present and not empty. DQ-01 alerts on any hole in the window; DQ-06 is the
+    gate on the one quarter a reader looks at first, and marks the run not publishable when it fails.
+  parameters:
+    expected_last_period: 2026-Q2
+  parameters_source: config/profile_bis.yaml
+  severity: High
+  frequency: Every run
+  reason_code: AN01 MISSING_PERIOD
+  score: Number of series without a usable value at the latest quarter; any one of them fails the control
+  rationale: 'Team choice: a dataset missing its most recent quarter must not be published, whatever the rest is worth'
+  owner: Control owner
+  reviewer_role: Business reviewer
+  expected_output: PASS or FAIL with the series concerned, plus a publishable flag
+  evidence: List of series, the quarter concerned
+  failure_handling: Run marked not publishable; the alerts are raised and the run continues
+  resolution_action: Production analyst gets the missing quarter from the source
+  version: '1.0'
+  effective_date: '2026-12-15'
+  source: 'team addition 2026-12-15 (asked for by the jury: two more generic controls)'
+  provenance: written by the team
+  validation_status: pending_review
+  last_updated: '2026-12-15'
+  change_reason: Control created
+  implementation:
+    status: implemented and tested
+    module: 'emira_explain_controls/extra_controls.py: dq06()'
+    owner: Emira
+    test: tests/test_extra_controls.py; tests/test_control_failures.py::test_dq06_fails_when_the_latest_quarter_is_missing
+    integration: 'standalone: python extra_controls.py <dataset>; to add to the pipeline, snippet in README'
 - control_id: DT-01
   name: Unusual change
   layer: 2
@@ -503,7 +595,7 @@ controls:
   objective: Detect spikes and sustained shifts
   type: Detective statistical
   active: true
-  datasets: reference.csv / test.csv
+  datasets: bis_reference_6countries.csv / bis_test_6countries.csv (BIS WS_TC and WS_CREDIT_GAP, 6 countries)
   fields: series_id, period, value
   rule_logic: 'Robust z = (log change - median of the previous `window` changes) / (MAD x 1.4826). Alert when |z| > threshold. Two opposite jumps
     2 to 6 quarters apart = persistent shift (AN04); 1 quarter apart = spike with reversal (AN03). Code detail: the second jump must have the
@@ -540,13 +632,15 @@ controls:
     frequency_output_evidence_action: team proposal (fields required by brief Appendix C.2)
   validation_status: pending_review
   last_updated: '2026-12-15'
-  change_reason: Rule text aligned with src/aegis/detect.py (reversal size condition, no AN04 without a return)
+  change_reason: 'Failing case added: the control is now proved by a test that injects one error (SG control table, 2026-12-15)'
   implementation:
-    status: implemented (no dedicated test)
+    status: implemented and tested
     module: src/aegis/detect.py (detection rules)
     owner: Leo
-    test: exercised by tests/test_app.py; dedicated unit test to add
-  parameters_source: config/profile.yaml
+    test: tests/test_control_failures.py::test_dt01_raises_an03_on_a_one_off_spike; tests/test_control_failures.py::test_dt01_raises_an04_on_a_level_shift_that_comes_back
+    integration: called by run.py at every run
+  parameters_source: config/profile_bis.yaml
+  nature: generic
 - control_id: DT-02
   name: Stale series
   layer: 2
@@ -554,7 +648,7 @@ controls:
   objective: Detect values that were not refreshed
   type: Detective rule
   active: true
-  datasets: reference.csv / test.csv
+  datasets: bis_reference_6countries.csv / bis_test_6countries.csv (BIS WS_TC and WS_CREDIT_GAP, 6 countries)
   fields: series_id, period, value
   rule_logic: Count consecutive quarters whose value equals the previous quarter; alert from min_repeats
   parameters:
@@ -581,39 +675,46 @@ controls:
     frequency_output_evidence_action: team proposal (fields required by brief Appendix C.2)
   validation_status: pending_review
   last_updated: '2026-12-15'
-  change_reason: Parameters aligned with config/profile.yaml (the file the code reads); catalogue and profile must stay identical
+  change_reason: 'Failing case added: the control is now proved by a test that injects one error (SG control table, 2026-12-15)'
   implementation:
-    status: implemented (no dedicated test)
+    status: implemented and tested
     module: src/aegis/detect.py (detection rules)
     owner: Leo
-    test: exercised by tests/test_app.py; dedicated unit test to add
-  parameters_source: config/profile.yaml
+    test: tests/test_control_failures.py::test_dt02_raises_an05_on_a_value_repeated_unchanged
+    integration: called by run.py at every run
+  parameters_source: config/profile_bis.yaml
+  nature: generic
 - control_id: DT-03
   name: Cross-series consistency
   layer: 2
   stage: 3 Detect
-  objective: Related series move together
+  objective: Related series of the same country must satisfy the identity that defines them
   type: Detective rule
   active: true
-  datasets: reference.csv / test.csv
-  fields: CREDIT_* and RATIO_* series, period, value
-  rule_logic: Implied GDP = credit / ratio x 100; alert when its quarterly change in % exceeds +/- tolerance_pct
+  datasets: bis_reference_6countries.csv / bis_test_6countries.csv (BIS WS_TC and WS_CREDIT_GAP, 6 countries)
+  fields: CG_RATIO_*, CG_TREND_*, CG_GAP_*, period, value
+  rule_logic: 'For each country and quarter, CG_RATIO - CG_TREND - CG_GAP must be zero. Alert when the absolute residual exceeds the tolerance.
+    The former rule (credit divided by ratio must imply a smooth GDP) is dropped: it was written for a credit amount and a ratio, and the new
+    extract has no such pair, so it could never fire.'
   parameters:
-    left_prefix: CREDIT_
-    right_prefix: RATIO_
-    tolerance_pct: 6
+    left: CG_RATIO_
+    middle: CG_TREND_
+    right: CG_GAP_
+    tolerance: 0.0002
   severity: High (brief AN07)
   frequency: Every run
   reason_code: AN07 CROSS_SERIES_INCONSISTENCY
-  score: Quarterly change of the implied relationship (here implied GDP), in %; alert when its absolute value is above the tolerance
-  rationale: '±6 %: calibrated by the team; largest real change 2014–2026 is −5.2 % (Spain 2020-Q2)'
+  score: Absolute residual of the identity, in percentage points of GDP
+  rationale: 'The gap is published as the ratio minus its trend, so the residual is zero up to the rounding of the published values. Measured
+    on the reference extract: largest residual 9.9e-5 over 1292 quarters and 6 countries, so a tolerance of 0.0002 leaves one rounding unit of
+    margin.'
   owner: Control owner
   reviewer_role: Business reviewer
-  expected_output: AN07 alert with implied GDP change
-  evidence: Related values and comparison rule
+  expected_output: AN07 alert with the three values and the residual
+  evidence: The three related values, the residual and the tolerance
   failure_handling: If the related series is missing, the check is skipped for that quarter and recorded
   resolution_action: Check which of the two related values changed
-  version: '1.0'
+  version: '2.0'
   effective_date: '2026-12-14'
   source: prototype_v1.8 (catalogue CC-1.2)
   provenance:
@@ -624,13 +725,16 @@ controls:
     frequency_output_evidence_action: team proposal (fields required by brief Appendix C.2)
   validation_status: pending_review
   last_updated: '2026-12-15'
-  change_reason: Parameters aligned with config/profile.yaml (the file the code reads); catalogue and profile must stay identical
+  change_reason: 'Rule replaced: the implied-GDP rule referenced CREDIT_/RATIO_ prefixes that no longer exist and would have stayed silent for
+    ever. The identity is exact and caught all 15 injected value errors of the test extract'
   implementation:
-    status: implemented (no dedicated test)
-    module: src/aegis/detect.py (detection rules)
-    owner: Leo
-    test: exercised by tests/test_app.py; dedicated unit test to add
-  parameters_source: config/profile.yaml
+    status: implemented and tested
+    module: 'emira_explain_controls/extra_controls.py: dt03_identity()'
+    owner: Emira
+    test: tests/test_extra_controls.py; tests/test_control_failures.py::test_dt03_raises_an07_when_the_identity_is_broken
+    integration: 'standalone: python extra_controls.py <dataset>; to add to src/aegis/detect.py, snippet in README'
+  parameters_source: config/profile_bis.yaml (thresholds.identity.tolerance) and this catalogue for the series prefixes
+  nature: generic
 - control_id: DT-04
   name: Peer divergence
   layer: 2
@@ -638,7 +742,7 @@ controls:
   objective: Detect an entity that moves differently from its peers in the same period
   type: Detective statistical
   active: true
-  datasets: reference.csv / test.csv
+  datasets: bis_reference_6countries.csv / bis_test_6countries.csv (BIS WS_TC and WS_CREDIT_GAP, 6 countries)
   fields: measure, country, period, value
   rule_logic: Each country's change is centred on its own median change, then compared with peers of the same measure and quarter by robust z-score;
     spread floored at min_spread
@@ -668,13 +772,157 @@ controls:
     frequency_output_evidence_action: team proposal (fields required by brief Appendix C.2)
   validation_status: pending_review
   last_updated: '2026-12-15'
-  change_reason: Parameters aligned with config/profile.yaml (the file the code reads); catalogue and profile must stay identical
+  change_reason: 'Failing case added: the control is now proved by a test that injects one error (SG control table, 2026-12-15)'
   implementation:
-    status: implemented (no dedicated test)
+    status: implemented and tested
     module: src/aegis/detect.py (detection rules)
     owner: Leo
-    test: exercised by tests/test_app.py; dedicated unit test to add
-  parameters_source: config/profile.yaml
+    test: tests/test_control_failures.py::test_dt04_raises_an06_when_one_country_moves_alone
+    integration: called by run.py at every run
+  parameters_source: config/profile_bis.yaml
+  nature: generic
+- control_id: DT-05
+  name: Deviation from a rolling average
+  layer: 2
+  stage: 3 Detect
+  type: Detective statistical
+  active: true
+  nature: generic
+  objective: Detect a value far from the recent average of its own series
+  datasets: bis_reference_6countries.csv / bis_test_6countries.csv (BIS WS_TC and WS_CREDIT_GAP, 6 countries)
+  fields: series_id, period, value
+  rule_logic: Compare the value with the mean of the previous `window` quarters. Consecutive flagged quarters are grouped in one alert. A series
+    whose recent mean is near zero is skipped, because a percentage of nothing means nothing. The variant in extra_controls.py measures a series
+    that can cross zero in points instead, so a gap is covered too.
+  parameters:
+    window: 8
+    min_history: 6
+    threshold_pct: 15.0
+    high_from_pct: 30.0
+    min_abs_mean: 10.0
+    tolerance_abs: 15
+    signed_measures:
+    - gap
+  parameters_source: config/profile_v2.yaml (detection.rolling_average); the signed variant is set in this catalogue
+  severity: Medium, High from 30 %
+  frequency: Every run
+  reason_code: 'AN10 ROLLING_AVERAGE_DEVIATION (team addition: no AN code in the brief)'
+  score: Distance between the value and the rolling mean, in % (or in points for a series that can cross zero)
+  rationale: 'Asked for by the jury as a generic control. Threshold 15 % with a floor of 10 on the mean, so a gap is skipped rather than divided
+    by near zero. Measured on the clean BIS reference with the signed variant: 20 alerts, all in the 2011-2014 euro-area crisis and in Covid,
+    that is real economic episodes. On the BIS data it adds no detection beyond DT-01 and DT-03; it is kept as a reusable control, which is what
+    it was asked for.'
+  owner: Control owner
+  reviewer_role: Business reviewer
+  expected_output: AN10 alert with the rolling mean, the deviation and the quarters flagged
+  evidence: Moving average, window, deviation, tolerance
+  failure_handling: Alert raised; the run continues
+  resolution_action: Business reviewer decides whether the movement is economic or an error
+  version: '1.0'
+  effective_date: '2026-12-15'
+  source: 'team addition 2026-12-15 (asked for by the jury: two more generic controls)'
+  provenance: written by the team
+  validation_status: pending_review
+  last_updated: '2026-12-15'
+  change_reason: Control created; implemented twice, in the detection module for the pipeline and in extra_controls.py for series that can cross
+    zero
+  implementation:
+    status: implemented and tested
+    owner: Leo for the pipeline, Emira for the signed variant
+    module: 'src/aegis/detect_all.py: rolling_average() (AN10); emira_explain_controls/extra_controls.py: dt05_moving_average()'
+    test: tests/test_detect_all.py; tests/test_extra_controls.py; tests/test_control_failures.py::test_dt05_raises_ma_deviation_on_a_value_far_from_its_average
+    integration: runs inside detect_all.py; the signed variant is standalone
+- control_id: DT-06
+  name: Lasting shift (change-point)
+  layer: 2
+  stage: 3 Detect
+  type: Detective statistical
+  active: true
+  nature: generic
+  objective: Detect a change of level that holds over several quarters and that a one-quarter rule can miss
+  datasets: bis_reference_6countries.csv / bis_test_6countries.csv (BIS WS_TC and WS_CREDIT_GAP, 6 countries)
+  fields: series_id, period, value
+  rule_logic: CUSUM on the quarterly change against a reference period. A shift is reported when the statistic passes h and the shift lasts at
+    least min_duration quarters. The size is given in % when that has meaning, otherwise in the unit of the series.
+  parameters:
+    window: 20
+    min_history: 12
+    k: 2.0
+    h: 8.0
+    min_duration: 2
+    high_from_duration: 4
+    max_duration: 12
+  parameters_source: config/profile_v2.yaml (detection.cusum)
+  severity: Medium, High from 4 quarters
+  frequency: Every run
+  reason_code: AN09 PERSISTENT_SHIFT_CUSUM
+  score: Largest CUSUM statistic reached, in robust-spread units; not a probability and not proof of an error
+  rationale: A one-way step that never comes back is reported as a point change by DT-01; a change-point method is what catches it. k = 2 and
+    h = 8 are the usual starting values, a team choice to be set by the control owner after a pilot.
+  owner: Control owner
+  reviewer_role: Business reviewer
+  expected_output: AN09 alert with the start, the size, the duration and whether the series came back
+  evidence: Reference period, k, h, CUSUM peak, quarters shifted, values before and after
+  failure_handling: Alert raised; the run continues
+  resolution_action: Business reviewer decides whether the shift is economic or an error
+  version: '1.0'
+  effective_date: '2026-12-15'
+  source: team addition 2026-12-15 (combined detection module)
+  provenance: written by the team
+  validation_status: pending_review
+  last_updated: '2026-12-15'
+  change_reason: Control created to cover a method that was running without one
+  implementation:
+    status: implemented and tested
+    module: 'src/aegis/detect_all.py: CUSUM method (M5)'
+    owner: Leo
+    test: tests/test_detect_all.py
+    integration: runs inside detect_all.py
+- control_id: DT-07
+  name: Unusual quarter (machine learning)
+  layer: 2
+  stage: 3 Detect
+  type: Detective statistical
+  active: true
+  nature: generic
+  objective: Flag a quarter unlike the ones the model was trained on, as a second opinion on the rules
+  datasets: bis_reference_6countries.csv / bis_test_6countries.csv (BIS WS_TC and WS_CREDIT_GAP, 6 countries)
+  fields: series_id, period, value
+  rule_logic: Isolation Forest trained on the past of each series, refitted every `refit_every` quarters with a fixed seed. A quarter is flagged
+    above the score threshold. The model gives no reason, so the alert carries the observed change and the rule-based alerts that also flagged
+    the quarter.
+  parameters:
+    n_estimators: 200
+    random_state: 42
+    threshold: 0.65
+    high_from: 0.75
+  parameters_source: config/profile_v2.yaml (detection.ml)
+  severity: Medium, High from 0.75
+  frequency: Every run
+  reason_code: ML01 ML_OUTLIER
+  score: Isolation Forest score, 0 to 1; not a probability of error
+  rationale: 'A model cannot be the reason an alert is raised on its own: it is recorded as a second opinion, its version, its seed and its training
+    window are stored so a run can be replayed, and its explanation says plainly that it gives no reason. Threshold 0.65 is a team choice to be
+    set after a pilot.'
+  owner: Control owner
+  reviewer_role: Business reviewer
+  expected_output: ML01 alert with the model, its score, the observed change and the methods that agree
+  evidence: Model name and version, library version, seed, training window, features, score
+  failure_handling: Alert raised; the run continues
+  resolution_action: Business reviewer judges on the figures and the other methods, not on the score alone
+  version: '1.0'
+  effective_date: '2026-12-15'
+  source: team addition 2026-12-15 (combined detection module)
+  provenance: written by the team
+  validation_status: pending_review
+  last_updated: '2026-12-15'
+  change_reason: Control created to cover a method that was running without one
+  implementation:
+    status: implemented and tested
+    module: 'src/aegis/detect_all.py: Isolation Forest method (M6)'
+    owner: Leo
+    test: tests/test_detect_all.py
+    integration: runs inside detect_all.py
 - control_id: EX-01
   name: Explanation completeness
   layer: 1
@@ -682,7 +930,7 @@ controls:
   objective: Every alert is explained
   type: Preventive rule
   active: true
-  datasets: reference.csv / test.csv
+  datasets: bis_reference_6countries.csv / bis_test_6countries.csv (BIS WS_TC and WS_CREDIT_GAP, 6 countries)
   fields: alerts.json
   rule_logic: Every alert has a reason code, score, threshold, supporting observations and a summary of at most 80 words that matches the method
     result
@@ -709,13 +957,15 @@ controls:
     failure_handling: brief Appendix C.1
     frequency_output_evidence_action: team proposal (fields required by brief Appendix C.2)
   validation_status: pending_review
-  last_updated: '2026-12-14'
-  change_reason: Enrichment with brief Appendix C.2 fields
+  last_updated: '2026-12-15'
+  change_reason: 'Failing case added: the control is now proved by a test that injects one error (SG control table, 2026-12-15)'
   implementation:
     status: implemented and tested
     module: 'emira_explain_controls/explain.py: explain_all(), ex01(); called by src/aegis/pipeline.py stage 4'
     owner: Emira
-    test: tests/test_explain.py, tests/test_integration.py
+    test: tests/test_explain.py; tests/test_integration.py; tests/test_control_failures.py::test_ex01_fails_when_an_alert_cannot_be_explained
+    integration: called by run.py at every run
+  nature: generic
 - control_id: RV-01
   name: Review completeness
   layer: 1
@@ -723,7 +973,7 @@ controls:
   objective: Required fields are filled for the chosen status
   type: Preventive rule
   active: true
-  datasets: reference.csv / test.csv
+  datasets: bis_reference_6countries.csv / bis_test_6countries.csv (BIS WS_TC and WS_CREDIT_GAP, 6 countries)
   fields: reviews.jsonl
   rule_logic: The fields required by brief Table 8 for the chosen status, plus reviewer ID and date/time, are filled before the decision is recorded
   parameters:
@@ -768,13 +1018,15 @@ controls:
     frequency_output_evidence_action: team proposal (fields required by brief Appendix C.2)
   validation_status: pending_review
   last_updated: '2026-12-15'
-  change_reason: Field names aligned with the code (STATUS_FIELDS); the prototype names differed
+  change_reason: 'Failing case added: the control is now proved by a test that injects one error (SG control table, 2026-12-15)'
   implementation:
     status: implemented and tested
     module: src/aegis/pipeline.py add_review() + app.py review form
     owner: Colombe / Imene
-    test: tests/test_app.py::test_review_rules_and_history
+    test: tests/test_control_failures.py::test_rv01_refuses_a_decision_with_a_missing_field
+    integration: called by run.py at every run
   parameters_source: src/aegis/pipeline.py STATUS_FIELDS
+  nature: generic
 - control_id: RV-02
   name: Deferred follow-up
   layer: 1
@@ -782,9 +1034,11 @@ controls:
   objective: No 'Deferred' alert is forgotten
   type: Detective rule
   active: true
-  datasets: reference.csv / test.csv
+  datasets: bis_reference_6countries.csv / bis_test_6countries.csv (BIS WS_TC and WS_CREDIT_GAP, 6 countries)
   fields: reviews.jsonl (status, target)
-  rule_logic: A Deferred alert whose target date is past raises a reminder, then escalation to the control owner
+  rule_logic: Latest decision per alert. A Deferred alert whose target_review_date is more than reminder_after_days past raises a reminder to
+    the follow-up owner; from escalate_after_days it is escalated to the control owner. A Deferred decision with no target date is reported as
+    well.
   parameters:
     reminder_after_days: 0
     escalate_after_days: 5
@@ -795,7 +1049,7 @@ controls:
   rationale: null
   owner: Control owner
   reviewer_role: Business reviewer
-  expected_output: List of overdue Deferred alerts
+  expected_output: PASS or FAIL with the overdue alerts, their days overdue and the level (reminder or escalation)
   evidence: Decision traced in the log
   failure_handling: Escalation level 1 to the control owner
   resolution_action: Control owner decides within tolerances
@@ -809,13 +1063,17 @@ controls:
     failure_handling: team proposal
     frequency_output_evidence_action: team proposal (fields required by brief Appendix C.2)
   validation_status: pending_review
-  last_updated: '2026-12-14'
-  change_reason: Enrichment with brief Appendix C.2 fields
+  last_updated: '2026-12-15'
+  change_reason: 'Control built: it was described in the prototype but only counted overdue alerts, with no reminder and no escalation (SG control
+    table, 2026-12-15)'
   implementation:
-    status: planned (not in the code yet)
-    module: 'to add: review step (pipeline.py / app.py)'
-    owner: Colombe
-    test: to add
+    status: implemented and tested
+    module: 'emira_explain_controls/review_controls.py: rv02()'
+    owner: Emira
+    test: tests/test_review_controls.py; tests/test_control_failures.py::test_rv02_fails_on_an_overdue_deferred_alert
+    integration: 'standalone: python review_controls.py <run_dir>; not yet called by run.py (one line in pipeline.py, snippet in README)'
+  parameters_source: this catalogue (no detection threshold involved)
+  nature: generic
 - control_id: EV-01
   name: Evidence completeness
   layer: 1
@@ -823,7 +1081,7 @@ controls:
   objective: The evidence pack is complete
   type: Detective rule
   active: true
-  datasets: reference.csv / test.csv
+  datasets: bis_reference_6countries.csv / bis_test_6countries.csv (BIS WS_TC and WS_CREDIT_GAP, 6 countries)
   fields: evidence checklist
   rule_logic: completion = 100 x completed applicable items / all applicable items (brief App. B)
   parameters:
@@ -849,13 +1107,15 @@ controls:
     failure_handling: brief Appendix C.1
     frequency_output_evidence_action: team proposal (fields required by brief Appendix C.2)
   validation_status: pending_review
-  last_updated: '2026-12-14'
-  change_reason: Enrichment with brief Appendix C.2 fields
+  last_updated: '2026-12-15'
+  change_reason: 'Failing case added: the control is now proved by a test that injects one error (SG control table, 2026-12-15)'
   implementation:
     status: implemented and tested
     module: src/aegis/evidence.py evaluate()
     owner: Basma
-    test: tests/test_evidence.py::test_full_run_is_complete, test_missing_review_field_is_reported_per_alert
+    test: tests/test_evidence.py; tests/test_control_failures.py::test_ev01_reports_an_incomplete_pack_when_a_decision_lacks_a_field
+    integration: called by run.py at every run
+  nature: generic
 - control_id: EV-02
   name: Evidence blockers
   layer: 1
@@ -863,7 +1123,7 @@ controls:
   objective: Input, configuration, software versions and manifest are present and usable
   type: Preventive rule
   active: true
-  datasets: reference.csv / test.csv
+  datasets: bis_reference_6countries.csv / bis_test_6countries.csv (BIS WS_TC and WS_CREDIT_GAP, 6 countries)
   fields: evidence pack
   rule_logic: Input data, configuration, software versions and manifest are present and usable
   parameters:
@@ -893,13 +1153,15 @@ controls:
     failure_handling: brief Appendix C.1
     frequency_output_evidence_action: team proposal (fields required by brief Appendix C.2)
   validation_status: pending_review
-  last_updated: '2026-12-14'
-  change_reason: Enrichment with brief Appendix C.2 fields
+  last_updated: '2026-12-15'
+  change_reason: 'Failing case added: the control is now proved by a test that injects one error (SG control table, 2026-12-15)'
   implementation:
     status: implemented and tested
     module: src/aegis/evidence.py evaluate() (blockers)
     owner: Basma
-    test: tests/test_evidence.py::test_missing_input_blocks_acceptance
+    test: tests/test_evidence.py; tests/test_control_failures.py::test_ev02_blocks_acceptance_when_the_input_file_is_gone
+    integration: called by run.py at every run
+  nature: generic
 - control_id: EV-03
   name: Integrity re-check
   layer: 1
@@ -907,7 +1169,7 @@ controls:
   objective: No evidence file was changed after the run
   type: Detective rule
   active: true
-  datasets: reference.csv / test.csv
+  datasets: bis_reference_6countries.csv / bis_test_6countries.csv (BIS WS_TC and WS_CREDIT_GAP, 6 countries)
   fields: manifest.json
   rule_logic: Recompute the SHA-256 of every file in the manifest and compare
   parameters:
@@ -933,13 +1195,15 @@ controls:
     failure_handling: team proposal
     frequency_output_evidence_action: team proposal (fields required by brief Appendix C.2)
   validation_status: pending_review
-  last_updated: '2026-12-14'
-  change_reason: Enrichment with brief Appendix C.2 fields
+  last_updated: '2026-12-15'
+  change_reason: 'Failing case added: the control is now proved by a test that injects one error (SG control table, 2026-12-15)'
   implementation:
     status: implemented and tested
     module: src/aegis/evidence.py verify()
     owner: Basma
-    test: tests/test_evidence.py::test_verify_detects_change_and_versions_are_kept
+    test: tests/test_evidence.py; tests/test_control_failures.py::test_ev03_detects_a_file_changed_after_the_run
+    integration: called by run.py at every run
+  nature: generic
 - control_id: EV-04
   name: Reproduction
   layer: 1
@@ -947,7 +1211,7 @@ controls:
   objective: A run can be replayed with the same results
   type: Detective rule
   active: true
-  datasets: reference.csv / test.csv
+  datasets: bis_reference_6countries.csv / bis_test_6countries.csv (BIS WS_TC and WS_CREDIT_GAP, 6 countries)
   fields: saved run
   rule_logic: Replay a saved run with its input, configuration and versions; same alert IDs and max |score difference| <= tolerance
   parameters:
@@ -975,12 +1239,14 @@ controls:
     frequency_output_evidence_action: team proposal (fields required by brief Appendix C.2)
   validation_status: pending_review
   last_updated: '2026-12-15'
-  change_reason: 'OD-01 closed: tolerance 1e-6 kept'
+  change_reason: 'Failing case added: the control is now proved by a test that injects one error (SG control table, 2026-12-15)'
   implementation:
     status: implemented and tested
     module: src/aegis/replay.py compare_runs()
     owner: Basma
-    test: tests/test_evidence.py::test_replay_identical, tests/test_evidence_v2.py (tolerance equals this catalogue)
+    test: tests/test_evidence.py; tests/test_evidence_v2.py; tests/test_control_failures.py::test_ev04_detects_a_replay_whose_scores_differ
+    integration: called by run.py at every run
+  nature: generic
 - control_id: RV-03
   name: Accepted-proposal sampling
   layer: 2
@@ -988,19 +1254,24 @@ controls:
   objective: Decisions are not rubber-stamped proposals (automation bias)
   type: Detective rule
   active: true
-  datasets: reference.csv / test.csv
+  datasets: bis_reference_6countries.csv / bis_test_6countries.csv (BIS WS_TC and WS_CREDIT_GAP, 6 countries)
   fields: reviews.jsonl
-  rule_logic: Share of decisions accepting the proposed status unchanged; sample them for second review when above the limit
+  rule_logic: Every alert reaches the reviewer as a proposed anomaly. Share of latest decisions recorded as 'Confirmed anomaly', that is accepting
+    the proposal unchanged. Above max_accepted_unchanged_pct, a sample of sample_pct of those decisions (at least min_sample) is drawn for a second
+    review. The sample is drawn from the sorted alert identifiers with a fixed seed, so a replay of the run draws the same one.
   parameters:
     max_accepted_unchanged_pct: 80
+    sample_pct: 10
+    min_sample: 1
   severity: Medium
   frequency: Every run
   reason_code: null
   score: Share of decisions that accept the proposal unchanged, in %
-  rationale: '80 %: team choice, to be set by SG after a pilot'
+  rationale: '80 %: team proposal, to be set by SG after a pilot. Sample 10 % of the accepted decisions, at least 1, drawn with a fixed seed so
+    the evidence pack can be replayed'
   owner: Control owner
   reviewer_role: Internal reviewer or auditor
-  expected_output: Share in % and sampled decisions
+  expected_output: PASS or FAIL with the share in %, the number of decisions and the sampled alert identifiers
   evidence: Sample list, share
   failure_handling: Second review of a sample
   resolution_action: Control owner reviews the sample
@@ -1014,13 +1285,16 @@ controls:
     failure_handling: team proposal
     frequency_output_evidence_action: team proposal (fields required by brief Appendix C.2)
   validation_status: pending_review
-  last_updated: '2026-12-14'
-  change_reason: Enrichment with brief Appendix C.2 fields
+  last_updated: '2026-12-15'
+  change_reason: Control built, with a reproducible sample; the prototype computed a share without drawing one (SG control table, 2026-12-15)
   implementation:
-    status: planned (not in the code yet)
-    module: 'to add: review step (pipeline.py / app.py)'
-    owner: Colombe
-    test: to add
+    status: implemented and tested
+    module: 'emira_explain_controls/review_controls.py: rv03()'
+    owner: Emira
+    test: tests/test_review_controls.py; tests/test_control_failures.py::test_rv03_fails_when_every_decision_accepts_the_proposal
+    integration: 'standalone: python review_controls.py <run_dir>; not yet called by run.py (one line in pipeline.py, snippet in README)'
+  parameters_source: this catalogue (no detection threshold involved)
+  nature: generic
 - control_id: HR-01
   name: Payroll vs HRIS headcount
   layer: 3
@@ -1061,6 +1335,7 @@ controls:
     module: null
     owner: null
     test: null
+  nature: specific
 - control_id: HR-02
   name: Joiner / leaver consistency
   layer: 3
@@ -1101,6 +1376,7 @@ controls:
     module: null
     owner: null
     test: null
+  nature: specific
 - control_id: HR-03
   name: Personal data minimisation
   layer: 3
@@ -1141,6 +1417,7 @@ controls:
     module: null
     owner: null
     test: null
+  nature: specific
 - control_id: FIN-01
   name: Trial balance zero-sum
   layer: 3
@@ -1181,6 +1458,7 @@ controls:
     module: null
     owner: null
     test: null
+  nature: specific
 - control_id: FIN-02
   name: Intercompany reconciliation
   layer: 3
@@ -1221,6 +1499,7 @@ controls:
     module: null
     owner: null
     test: null
+  nature: specific
 - control_id: FIN-03
   name: FX rate validity
   layer: 3
@@ -1261,6 +1540,7 @@ controls:
     module: null
     owner: null
     test: null
+  nature: specific
 - control_id: REG-01
   name: Regulatory taxonomy
   layer: 3
@@ -1301,6 +1581,7 @@ controls:
     module: null
     owner: null
     test: null
+  nature: specific
 - control_id: REG-02
   name: Cross-template consistency
   layer: 3
@@ -1341,6 +1622,7 @@ controls:
     module: null
     owner: null
     test: null
+  nature: specific
 - control_id: REG-03
   name: Default value usage
   layer: 3
@@ -1381,6 +1663,7 @@ controls:
     module: null
     owner: null
     test: null
+  nature: specific
 single_source_of_truth: This YAML. controls_catalogue.csv and CONTROL_MAPPING.md are generated by scripts/export_catalogue.py; never edit them
   by hand.
 run_scope:
@@ -1388,7 +1671,14 @@ run_scope:
   expected_first_period: 2014-Q1
   expected_last_period: 2026-Q2
   countries: from the run configuration (5 to 10 countries, brief 3.2)
-  series: from the run configuration (at least 40 quarters each, brief 3.2)
+  series: '24: TC_NF_* (total credit, % of GDP), CG_RATIO_* (credit-to-GDP ratio), CG_TREND_* (its trend), CG_GAP_* (ratio minus trend)'
+  dataset: BIS WS_TC and WS_CREDIT_GAP, 6 countries (DE, ES, FR, GB, JP, US)
+  history: 2014-Q1 to 2026-Q2
+  completeness_window: Each series is required from its own first period, listed in config/profile_bis.yaml under series_first_period, up to 2026-Q2
+  rows: 1200 in the reference extract
+  note: 'Identifiers changed on 2026-12-14: the former CREDIT_* / RATIO_* pair no longer exists. The extract first published gave the trend and
+    the gap one identifier between them; that was repaired upstream on 15 December.'
+  settings_file: config/profile_bis.yaml (profile BIS-CREDIT-FULL); config/profile.yaml still serves the earlier extract
 open_decisions:
 - id: OD-01
   control_id: EV-04
@@ -1401,3 +1691,63 @@ open_decisions:
   status: decided
   decision_note: Scores are rounded to 4 decimals in detect.py and replays are deterministic, so 1e-6 is strict but safe. replay.py reads the
     value from EV-04 and a test keeps both in line.
+- id: OD-02
+  options:
+  - no floor (current)
+  - min_sd 0.005 on the log change
+  current_choice: no floor
+  status: open
+  owner: Leo with Emira
+  decision_note: 'Measured on the 2026-12-14 extract: without a floor DT-01 raises 204 point spikes, 113 of them on the trend series, which is
+    smooth by construction so its usual dispersion is near zero and any wobble scores high. With min_sd 0.005 the total falls to 92 and the trend
+    series to 1. Needs one line in src/aegis/detect.py.'
+  control_id: DT-01
+  topic: Should the robust z-score carry a floor on the dispersion, as DT-04 does with min_spread?
+- id: OD-04
+  control_id: DQ-03
+  topic: Two value limits do not fit the data they are applied to
+  options:
+  - leave as is
+  - total_credit_ratio to [0, 500] and gap to [-100, 100]
+  current_choice: leave as is
+  status: open
+  owner: Colombe with Emira
+  decision_note: 'Measured on the reference extract: total_credit_ratio reaches 410.4 in Japan, so the ceiling of 400 raises 7 alerts on correct
+    published values; gap runs from -55.6 to 47.3 and has no limit at all, so no value of it can ever fail the control. Proposal: 500 and -100
+    to 100.'
+- id: OD-05
+  control_id: all
+  topic: Which settings file and which pipeline is the submitted one?
+  options:
+  - config/profile.yaml with pipeline.py
+  - config/profile_bis.yaml with pipeline.py
+  - config/profile_v2.yaml with pipeline_v2.py and detect_all.py
+  current_choice: not settled
+  status: open
+  owner: Stephen with Emira
+  decision_note: Three settings files and two pipelines now exist. The catalogue documents the rules of one run, and config/profile_v2.yaml is
+    the only one carrying the detection methods, while config/profile_bis.yaml is the only one carrying the BIS extract. A run of the BIS pair
+    therefore uses the default thresholds of the methods, not the documented ones. Merging the two files would settle it.
+- id: OD-06
+  control_id: DT-01
+  topic: Three methods report control DT-01
+  options:
+  - leave as is
+  - AN09 to DT-06, AN10 to DT-05, ML01 to DT-07
+  current_choice: leave as is
+  status: open
+  owner: Leo with Emira
+  decision_note: detect_all.py maps AN09, AN10 and ML01 to control DT-01, so four different methods answer to one control and a reviewer cannot
+    tell which rule raised an alert. The catalogue now gives each one its own control.
+- id: OD-07
+  control_id: DQ-01
+  topic: The combined detection module re-runs the missing-period rule without the per-series start dates
+  options:
+  - read series_first_period in detect_all.py as detect.py does
+  - keep one missing-period rule, in detect.py only
+  current_choice: not settled
+  status: open
+  owner: Leo with Colombe and Emira
+  decision_note: 'Measured on the BIS test pair on 15 December: detect.quality raises 1 missing-quarter alert, which is the real one; detect_all
+    raises 2425, because its own rule asks every series for every quarter back to 1947 and ignores series_first_period. Those alerts also carry
+    no observations, so 2404 explanations come out incomplete. Blocking for a demo on the BIS pair.'

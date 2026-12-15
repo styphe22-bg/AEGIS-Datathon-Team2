@@ -680,13 +680,15 @@ elif page == "evidence":
 elif page == "settings":
     profile = yaml.safe_load(pl.PROFILE_PATH.read_text(encoding="utf-8"))
     catalogue = yaml.safe_load(pl.CONTROLS_PATH.read_text(encoding="utf-8"))
-    gaps = profile_sync.mismatches(catalogue, profile)
+    bis_profile_path = pl.PROFILE_PATH.with_name("profile_bis.yaml")
+    bis_profile = yaml.safe_load(bis_profile_path.read_text(encoding="utf-8"))
+    gaps = profile_sync.mismatches(catalogue, bis_profile)
     unusual = profile["thresholds"]["unusual_change"]
     k = st.columns(4)
     ui.card(k[0], T("Version des réglages", "Settings version"), profile.get("profile_version", "-"), str(profile.get("profile_id", "")), ui.INDIGO)
     ui.card(k[1], T("Dernier trimestre attendu", "Last expected quarter"), profile["expected_last_period"], T(f"depuis {profile['expected_first_period']}", f"since {profile['expected_first_period']}"), ui.BLUE)
     ui.card(k[2], T("Seuil d'alerte principal", "Main alert threshold"), unusual["threshold"], T("score robuste, contrôle DT-01", "robust score, control DT-01"), ui.VIOLET)
-    ui.card(k[3], T("Catalogue et réglages", "Catalogue and settings"), T("alignés", "in sync") if not gaps else T(f"{len(gaps)} écart(s)", f"{len(gaps)} gap(s)"),
+    ui.card(k[3], T("Catalogue et profil BIS", "Catalogue and BIS profile"), T("alignés", "in sync") if not gaps else T(f"{len(gaps)} écart(s)", f"{len(gaps)} gap(s)"),
             T("même valeurs dans les deux fichiers", "same values in both files"), ui.TEAL if not gaps else ui.ROSE)
     for g in gaps:
         st.warning(g)

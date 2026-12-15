@@ -19,4 +19,4 @@ detection:
   leo_rules: {enabled: true}
   cusum: {enabled: true, window: 20, min_history: 12, k: 2.0, h: 8.0, min_duration: 2, high_from_duration: 4, max_duration: 12}
   ml: {enabled: true, n_estimators: 200, random_state: 42, threshold: 0.65, high_from: 0.75}
-  rolling_average: {enabled: true, window: 8, min_history: 6, threshold_pct: 15.0, high_from_pct: 30.0, min_abs_mean: 10.0}
+  rolling_average: {enabled: true, window: 8, min_history: 6, threshold_pct: 15.0, high_from_pct: 30.0, min_abs_mean: 10.0, tolerance_abs: 15}

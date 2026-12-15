@@ -1,0 +1,1687 @@
+{
+  "module_version": "1.0",
+  "checks": [
+    {
+      "control_id": "DQ-06",
+      "name": "Current quarter present",
+      "status": "fail",
+      "severity": "High",
+      "affected_count": 1,
+      "detail": "1 series without a usable value at 2026-Q2: CG_RATIO_US",
+      "publishable": false,
+      "series_missing": [
+        "CG_RATIO_US"
+      ]
+    },
+    {
+      "control_id": "DT-03",
+      "name": "Cross-series consistency",
+      "status": "fail",
+      "severity": "High",
+      "affected_count": 15,
+      "detail": "15 quarter(s) where ratio - trend - gap exceeds 0.0002"
+    },
+    {
+      "control_id": "DT-05",
+      "name": "Deviation from a moving average",
+      "status": "fail",
+      "severity": "Medium",
+      "affected_count": 30,
+      "detail": "30 value(s) far from the mean of the previous 8 quarters"
+    }
+  ],
+  "alerts": [
+    {
+      "alert_id": "AN01-CG_RATIO_US-2026Q2",
+      "series_id": "CG_RATIO_US",
+      "country": "US",
+      "country_name": "United States",
+      "measure": "ratio",
+      "period": "2026-Q2",
+      "periods": [
+        "2026-Q2"
+      ],
+      "value": null,
+      "method": "M1_RULES",
+      "control": "DQ-06",
+      "score": 1.0,
+      "threshold": 0,
+      "severity": "High",
+      "reason_code": "AN01",
+      "factors": {
+        "kind": "latest expected quarter absent"
+      },
+      "observations": [
+        [
+          "2026-Q1",
+          143.00611521855
+        ],
+        [
+          "2026-Q2",
+          "absent"
+        ]
+      ],
+      "status": "New"
+    },
+    {
+      "alert_id": "AN07-CG_RATIO_DE-2026Q2",
+      "series_id": "CG_RATIO_DE",
+      "country": "DE",
+      "country_name": "Germany",
+      "measure": "ratio",
+      "period": "2026-Q2",
+      "periods": [
+        "2026-Q2"
+      ],
+      "value": 153.073,
+      "method": "M2_CROSS_SERIES",
+      "control": "DT-03",
+      "score": 18.0,
+      "threshold": 0.0002,
+      "severity": "High",
+      "reason_code": "AN07",
+      "factors": {
+        "related_series": "CG_TREND_DE, CG_GAP_DE",
+        "identity": "ratio - trend - gap",
+        "identity_residual": 18.0
+      },
+      "observations": [
+        [
+          "2026-Q2",
+          153.073
+        ],
+        [
+          "CG_TREND_DE 2026-Q2",
+          138.7031
+        ],
+        [
+          "CG_GAP_DE 2026-Q2",
+          -3.6301
+        ]
+      ],
+      "status": "New"
+    },
+    {
+      "alert_id": "AN07-CG_RATIO_ES-2020Q3",
+      "series_id": "CG_RATIO_ES",
+      "country": "ES",
+      "country_name": "Spain",
+      "measure": "ratio",
+      "period": "2020-Q3",
+      "periods": [
+        "2020-Q3"
+      ],
+      "value": 164.06734453199,
+      "method": "M2_CROSS_SERIES",
+      "control": "DT-03",
+      "score": 2.3783,
+      "threshold": 0.0002,
+      "severity": "High",
+      "reason_code": "AN07",
+      "factors": {
+        "related_series": "CG_TREND_ES, CG_GAP_ES",
+        "identity": "ratio - trend - gap",
+        "identity_residual": -2.3783
+      },
+      "observations": [
+        [
+          "2020-Q3",
+          164.06734453199
+        ],
+        [
+          "CG_TREND_ES 2020-Q3",
+          192.7186
+        ],
+        [
+          "CG_GAP_ES 2020-Q3",
+          -26.273
+        ]
+      ],
+      "status": "New"
+    },
+    {
+      "alert_id": "AN07-CG_RATIO_ES-2020Q4",
+      "series_id": "CG_RATIO_ES",
+      "country": "ES",
+      "country_name": "Spain",
+      "measure": "ratio",
+      "period": "2020-Q4",
+      "periods": [
+        "2020-Q4"
+      ],
+      "value": 164.06734453199,
+      "method": "M2_CROSS_SERIES",
+      "control": "DT-03",
+      "score": 6.7087,
+      "threshold": 0.0002,
+      "severity": "High",
+      "reason_code": "AN07",
+      "factors": {
+        "related_series": "CG_TREND_ES, CG_GAP_ES",
+        "identity": "ratio - trend - gap",
+        "identity_residual": -6.7087
+      },
+      "observations": [
+        [
+          "2020-Q4",
+          164.06734453199
+        ],
+        [
+          "CG_TREND_ES 2020-Q4",
+          191.5229
+        ],
+        [
+          "CG_GAP_ES 2020-Q4",
+          -20.7469
+        ]
+      ],
+      "status": "New"
+    },
+    {
+      "alert_id": "AN07-CG_RATIO_ES-2021Q1",
+      "series_id": "CG_RATIO_ES",
+      "country": "ES",
+      "country_name": "Spain",
+      "measure": "ratio",
+      "period": "2021-Q1",
+      "periods": [
+        "2021-Q1"
+      ],
+      "value": 164.06734453199,
+      "method": "M2_CROSS_SERIES",
+      "control": "DT-03",
+      "score": 7.9351,
+      "threshold": 0.0002,
+      "severity": "High",
+      "reason_code": "AN07",
+      "factors": {
+        "related_series": "CG_TREND_ES, CG_GAP_ES",
+        "identity": "ratio - trend - gap",
+        "identity_residual": -7.9351
+      },
+      "observations": [
+        [
+          "2021-Q1",
+          164.06734453199
+        ],
+        [
+          "CG_TREND_ES 2021-Q1",
+          190.4278
+        ],
+        [
+          "CG_GAP_ES 2021-Q1",
+          -18.4254
+        ]
+      ],
+      "status": "New"
+    },
+    {
+      "alert_id": "AN07-CG_RATIO_FR-2020Q2",
+      "series_id": "CG_RATIO_FR",
+      "country": "FR",
+      "country_name": "France",
+      "measure": "ratio",
+      "period": "2020-Q2",
+      "periods": [
+        "2020-Q2"
+      ],
+      "value": 236.8535,
+      "method": "M2_CROSS_SERIES",
+      "control": "DT-03",
+      "score": 5.8,
+      "threshold": 0.0002,
+      "severity": "High",
+      "reason_code": "AN07",
+      "factors": {
+        "related_series": "CG_TREND_FR, CG_GAP_FR",
+        "identity": "ratio - trend - gap",
+        "identity_residual": 5.8
+      },
+      "observations": [
+        [
+          "2020-Q2",
+          236.8535
+        ],
+        [
+          "CG_TREND_FR 2020-Q2",
+          211.2739
+        ],
+        [
+          "CG_GAP_FR 2020-Q2",
+          19.7796
+        ]
+      ],
+      "status": "New"
+    },
+    {
+      "alert_id": "AN07-CG_RATIO_FR-2025Q3",
+      "series_id": "CG_RATIO_FR",
+      "country": "FR",
+      "country_name": "France",
+      "measure": "ratio",
+      "period": "2025-Q3",
+      "periods": [
+        "2025-Q3"
+      ],
+      "value": 229.4913,
+      "method": "M2_CROSS_SERIES",
+      "control": "DT-03",
+      "score": 14.0,
+      "threshold": 0.0002,
+      "severity": "High",
+      "reason_code": "AN07",
+      "factors": {
+        "related_series": "CG_TREND_FR, CG_GAP_FR",
+        "identity": "ratio - trend - gap",
+        "identity_residual": 14.0
+      },
+      "observations": [
+        [
+          "2025-Q3",
+          229.4913
+        ],
+        [
+          "CG_TREND_FR 2025-Q3",
+          230.067
+        ],
+        [
+          "CG_GAP_FR 2025-Q3",
+          -14.5757
+        ]
+      ],
+      "status": "New"
+    },
+    {
+      "alert_id": "AN07-CG_RATIO_FR-2025Q4",
+      "series_id": "CG_RATIO_FR",
+      "country": "FR",
+      "country_name": "France",
+      "measure": "ratio",
+      "period": "2025-Q4",
+      "periods": [
+        "2025-Q4"
+      ],
+      "value": 230.1595,
+      "method": "M2_CROSS_SERIES",
+      "control": "DT-03",
+      "score": 14.0,
+      "threshold": 0.0002,
+      "severity": "High",
+      "reason_code": "AN07",
+      "factors": {
+        "related_series": "CG_TREND_FR, CG_GAP_FR",
+        "identity": "ratio - trend - gap",
+        "identity_residual": 14.0
+      },
+      "observations": [
+        [
+          "2025-Q4",
+          230.1595
+        ],
+        [
+          "CG_TREND_FR 2025-Q4",
+          230.1528
+        ],
+        [
+          "CG_GAP_FR 2025-Q4",
+          -13.9933
+        ]
+      ],
+      "status": "New"
+    },
+    {
+      "alert_id": "AN07-CG_RATIO_FR-2026Q1",
+      "series_id": "CG_RATIO_FR",
+      "country": "FR",
+      "country_name": "France",
+      "measure": "ratio",
+      "period": "2026-Q1",
+      "periods": [
+        "2026-Q1"
+      ],
+      "value": 229.9814,
+      "method": "M2_CROSS_SERIES",
+      "control": "DT-03",
+      "score": 14.0,
+      "threshold": 0.0002,
+      "severity": "High",
+      "reason_code": "AN07",
+      "factors": {
+        "related_series": "CG_TREND_FR, CG_GAP_FR",
+        "identity": "ratio - trend - gap",
+        "identity_residual": 14.0
+      },
+      "observations": [
+        [
+          "2026-Q1",
+          229.9814
+        ],
+        [
+          "CG_TREND_FR 2026-Q1",
+          230.2026
+        ],
+        [
+          "CG_GAP_FR 2026-Q1",
+          -14.2212
+        ]
+      ],
+      "status": "New"
+    },
+    {
+      "alert_id": "AN07-CG_RATIO_FR-2026Q2",
+      "series_id": "CG_RATIO_FR",
+      "country": "FR",
+      "country_name": "France",
+      "measure": "ratio",
+      "period": "2026-Q2",
+      "periods": [
+        "2026-Q2"
+      ],
+      "value": 231.6546,
+      "method": "M2_CROSS_SERIES",
+      "control": "DT-03",
+      "score": 14.0,
+      "threshold": 0.0002,
+      "severity": "High",
+      "reason_code": "AN07",
+      "factors": {
+        "related_series": "CG_TREND_FR, CG_GAP_FR",
+        "identity": "ratio - trend - gap",
+        "identity_residual": 14.0
+      },
+      "observations": [
+        [
+          "2026-Q2",
+          231.6546
+        ],
+        [
+          "CG_TREND_FR 2026-Q2",
+          230.3194
+        ],
+        [
+          "CG_GAP_FR 2026-Q2",
+          -12.6648
+        ]
+      ],
+      "status": "New"
+    },
+    {
+      "alert_id": "AN07-CG_RATIO_GB-2020Q2",
+      "series_id": "CG_RATIO_GB",
+      "country": "GB",
+      "country_name": "United Kingdom",
+      "measure": "ratio",
+      "period": "2020-Q2",
+      "periods": [
+        "2020-Q2"
+      ],
+      "value": 159.1957,
+      "method": "M2_CROSS_SERIES",
+      "control": "DT-03",
+      "score": 6.4,
+      "threshold": 0.0002,
+      "severity": "High",
+      "reason_code": "AN07",
+      "factors": {
+        "related_series": "CG_TREND_GB, CG_GAP_GB",
+        "identity": "ratio - trend - gap",
+        "identity_residual": -6.4
+      },
+      "observations": [
+        [
+          "2020-Q2",
+          159.1957
+        ],
+        [
+          "CG_TREND_GB 2020-Q2",
+          169.0748
+        ],
+        [
+          "CG_GAP_GB 2020-Q2",
+          -3.4791
+        ]
+      ],
+      "status": "New"
+    },
+    {
+      "alert_id": "AN07-CG_RATIO_GB-2020Q3",
+      "series_id": "CG_RATIO_GB",
+      "country": "GB",
+      "country_name": "United Kingdom",
+      "measure": "ratio",
+      "period": "2020-Q3",
+      "periods": [
+        "2020-Q3"
+      ],
+      "value": 176.4874,
+      "method": "M2_CROSS_SERIES",
+      "control": "DT-03",
+      "score": 7.5,
+      "threshold": 0.0002,
+      "severity": "High",
+      "reason_code": "AN07",
+      "factors": {
+        "related_series": "CG_TREND_GB, CG_GAP_GB",
+        "identity": "ratio - trend - gap",
+        "identity_residual": 7.5
+      },
+      "observations": [
+        [
+          "2020-Q3",
+          176.4874
+        ],
+        [
+          "CG_TREND_GB 2020-Q3",
+          169.1176
+        ],
+        [
+          "CG_GAP_GB 2020-Q3",
+          -0.1302
+        ]
+      ],
+      "status": "New"
+    },
+    {
+      "alert_id": "AN07-CG_RATIO_GB-2020Q4",
+      "series_id": "CG_RATIO_GB",
+      "country": "GB",
+      "country_name": "United Kingdom",
+      "measure": "ratio",
+      "period": "2020-Q4",
+      "periods": [
+        "2020-Q4"
+      ],
+      "value": 180.1489,
+      "method": "M2_CROSS_SERIES",
+      "control": "DT-03",
+      "score": 7.5,
+      "threshold": 0.0002,
+      "severity": "High",
+      "reason_code": "AN07",
+      "factors": {
+        "related_series": "CG_TREND_GB, CG_GAP_GB",
+        "identity": "ratio - trend - gap",
+        "identity_residual": 7.5
+      },
+      "observations": [
+        [
+          "2020-Q4",
+          180.1489
+        ],
+        [
+          "CG_TREND_GB 2020-Q4",
+          169.3581
+        ],
+        [
+          "CG_GAP_GB 2020-Q4",
+          3.2908
+        ]
+      ],
+      "status": "New"
+    },
+    {
+      "alert_id": "AN07-CG_RATIO_JP-2020Q2",
+      "series_id": "CG_RATIO_JP",
+      "country": "JP",
+      "country_name": "Japan",
+      "measure": "ratio",
+      "period": "2020-Q2",
+      "periods": [
+        "2020-Q2"
+      ],
+      "value": 178.5839,
+      "method": "M2_CROSS_SERIES",
+      "control": "DT-03",
+      "score": 5.1999,
+      "threshold": 0.0002,
+      "severity": "High",
+      "reason_code": "AN07",
+      "factors": {
+        "related_series": "CG_TREND_JP, CG_GAP_JP",
+        "identity": "ratio - trend - gap",
+        "identity_residual": 5.1999
+      },
+      "observations": [
+        [
+          "2020-Q2",
+          178.5839
+        ],
+        [
+          "CG_TREND_JP 2020-Q2",
+          149.6465
+        ],
+        [
+          "CG_GAP_JP 2020-Q2",
+          23.7375
+        ]
+      ],
+      "status": "New"
+    },
+    {
+      "alert_id": "AN07-CG_RATIO_JP-2020Q3",
+      "series_id": "CG_RATIO_JP",
+      "country": "JP",
+      "country_name": "Japan",
+      "measure": "ratio",
+      "period": "2020-Q3",
+      "periods": [
+        "2020-Q3"
+      ],
+      "value": 182.1628,
+      "method": "M2_CROSS_SERIES",
+      "control": "DT-03",
+      "score": 5.1999,
+      "threshold": 0.0002,
+      "severity": "High",
+      "reason_code": "AN07",
+      "factors": {
+        "related_series": "CG_TREND_JP, CG_GAP_JP",
+        "identity": "ratio - trend - gap",
+        "identity_residual": 5.1999
+      },
+      "observations": [
+        [
+          "2020-Q3",
+          182.1628
+        ],
+        [
+          "CG_TREND_JP 2020-Q3",
+          150.7847
+        ],
+        [
+          "CG_GAP_JP 2020-Q3",
+          26.1782
+        ]
+      ],
+      "status": "New"
+    },
+    {
+      "alert_id": "AN07-CG_RATIO_JP-2020Q4",
+      "series_id": "CG_RATIO_JP",
+      "country": "JP",
+      "country_name": "Japan",
+      "measure": "ratio",
+      "period": "2020-Q4",
+      "periods": [
+        "2020-Q4"
+      ],
+      "value": 184.2584,
+      "method": "M2_CROSS_SERIES",
+      "control": "DT-03",
+      "score": 5.2,
+      "threshold": 0.0002,
+      "severity": "High",
+      "reason_code": "AN07",
+      "factors": {
+        "related_series": "CG_TREND_JP, CG_GAP_JP",
+        "identity": "ratio - trend - gap",
+        "identity_residual": 5.2
+      },
+      "observations": [
+        [
+          "2020-Q4",
+          184.2584
+        ],
+        [
+          "CG_TREND_JP 2020-Q4",
+          152.0154
+        ],
+        [
+          "CG_GAP_JP 2020-Q4",
+          27.043
+        ]
+      ],
+      "status": "New"
+    },
+    {
+      "alert_id": "MA_DEVIATION-TC_NF_GB-1967Q3",
+      "series_id": "TC_NF_GB",
+      "country": "GB",
+      "country_name": "United Kingdom",
+      "measure": "total_credit_ratio",
+      "period": "1967-Q3",
+      "periods": [
+        "1967-Q3"
+      ],
+      "value": 143.6,
+      "method": "M3_MOVING_AVERAGE",
+      "control": "DT-05",
+      "score": 15.5579,
+      "threshold": 15.0,
+      "severity": "Medium",
+      "reason_code": "MA_DEVIATION",
+      "factors": {
+        "moving_average": 124.2667,
+        "window": 6,
+        "deviation": 19.3333,
+        "deviation_unit": "%"
+      },
+      "observations": [
+        [
+          "1967-Q2",
+          138.9
+        ],
+        [
+          "1967-Q3",
+          143.6
+        ]
+      ],
+      "status": "New"
+    },
+    {
+      "alert_id": "MA_DEVIATION-TC_NF_GB-1967Q4",
+      "series_id": "TC_NF_GB",
+      "country": "GB",
+      "country_name": "United Kingdom",
+      "measure": "total_credit_ratio",
+      "period": "1967-Q4",
+      "periods": [
+        "1967-Q4"
+      ],
+      "value": 149.3,
+      "method": "M3_MOVING_AVERAGE",
+      "control": "DT-05",
+      "score": 17.5326,
+      "threshold": 15.0,
+      "severity": "Medium",
+      "reason_code": "MA_DEVIATION",
+      "factors": {
+        "moving_average": 127.0286,
+        "window": 7,
+        "deviation": 22.2714,
+        "deviation_unit": "%"
+      },
+      "observations": [
+        [
+          "1967-Q3",
+          143.6
+        ],
+        [
+          "1967-Q4",
+          149.3
+        ]
+      ],
+      "status": "New"
+    },
+    {
+      "alert_id": "MA_DEVIATION-TC_NF_GB-2022Q3",
+      "series_id": "TC_NF_GB",
+      "country": "GB",
+      "country_name": "United Kingdom",
+      "measure": "total_credit_ratio",
+      "period": "2022-Q3",
+      "periods": [
+        "2022-Q3"
+      ],
+      "value": 242.0,
+      "method": "M3_MOVING_AVERAGE",
+      "control": "DT-05",
+      "score": 17.2826,
+      "threshold": 15.0,
+      "severity": "Medium",
+      "reason_code": "MA_DEVIATION",
+      "factors": {
+        "moving_average": 292.5625,
+        "window": 8,
+        "deviation": -50.5625,
+        "deviation_unit": "%"
+      },
+      "observations": [
+        [
+          "2022-Q2",
+          257.0
+        ],
+        [
+          "2022-Q3",
+          242.0
+        ]
+      ],
+      "status": "New"
+    },
+    {
+      "alert_id": "MA_DEVIATION-TC_NF_GB-2022Q4",
+      "series_id": "TC_NF_GB",
+      "country": "GB",
+      "country_name": "United Kingdom",
+      "measure": "total_credit_ratio",
+      "period": "2022-Q4",
+      "periods": [
+        "2022-Q4"
+      ],
+      "value": 237.4,
+      "method": "M3_MOVING_AVERAGE",
+      "control": "DT-05",
+      "score": 16.6871,
+      "threshold": 15.0,
+      "severity": "Medium",
+      "reason_code": "MA_DEVIATION",
+      "factors": {
+        "moving_average": 284.95,
+        "window": 8,
+        "deviation": -47.55,
+        "deviation_unit": "%"
+      },
+      "observations": [
+        [
+          "2022-Q3",
+          242.0
+        ],
+        [
+          "2022-Q4",
+          237.4
+        ]
+      ],
+      "status": "New"
+    },
+    {
+      "alert_id": "MA_DEVIATION-TC_NF_GB-2023Q1",
+      "series_id": "TC_NF_GB",
+      "country": "GB",
+      "country_name": "United Kingdom",
+      "measure": "total_credit_ratio",
+      "period": "2023-Q1",
+      "periods": [
+        "2023-Q1"
+      ],
+      "value": 233.9,
+      "method": "M3_MOVING_AVERAGE",
+      "control": "DT-05",
+      "score": 15.1268,
+      "threshold": 15.0,
+      "severity": "Medium",
+      "reason_code": "MA_DEVIATION",
+      "factors": {
+        "moving_average": 275.5875,
+        "window": 8,
+        "deviation": -41.6875,
+        "deviation_unit": "%"
+      },
+      "observations": [
+        [
+          "2022-Q4",
+          237.4
+        ],
+        [
+          "2023-Q1",
+          233.9
+        ]
+      ],
+      "status": "New"
+    },
+    {
+      "alert_id": "MA_DEVIATION-CG_RATIO_ES-1999Q2",
+      "series_id": "CG_RATIO_ES",
+      "country": "ES",
+      "country_name": "Spain",
+      "measure": "ratio",
+      "period": "1999-Q2",
+      "periods": [
+        "1999-Q2"
+      ],
+      "value": 103.00181570485,
+      "method": "M3_MOVING_AVERAGE",
+      "control": "DT-05",
+      "score": 16.2472,
+      "threshold": 15.0,
+      "severity": "Medium",
+      "reason_code": "MA_DEVIATION",
+      "factors": {
+        "moving_average": 88.6059,
+        "window": 8,
+        "deviation": 14.396,
+        "deviation_unit": "%"
+      },
+      "observations": [
+        [
+          "1999-Q1",
+          95.975643657952
+        ],
+        [
+          "1999-Q2",
+          103.00181570485
+        ]
+      ],
+      "status": "New"
+    },
+    {
+      "alert_id": "MA_DEVIATION-CG_RATIO_ES-1999Q4",
+      "series_id": "CG_RATIO_ES",
+      "country": "ES",
+      "country_name": "Spain",
+      "measure": "ratio",
+      "period": "1999-Q4",
+      "periods": [
+        "1999-Q4"
+      ],
+      "value": 107.52278441991,
+      "method": "M3_MOVING_AVERAGE",
+      "control": "DT-05",
+      "score": 15.1499,
+      "threshold": 15.0,
+      "severity": "Medium",
+      "reason_code": "MA_DEVIATION",
+      "factors": {
+        "moving_average": 93.3764,
+        "window": 8,
+        "deviation": 14.1464,
+        "deviation_unit": "%"
+      },
+      "observations": [
+        [
+          "1999-Q3",
+          104.323639482
+        ],
+        [
+          "1999-Q4",
+          107.52278441991
+        ]
+      ],
+      "status": "New"
+    },
+    {
+      "alert_id": "MA_DEVIATION-CG_RATIO_ES-2000Q1",
+      "series_id": "CG_RATIO_ES",
+      "country": "ES",
+      "country_name": "Spain",
+      "measure": "ratio",
+      "period": "2000-Q1",
+      "periods": [
+        "2000-Q1"
+      ],
+      "value": 111.8137135125,
+      "method": "M3_MOVING_AVERAGE",
+      "control": "DT-05",
+      "score": 16.3803,
+      "threshold": 15.0,
+      "severity": "Medium",
+      "reason_code": "MA_DEVIATION",
+      "factors": {
+        "moving_average": 96.0761,
+        "window": 8,
+        "deviation": 15.7376,
+        "deviation_unit": "%"
+      },
+      "observations": [
+        [
+          "1999-Q4",
+          107.52278441991
+        ],
+        [
+          "2000-Q1",
+          111.8137135125
+        ]
+      ],
+      "status": "New"
+    },
+    {
+      "alert_id": "MA_DEVIATION-CG_RATIO_ES-2000Q2",
+      "series_id": "CG_RATIO_ES",
+      "country": "ES",
+      "country_name": "Spain",
+      "measure": "ratio",
+      "period": "2000-Q2",
+      "periods": [
+        "2000-Q2"
+      ],
+      "value": 115.7929050822,
+      "method": "M3_MOVING_AVERAGE",
+      "control": "DT-05",
+      "score": 16.7077,
+      "threshold": 15.0,
+      "severity": "Medium",
+      "reason_code": "MA_DEVIATION",
+      "factors": {
+        "moving_average": 99.2162,
+        "window": 8,
+        "deviation": 16.5767,
+        "deviation_unit": "%"
+      },
+      "observations": [
+        [
+          "2000-Q1",
+          111.8137135125
+        ],
+        [
+          "2000-Q2",
+          115.7929050822
+        ]
+      ],
+      "status": "New"
+    },
+    {
+      "alert_id": "MA_DEVIATION-CG_RATIO_ES-2000Q3",
+      "series_id": "CG_RATIO_ES",
+      "country": "ES",
+      "country_name": "Spain",
+      "measure": "ratio",
+      "period": "2000-Q3",
+      "periods": [
+        "2000-Q3"
+      ],
+      "value": 120.0644601726,
+      "method": "M3_MOVING_AVERAGE",
+      "control": "DT-05",
+      "score": 17.1184,
+      "threshold": 15.0,
+      "severity": "Medium",
+      "reason_code": "MA_DEVIATION",
+      "factors": {
+        "moving_average": 102.5155,
+        "window": 8,
+        "deviation": 17.549,
+        "deviation_unit": "%"
+      },
+      "observations": [
+        [
+          "2000-Q2",
+          115.7929050822
+        ],
+        [
+          "2000-Q3",
+          120.0644601726
+        ]
+      ],
+      "status": "New"
+    },
+    {
+      "alert_id": "MA_DEVIATION-CG_GAP_ES-2011Q1",
+      "series_id": "CG_GAP_ES",
+      "country": "ES",
+      "country_name": "Spain",
+      "measure": "gap",
+      "period": "2011-Q1",
+      "periods": [
+        "2011-Q1"
+      ],
+      "value": 8.5159,
+      "method": "M3_MOVING_AVERAGE",
+      "control": "DT-05",
+      "score": 15.552,
+      "threshold": 15.0,
+      "severity": "Medium",
+      "reason_code": "MA_DEVIATION",
+      "factors": {
+        "moving_average": 24.0679,
+        "window": 8,
+        "deviation": -15.552,
+        "deviation_unit": "points"
+      },
+      "observations": [
+        [
+          "2010-Q4",
+          13.6872
+        ],
+        [
+          "2011-Q1",
+          8.5159
+        ]
+      ],
+      "status": "New"
+    },
+    {
+      "alert_id": "MA_DEVIATION-CG_GAP_ES-2011Q2",
+      "series_id": "CG_GAP_ES",
+      "country": "ES",
+      "country_name": "Spain",
+      "measure": "gap",
+      "period": "2011-Q2",
+      "periods": [
+        "2011-Q2"
+      ],
+      "value": 5.8512,
+      "method": "M3_MOVING_AVERAGE",
+      "control": "DT-05",
+      "score": 15.4052,
+      "threshold": 15.0,
+      "severity": "Medium",
+      "reason_code": "MA_DEVIATION",
+      "factors": {
+        "moving_average": 21.2564,
+        "window": 8,
+        "deviation": -15.4052,
+        "deviation_unit": "points"
+      },
+      "observations": [
+        [
+          "2011-Q1",
+          8.5159
+        ],
+        [
+          "2011-Q2",
+          5.8512
+        ]
+      ],
+      "status": "New"
+    },
+    {
+      "alert_id": "MA_DEVIATION-CG_GAP_ES-2011Q3",
+      "series_id": "CG_GAP_ES",
+      "country": "ES",
+      "country_name": "Spain",
+      "measure": "gap",
+      "period": "2011-Q3",
+      "periods": [
+        "2011-Q3"
+      ],
+      "value": 2.0698,
+      "method": "M3_MOVING_AVERAGE",
+      "control": "DT-05",
+      "score": 16.1989,
+      "threshold": 15.0,
+      "severity": "Medium",
+      "reason_code": "MA_DEVIATION",
+      "factors": {
+        "moving_average": 18.2687,
+        "window": 8,
+        "deviation": -16.1989,
+        "deviation_unit": "points"
+      },
+      "observations": [
+        [
+          "2011-Q2",
+          5.8512
+        ],
+        [
+          "2011-Q3",
+          2.0698
+        ]
+      ],
+      "status": "New"
+    },
+    {
+      "alert_id": "MA_DEVIATION-CG_GAP_ES-2011Q4",
+      "series_id": "CG_GAP_ES",
+      "country": "ES",
+      "country_name": "Spain",
+      "measure": "gap",
+      "period": "2011-Q4",
+      "periods": [
+        "2011-Q4"
+      ],
+      "value": -1.003,
+      "method": "M3_MOVING_AVERAGE",
+      "control": "DT-05",
+      "score": 16.0257,
+      "threshold": 15.0,
+      "severity": "Medium",
+      "reason_code": "MA_DEVIATION",
+      "factors": {
+        "moving_average": 15.0227,
+        "window": 8,
+        "deviation": -16.0257,
+        "deviation_unit": "points"
+      },
+      "observations": [
+        [
+          "2011-Q3",
+          2.0698
+        ],
+        [
+          "2011-Q4",
+          -1.003
+        ]
+      ],
+      "status": "New"
+    },
+    {
+      "alert_id": "MA_DEVIATION-CG_GAP_ES-2012Q4",
+      "series_id": "CG_GAP_ES",
+      "country": "ES",
+      "country_name": "Spain",
+      "measure": "gap",
+      "period": "2012-Q4",
+      "periods": [
+        "2012-Q4"
+      ],
+      "value": -16.7924,
+      "method": "M3_MOVING_AVERAGE",
+      "control": "DT-05",
+      "score": 18.5869,
+      "threshold": 15.0,
+      "severity": "Medium",
+      "reason_code": "MA_DEVIATION",
+      "factors": {
+        "moving_average": 1.7945,
+        "window": 8,
+        "deviation": -18.5869,
+        "deviation_unit": "points"
+      },
+      "observations": [
+        [
+          "2012-Q3",
+          -7.5755
+        ],
+        [
+          "2012-Q4",
+          -16.7924
+        ]
+      ],
+      "status": "New"
+    },
+    {
+      "alert_id": "MA_DEVIATION-CG_GAP_ES-2013Q1",
+      "series_id": "CG_GAP_ES",
+      "country": "ES",
+      "country_name": "Spain",
+      "measure": "gap",
+      "period": "2013-Q1",
+      "periods": [
+        "2013-Q1"
+      ],
+      "value": -20.9455,
+      "method": "M3_MOVING_AVERAGE",
+      "control": "DT-05",
+      "score": 18.9301,
+      "threshold": 15.0,
+      "severity": "Medium",
+      "reason_code": "MA_DEVIATION",
+      "factors": {
+        "moving_average": -2.0154,
+        "window": 8,
+        "deviation": -18.9301,
+        "deviation_unit": "points"
+      },
+      "observations": [
+        [
+          "2012-Q4",
+          -16.7924
+        ],
+        [
+          "2013-Q1",
+          -20.9455
+        ]
+      ],
+      "status": "New"
+    },
+    {
+      "alert_id": "MA_DEVIATION-CG_GAP_ES-2013Q2",
+      "series_id": "CG_GAP_ES",
+      "country": "ES",
+      "country_name": "Spain",
+      "measure": "gap",
+      "period": "2013-Q2",
+      "periods": [
+        "2013-Q2"
+      ],
+      "value": -23.8845,
+      "method": "M3_MOVING_AVERAGE",
+      "control": "DT-05",
+      "score": 18.1864,
+      "threshold": 15.0,
+      "severity": "Medium",
+      "reason_code": "MA_DEVIATION",
+      "factors": {
+        "moving_average": -5.6981,
+        "window": 8,
+        "deviation": -18.1864,
+        "deviation_unit": "points"
+      },
+      "observations": [
+        [
+          "2013-Q1",
+          -20.9455
+        ],
+        [
+          "2013-Q2",
+          -23.8845
+        ]
+      ],
+      "status": "New"
+    },
+    {
+      "alert_id": "MA_DEVIATION-CG_GAP_ES-2013Q3",
+      "series_id": "CG_GAP_ES",
+      "country": "ES",
+      "country_name": "Spain",
+      "measure": "gap",
+      "period": "2013-Q3",
+      "periods": [
+        "2013-Q3"
+      ],
+      "value": -27.0088,
+      "method": "M3_MOVING_AVERAGE",
+      "control": "DT-05",
+      "score": 17.5937,
+      "threshold": 15.0,
+      "severity": "Medium",
+      "reason_code": "MA_DEVIATION",
+      "factors": {
+        "moving_average": -9.4151,
+        "window": 8,
+        "deviation": -17.5937,
+        "deviation_unit": "points"
+      },
+      "observations": [
+        [
+          "2013-Q2",
+          -23.8845
+        ],
+        [
+          "2013-Q3",
+          -27.0088
+        ]
+      ],
+      "status": "New"
+    },
+    {
+      "alert_id": "MA_DEVIATION-CG_GAP_ES-2013Q4",
+      "series_id": "CG_GAP_ES",
+      "country": "ES",
+      "country_name": "Spain",
+      "measure": "gap",
+      "period": "2013-Q4",
+      "periods": [
+        "2013-Q4"
+      ],
+      "value": -29.6723,
+      "method": "M3_MOVING_AVERAGE",
+      "control": "DT-05",
+      "score": 16.6224,
+      "threshold": 15.0,
+      "severity": "Medium",
+      "reason_code": "MA_DEVIATION",
+      "factors": {
+        "moving_average": -13.0499,
+        "window": 8,
+        "deviation": -16.6224,
+        "deviation_unit": "points"
+      },
+      "observations": [
+        [
+          "2013-Q3",
+          -27.0088
+        ],
+        [
+          "2013-Q4",
+          -29.6723
+        ]
+      ],
+      "status": "New"
+    },
+    {
+      "alert_id": "MA_DEVIATION-CG_GAP_ES-2014Q1",
+      "series_id": "CG_GAP_ES",
+      "country": "ES",
+      "country_name": "Spain",
+      "measure": "gap",
+      "period": "2014-Q1",
+      "periods": [
+        "2014-Q1"
+      ],
+      "value": -33.3424,
+      "method": "M3_MOVING_AVERAGE",
+      "control": "DT-05",
+      "score": 16.7088,
+      "threshold": 15.0,
+      "severity": "Medium",
+      "reason_code": "MA_DEVIATION",
+      "factors": {
+        "moving_average": -16.6335,
+        "window": 8,
+        "deviation": -16.7088,
+        "deviation_unit": "points"
+      },
+      "observations": [
+        [
+          "2013-Q4",
+          -29.6723
+        ],
+        [
+          "2014-Q1",
+          -33.3424
+        ]
+      ],
+      "status": "New"
+    },
+    {
+      "alert_id": "MA_DEVIATION-CG_GAP_ES-2014Q2",
+      "series_id": "CG_GAP_ES",
+      "country": "ES",
+      "country_name": "Spain",
+      "measure": "gap",
+      "period": "2014-Q2",
+      "periods": [
+        "2014-Q2"
+      ],
+      "value": -35.654,
+      "method": "M3_MOVING_AVERAGE",
+      "control": "DT-05",
+      "score": 15.1896,
+      "threshold": 15.0,
+      "severity": "Medium",
+      "reason_code": "MA_DEVIATION",
+      "factors": {
+        "moving_average": -20.4644,
+        "window": 8,
+        "deviation": -15.1896,
+        "deviation_unit": "points"
+      },
+      "observations": [
+        [
+          "2014-Q1",
+          -33.3424
+        ],
+        [
+          "2014-Q2",
+          -35.654
+        ]
+      ],
+      "status": "New"
+    },
+    {
+      "alert_id": "MA_DEVIATION-CG_GAP_ES-2020Q2",
+      "series_id": "CG_GAP_ES",
+      "country": "ES",
+      "country_name": "Spain",
+      "measure": "gap",
+      "period": "2020-Q2",
+      "periods": [
+        "2020-Q2"
+      ],
+      "value": -30.124,
+      "method": "M3_MOVING_AVERAGE",
+      "control": "DT-05",
+      "score": 18.863,
+      "threshold": 15.0,
+      "severity": "Medium",
+      "reason_code": "MA_DEVIATION",
+      "factors": {
+        "moving_average": -48.987,
+        "window": 8,
+        "deviation": 18.863,
+        "deviation_unit": "points"
+      },
+      "observations": [
+        [
+          "2020-Q1",
+          -43.4007
+        ],
+        [
+          "2020-Q2",
+          -30.124
+        ]
+      ],
+      "status": "New"
+    },
+    {
+      "alert_id": "MA_DEVIATION-CG_GAP_ES-2020Q3",
+      "series_id": "CG_GAP_ES",
+      "country": "ES",
+      "country_name": "Spain",
+      "measure": "gap",
+      "period": "2020-Q3",
+      "periods": [
+        "2020-Q3"
+      ],
+      "value": -26.273,
+      "method": "M3_MOVING_AVERAGE",
+      "control": "DT-05",
+      "score": 19.8781,
+      "threshold": 15.0,
+      "severity": "Medium",
+      "reason_code": "MA_DEVIATION",
+      "factors": {
+        "moving_average": -46.1511,
+        "window": 8,
+        "deviation": 19.8781,
+        "deviation_unit": "points"
+      },
+      "observations": [
+        [
+          "2020-Q2",
+          -30.124
+        ],
+        [
+          "2020-Q3",
+          -26.273
+        ]
+      ],
+      "status": "New"
+    },
+    {
+      "alert_id": "MA_DEVIATION-CG_GAP_ES-2020Q4",
+      "series_id": "CG_GAP_ES",
+      "country": "ES",
+      "country_name": "Spain",
+      "measure": "gap",
+      "period": "2020-Q4",
+      "periods": [
+        "2020-Q4"
+      ],
+      "value": -20.7469,
+      "method": "M3_MOVING_AVERAGE",
+      "control": "DT-05",
+      "score": 22.138,
+      "threshold": 15.0,
+      "severity": "Medium",
+      "reason_code": "MA_DEVIATION",
+      "factors": {
+        "moving_average": -42.8849,
+        "window": 8,
+        "deviation": 22.138,
+        "deviation_unit": "points"
+      },
+      "observations": [
+        [
+          "2020-Q3",
+          -26.273
+        ],
+        [
+          "2020-Q4",
+          -20.7469
+        ]
+      ],
+      "status": "New"
+    },
+    {
+      "alert_id": "MA_DEVIATION-CG_GAP_ES-2021Q1",
+      "series_id": "CG_GAP_ES",
+      "country": "ES",
+      "country_name": "Spain",
+      "measure": "gap",
+      "period": "2021-Q1",
+      "periods": [
+        "2021-Q1"
+      ],
+      "value": -18.4254,
+      "method": "M3_MOVING_AVERAGE",
+      "control": "DT-05",
+      "score": 20.5894,
+      "threshold": 15.0,
+      "severity": "Medium",
+      "reason_code": "MA_DEVIATION",
+      "factors": {
+        "moving_average": -39.0148,
+        "window": 8,
+        "deviation": 20.5894,
+        "deviation_unit": "points"
+      },
+      "observations": [
+        [
+          "2020-Q4",
+          -20.7469
+        ],
+        [
+          "2021-Q1",
+          -18.4254
+        ]
+      ],
+      "status": "New"
+    },
+    {
+      "alert_id": "MA_DEVIATION-CG_GAP_FR-2020Q2",
+      "series_id": "CG_GAP_FR",
+      "country": "FR",
+      "country_name": "France",
+      "measure": "gap",
+      "period": "2020-Q2",
+      "periods": [
+        "2020-Q2"
+      ],
+      "value": 19.7796,
+      "method": "M3_MOVING_AVERAGE",
+      "control": "DT-05",
+      "score": 15.3881,
+      "threshold": 15.0,
+      "severity": "Medium",
+      "reason_code": "MA_DEVIATION",
+      "factors": {
+        "moving_average": 4.3914,
+        "window": 8,
+        "deviation": 15.3881,
+        "deviation_unit": "points"
+      },
+      "observations": [
+        [
+          "2020-Q1",
+          6.9114
+        ],
+        [
+          "2020-Q2",
+          19.7796
+        ]
+      ],
+      "status": "New"
+    },
+    {
+      "alert_id": "MA_DEVIATION-CG_GAP_FR-2020Q3",
+      "series_id": "CG_GAP_FR",
+      "country": "FR",
+      "country_name": "France",
+      "measure": "gap",
+      "period": "2020-Q3",
+      "periods": [
+        "2020-Q3"
+      ],
+      "value": 22.1128,
+      "method": "M3_MOVING_AVERAGE",
+      "control": "DT-05",
+      "score": 15.7404,
+      "threshold": 15.0,
+      "severity": "Medium",
+      "reason_code": "MA_DEVIATION",
+      "factors": {
+        "moving_average": 6.3724,
+        "window": 8,
+        "deviation": 15.7404,
+        "deviation_unit": "points"
+      },
+      "observations": [
+        [
+          "2020-Q2",
+          19.7796
+        ],
+        [
+          "2020-Q3",
+          22.1128
+        ]
+      ],
+      "status": "New"
+    },
+    {
+      "alert_id": "MA_DEVIATION-CG_GAP_FR-2020Q4",
+      "series_id": "CG_GAP_FR",
+      "country": "FR",
+      "country_name": "France",
+      "measure": "gap",
+      "period": "2020-Q4",
+      "periods": [
+        "2020-Q4"
+      ],
+      "value": 23.7766,
+      "method": "M3_MOVING_AVERAGE",
+      "control": "DT-05",
+      "score": 15.1032,
+      "threshold": 15.0,
+      "severity": "Medium",
+      "reason_code": "MA_DEVIATION",
+      "factors": {
+        "moving_average": 8.6734,
+        "window": 8,
+        "deviation": 15.1032,
+        "deviation_unit": "points"
+      },
+      "observations": [
+        [
+          "2020-Q3",
+          22.1128
+        ],
+        [
+          "2020-Q4",
+          23.7766
+        ]
+      ],
+      "status": "New"
+    },
+    {
+      "alert_id": "MA_DEVIATION-CG_GAP_GB-2020Q3",
+      "series_id": "CG_GAP_GB",
+      "country": "GB",
+      "country_name": "United Kingdom",
+      "measure": "gap",
+      "period": "2020-Q3",
+      "periods": [
+        "2020-Q3"
+      ],
+      "value": -0.1302,
+      "method": "M3_MOVING_AVERAGE",
+      "control": "DT-05",
+      "score": 15.0093,
+      "threshold": 15.0,
+      "severity": "Medium",
+      "reason_code": "MA_DEVIATION",
+      "factors": {
+        "moving_average": -15.1395,
+        "window": 8,
+        "deviation": 15.0093,
+        "deviation_unit": "points"
+      },
+      "observations": [
+        [
+          "2020-Q2",
+          -3.4791
+        ],
+        [
+          "2020-Q3",
+          -0.1302
+        ]
+      ],
+      "status": "New"
+    },
+    {
+      "alert_id": "MA_DEVIATION-CG_GAP_GB-2020Q4",
+      "series_id": "CG_GAP_GB",
+      "country": "GB",
+      "country_name": "United Kingdom",
+      "measure": "gap",
+      "period": "2020-Q4",
+      "periods": [
+        "2020-Q4"
+      ],
+      "value": 3.2908,
+      "method": "M3_MOVING_AVERAGE",
+      "control": "DT-05",
+      "score": 16.1923,
+      "threshold": 15.0,
+      "severity": "Medium",
+      "reason_code": "MA_DEVIATION",
+      "factors": {
+        "moving_average": -12.9015,
+        "window": 8,
+        "deviation": 16.1923,
+        "deviation_unit": "points"
+      },
+      "observations": [
+        [
+          "2020-Q3",
+          -0.1302
+        ],
+        [
+          "2020-Q4",
+          3.2908
+        ]
+      ],
+      "status": "New"
+    }
+  ]
+}
