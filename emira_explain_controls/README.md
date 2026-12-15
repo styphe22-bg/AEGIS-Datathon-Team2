@@ -22,7 +22,9 @@ Exit codes (for run.py): 0 = EX-01 PASS, 1 = EX-01 FAIL (run continues, gaps rep
 | `validators.py` | Alert and catalogue validation |
 | `alert_schema.json` | Contract with detect.py (Leo) |
 | `examples/` | Valid and invalid alerts, with the outputs they produce |
-| `tests/` | 71 tests: functional, invalid data, edge cases, catalogue, integration |
+| `profile_sync.py` | Fails if the catalogue and `config/profile.yaml` (what the code reads) disagree: `python profile_sync.py` |
+| `REVIEW_SHEET.md`, `REPORT_SECTION.md` | Validation checklist; draft of the report section |
+| `tests/` | 79 tests: functional, invalid data, edge cases, catalogue, profile sync, integration |
 
 ## Contract with detect.py (Leo)
 Shared fields + `factors` + `periods` (AN04, AN05, AN07). `reason_code` may be the AN code or its name.
@@ -53,4 +55,5 @@ SHA-256 of the input alerts and of the catalogue used. Same input and catalogue 
 - Test on Leo's real alerts.json and inside Stephen's run.py.
 - Check display with Colombe and the evidence pack with Basma.
 - OD-01: EV-04 replay tolerance, with Basma.
-- 21 active controls are referenced but "planned": their implementation belongs to the other modules (see CONTROL_MAPPING.md).
+- 20 of the 22 active controls are executed by the code of the other modules (see CONTROL_MAPPING.md); RV-02 and RV-03 are not built yet. Only 6 have a dedicated test.
+- Thresholds live in `config/profile.yaml`; the catalogue copies them and `profile_sync.py` checks they match.

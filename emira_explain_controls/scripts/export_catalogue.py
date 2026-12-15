@@ -12,7 +12,7 @@ sys.path.insert(0, str(Path(__file__).resolve().parent.parent))
 from validators import ConfigError, load_catalogue  # noqa: E402
 
 COLS = ["control_id", "name", "layer", "stage", "type", "active", "objective", "datasets", "fields", "rule_logic",
-        "parameters", "severity", "frequency", "reason_code", "score", "rationale", "owner", "reviewer_role",
+        "parameters", "parameters_source", "severity", "frequency", "reason_code", "score", "rationale", "owner", "reviewer_role",
         "expected_output", "evidence", "failure_handling", "resolution_action", "version", "effective_date",
         "source", "provenance", "validation_status", "last_updated", "change_reason", "implementation"]
 

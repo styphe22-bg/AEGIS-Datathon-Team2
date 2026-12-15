@@ -26,16 +26,16 @@
         "absent"
       ]
     ],
-    "explanation": "France credit to the private non-financial sector: 2019-Q3 is flagged because of a quarter absent from the file. The configuration expects every quarter from the first to the latest expected period. Nothing can be checked for this quarter. This is a potential issue for review, not a confirmed error.",
+    "explanation": "France credit to the private non-financial sector: 2019-Q3 is flagged (quarter absent from the file). The configuration expects every quarter from the first to the latest expected period. Nothing can be checked for this quarter. This is a potential issue for review, not a confirmed error.",
     "status": "New",
     "anomaly_id": "AN01",
     "control_id": "DQ-01",
-    "explanation_words": 49,
+    "explanation_words": 46,
     "explanation_variant": "full",
     "explanation_status": "complete",
     "validation_errors": [],
     "validation_warnings": [],
-    "catalogue_version": "CC-1.2-T2.2",
+    "catalogue_version": "CC-1.2-T2.3",
     "template_version": "2.0",
     "human_review_required": true
   },
@@ -76,7 +76,7 @@
     "explanation_status": "complete",
     "validation_errors": [],
     "validation_warnings": [],
-    "catalogue_version": "CC-1.2-T2.2",
+    "catalogue_version": "CC-1.2-T2.3",
     "template_version": "2.0",
     "human_review_required": true
   },
@@ -136,7 +136,7 @@
     "explanation_status": "complete",
     "validation_errors": [],
     "validation_warnings": [],
-    "catalogue_version": "CC-1.2-T2.2",
+    "catalogue_version": "CC-1.2-T2.3",
     "template_version": "2.0",
     "human_review_required": true
   },
@@ -190,7 +190,7 @@
     "explanation_status": "complete",
     "validation_errors": [],
     "validation_warnings": [],
-    "catalogue_version": "CC-1.2-T2.2",
+    "catalogue_version": "CC-1.2-T2.3",
     "template_version": "2.0",
     "human_review_required": true
   },
@@ -244,7 +244,7 @@
     "explanation_status": "complete",
     "validation_errors": [],
     "validation_warnings": [],
-    "catalogue_version": "CC-1.2-T2.2",
+    "catalogue_version": "CC-1.2-T2.3",
     "template_version": "2.0",
     "human_review_required": true
   },
@@ -302,7 +302,7 @@
     "explanation_status": "complete",
     "validation_errors": [],
     "validation_warnings": [],
-    "catalogue_version": "CC-1.2-T2.2",
+    "catalogue_version": "CC-1.2-T2.3",
     "template_version": "2.0",
     "human_review_required": true
   },
@@ -355,7 +355,7 @@
     "explanation_status": "complete",
     "validation_errors": [],
     "validation_warnings": [],
-    "catalogue_version": "CC-1.2-T2.2",
+    "catalogue_version": "CC-1.2-T2.3",
     "template_version": "2.0",
     "human_review_required": true
   },
@@ -396,7 +396,7 @@
     "explanation_status": "complete",
     "validation_errors": [],
     "validation_warnings": [],
-    "catalogue_version": "CC-1.2-T2.2",
+    "catalogue_version": "CC-1.2-T2.3",
     "template_version": "2.0",
     "human_review_required": true
   },
@@ -438,7 +438,7 @@
     "explanation_status": "complete",
     "validation_errors": [],
     "validation_warnings": [],
-    "catalogue_version": "CC-1.2-T2.2",
+    "catalogue_version": "CC-1.2-T2.3",
     "template_version": "2.0",
     "human_review_required": true
   }

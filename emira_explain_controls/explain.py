@@ -56,7 +56,7 @@ def full_text(code: str, a: dict) -> str:
     f, who, per = a.get("factors") or {}, series_label(a), periods_of(a)
     score, thr, period = fmt(a.get("score")), fmt(a.get("threshold")), a.get("period")
     if code == "AN01":
-        return (f"{who}: {period} is flagged because of a {f['kind']}. The configuration expects every quarter "
+        return (f"{who}: {period} is flagged ({f['kind']}). The configuration expects every quarter "
                 f"from the first to the latest expected period. Nothing can be checked for this quarter. {DISCLAIMER}")
     if code == "AN02":
         return (f"{who}: {period} appears {fmt(f['duplicates'])} times with the same series and period. "
