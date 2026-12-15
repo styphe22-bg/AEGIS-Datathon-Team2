@@ -1,7 +1,7 @@
 # AEGIS control catalogue - single source of truth. Settings only, never in the code.
 # Any change: new catalogue_version + CHANGELOG entry, through a governed change (Light pathway for a parameter).
 catalogue_id: CC-1.2
-catalogue_version: CC-2.1-T2.7
+catalogue_version: CC-2.1-T2.8
 based_on: Executive MBA prototype v1.8, catalogue CC-1.2
 effective_date: '2026-12-15'
 fields_per_brief: Appendix C.2
@@ -326,7 +326,7 @@ controls:
     expected_first_period: 2014-Q1
     expected_last_period: 2026-Q2
     frequency: quarterly
-    series_first_period: per series, from config/profile_bis.yaml
+    series_first_period: common window start 2014-Q1 (every series starts before the window)
   severity: High if the latest expected quarter is absent, otherwise Medium (brief AN01)
   frequency: Every run
   reason_code: AN01 MISSING_PERIOD
@@ -803,7 +803,7 @@ controls:
     tolerance_abs: 15
     signed_measures:
     - gap
-  parameters_source: config/profile_v2.yaml (detection.rolling_average); the signed variant is set in this catalogue
+  parameters_source: detection: block of the loaded profile (config/profile_bis.yaml / config/profile.yaml, detection.rolling_average); the signed variant is set in this catalogue
   severity: Medium, High from 30 %
   frequency: Every run
   reason_code: 'AN10 ROLLING_AVERAGE_DEVIATION (team addition: no AN code in the brief)'
@@ -852,7 +852,7 @@ controls:
     min_duration: 2
     high_from_duration: 4
     max_duration: 12
-  parameters_source: config/profile_v2.yaml (detection.cusum)
+  parameters_source: detection: block of the loaded profile (detection.cusum)
   severity: Medium, High from 4 quarters
   frequency: Every run
   reason_code: AN09 PERSISTENT_SHIFT_CUSUM
@@ -896,7 +896,7 @@ controls:
     random_state: 42
     threshold: 0.65
     high_from: 0.75
-  parameters_source: config/profile_v2.yaml (detection.ml)
+  parameters_source: detection: block of the loaded profile (detection.ml)
   severity: Medium, High from 0.75
   frequency: Every run
   reason_code: ML01 ML_OUTLIER
@@ -1674,11 +1674,11 @@ run_scope:
   series: '24: TC_NF_* (total credit, % of GDP), CG_RATIO_* (credit-to-GDP ratio), CG_TREND_* (its trend), CG_GAP_* (ratio minus trend)'
   dataset: BIS WS_TC and WS_CREDIT_GAP, 6 countries (DE, ES, FR, GB, JP, US)
   history: 2014-Q1 to 2026-Q2
-  completeness_window: Each series is required from its own first period, listed in config/profile_bis.yaml under series_first_period, up to 2026-Q2
+  completeness_window: Each series is required for every quarter of the common window, 2014-Q1 to 2026-Q2
   rows: 1200 in the reference extract
   note: 'Identifiers changed on 2026-12-14: the former CREDIT_* / RATIO_* pair no longer exists. The extract first published gave the trend and
     the gap one identifier between them; that was repaired upstream on 15 December.'
-  settings_file: config/profile_bis.yaml (profile BIS-CREDIT-FULL); config/profile.yaml still serves the earlier extract
+  settings_file: config/profile_bis.yaml (profile BIS-CREDIT-2014, detection: block included); config/profile.yaml serves the prototype pair
 open_decisions:
 - id: OD-01
   control_id: EV-04
@@ -1722,32 +1722,32 @@ open_decisions:
   - config/profile.yaml with pipeline.py
   - config/profile_bis.yaml with pipeline.py
   - config/profile_v2.yaml with pipeline_v2.py and detect_all.py
-  current_choice: not settled
-  status: open
+  current_choice: 'config/profile_bis.yaml with pipeline.py for the BIS pair, config/profile.yaml for the prototype pair; the detection: block lives in both loaded profiles'
+  status: settled 2026-12-15
   owner: Stephen with Emira
-  decision_note: Three settings files and two pipelines now exist. The catalogue documents the rules of one run, and config/profile_v2.yaml is
-    the only one carrying the detection methods, while config/profile_bis.yaml is the only one carrying the BIS extract. A run of the BIS pair
-    therefore uses the default thresholds of the methods, not the documented ones. Merging the two files would settle it.
+  decision_note: 'Settled on 15 December: pipeline.py calls detect_all directly, pipeline_v2.py and config/profile_v2.yaml are deleted, and the detection: block was merged into config/profile.yaml and config/profile_bis.yaml, so the documented thresholds are the ones read and recorded in every evidence pack. profile_sync checks 36 shared parameters, in sync.'
+
+    
 - id: OD-06
   control_id: DT-01
   topic: Three methods report control DT-01
   options:
   - leave as is
   - AN09 to DT-06, AN10 to DT-05, ML01 to DT-07
-  current_choice: leave as is
-  status: open
+  current_choice: AN09 to DT-06, AN10 to DT-05, ML01 to DT-07
+  status: settled 2026-12-15
   owner: Leo with Emira
-  decision_note: detect_all.py maps AN09, AN10 and ML01 to control DT-01, so four different methods answer to one control and a reviewer cannot
-    tell which rule raised an alert. The catalogue now gives each one its own control.
+  decision_note: 'Settled in code and catalogue on 15 December: detect_all.py maps AN09 to DT-06, AN10 to DT-05 and ML01 to DT-07, exactly as this catalogue. Each method answers to its own control.'
+    
 - id: OD-07
   control_id: DQ-01
   topic: The combined detection module re-runs the missing-period rule without the per-series start dates
   options:
   - read series_first_period in detect_all.py as detect.py does
   - keep one missing-period rule, in detect.py only
-  current_choice: not settled
-  status: open
+  current_choice: 'resolved by the 2014-Q1 window: every series starts before the window, so no per-series start date is needed'
+  status: settled 2026-12-15
   owner: Leo with Colombe and Emira
-  decision_note: 'Measured on the BIS test pair on 15 December: detect.quality raises 1 missing-quarter alert, which is the real one; detect_all
-    raises 2425, because its own rule asks every series for every quarter back to 1947 and ignores series_first_period. Those alerts also carry
-    no observations, so 2404 explanations come out incomplete. Blocking for a demo on the BIS pair.'
+  decision_note: 'The 2425 missing-quarter alerts were measured on the full-history extract back to 1947. On the submitted 2014-Q1 to 2026-Q2 window, remeasured 15 December with combined detection: 2 MISSING_PERIOD alerts on the test pair, 0 on the reference, explanations 100 % complete. No longer blocking.'
+    
+    
