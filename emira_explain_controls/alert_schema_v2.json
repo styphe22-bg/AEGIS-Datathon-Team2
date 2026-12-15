@@ -1,0 +1,30 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "aegis/alert_schema/1.0",
+  "title": "AEGIS alert produced by detect.py (stage 3) and read by explain.py (stage 4)",
+  "description": "Contract between Leo (detect.py) and Emira (explain.py). factors holds the numbers that triggered the alert; required factors per reason code are listed in README.md.",
+  "type": "object",
+  "required": ["alert_id", "reason_code", "severity", "observations", "threshold"],
+  "properties": {
+    "alert_id": {"type": "string", "minLength": 1, "description": "Unique in a run, e.g. AN03-CREDIT_IT-2022Q2"},
+    "series_id": {"type": "string", "description": "Required except for AN08 (run level)"},
+    "country": {"type": "string"},
+    "country_name": {"type": "string"},
+    "measure": {"enum": ["credit", "ratio"]},
+    "period": {"type": "string", "pattern": "^\\d{4}-Q[1-4]$|^-$"},
+    "periods": {"type": "array", "items": {"type": "string", "pattern": "^\\d{4}-Q[1-4]$"}, "description": "Required for AN04, AN05, AN07"},
+    "value": {"type": ["number", "null"]},
+    "method": {"type": "string"},
+    "score": {"type": ["number", "null"], "description": "Null only for AN08"},
+    "threshold": {"type": ["number", "string"], "description": "Number; text range allowed for VALUE_OUT_OF_LIMITS"},
+    "severity": {"enum": ["High", "Medium", "Low"]},
+    "rank": {"type": "integer", "minimum": 1},
+    "reason_code": {"enum": ["AN01", "AN02", "AN03", "AN04", "AN05", "AN06", "AN07", "AN08", "AN09", "AN10", "ML01", "VAL",
+                             "MISSING_PERIOD", "DUPLICATE", "POINT_SPIKE", "PERSISTENT_SHIFT", "STALE_SERIES",
+                             "PEER_DIVERGENCE", "CROSS_SERIES_INCONSISTENCY", "EVIDENCE_GAP", "VALUE_OUT_OF_LIMITS", "CUSUM_SHIFT", "ROLLING_AVERAGE_GAP", "ML_OUTLIER"]},
+    "factors": {"type": "object"},
+    "observations": {"type": "array", "minItems": 1},
+    "explanation": {"type": "string"},
+    "status": {"enum": ["New", "Confirmed anomaly", "Expected movement", "False positive", "Deferred"]}
+  }
+}
