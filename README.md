@@ -66,7 +66,7 @@ and credit-to-GDP gaps, downloaded 2026-12-14, raw files and SHA-256 in
 | Pair | Files | Profile | Scope |
 |---|---|---|---|
 | Prototype v1.8 (Executive MBA) | `data/reference.csv`, `data/test.csv` | `config/profile.yaml` | 12 series, 2014-Q1 to 2026-Q2, 600 rows |
-| Team BIS 6 countries | `data/reference/bis_reference_6countries.csv`, `data/test/bis_test_6countries.csv` | `config/profile_bis.yaml` | 24 series (DE ES FR GB JP US), 1947-Q4 to 2026-Q2, 5,136 rows, schema `reference.csv v2` |
+| Team BIS 6 countries | `data/reference/bis_reference_6countries.csv`, `data/test/bis_test_6countries.csv` | `config/profile_bis.yaml` | 24 series (DE ES FR GB JP US), 2014-Q1 to 2026-Q2, 1,200 reference rows, schema `reference.csv v2` |
 
     python run.py --input data/test.csv
     python run.py --input data/test/bis_test_6countries.csv --config config/profile_bis.yaml
@@ -78,7 +78,7 @@ frozen first, then compared with the register (`evaluate_blind_test.py`).
 ## Current results (measured, 15 December)
 - Prototype test copy: 44 alerts, evidence 100 %; the 11 prototype register
   errors are all found. Reference: 20 alerts, evidence 100 %.
-- Team BIS pair, full history, current thresholds: 287 alerts on the test
+- Archived team BIS run, full history before the 2014-Q1 filter: 287 alerts on the test
   copy, 276 on the unmodified reference, evidence 100 % both. The reference
   alerts are dominated by genuine historical movements; the injected-error
   signal is not yet separable at these thresholds. Window and threshold
