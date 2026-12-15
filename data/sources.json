@@ -7,10 +7,10 @@
       "WS_CREDIT_GAP"
     ],
     "download_date": "2026-12-14",
-    "row_count": 5136,
-    "period_start": "1947-Q4",
+    "row_count": 1200,
+    "period_start": "2014-Q1",
     "period_end": "2026-Q2",
-    "dataset_sha256": "05807c16c2d0ddf4d4c5febb2015eb94dde015faadc65cb71e471b1f5b8829dd",
+    "dataset_sha256": "e0b4345bb00fac109019d91d6221fe421be3c9efdd947526fca5c985fc1bb624",
     "dataset_role": "reference",
     "schema_version": "reference.csv v1"
   },
@@ -22,11 +22,11 @@
       "WS_CREDIT_GAP"
     ],
     "download_date": "2026-12-14",
-    "row_count": 5138,
-    "period_start": "1947-Q4",
+    "row_count": 1202,
+    "period_start": "2014-Q1",
     "period_end": "2026-Q2",
-    "dataset_sha256": "0f3d7f475b7a59c2caac36ca978093c25318f344c5fde1a0eb151994898c12fe",
-    "derived_from_sha256": "05807c16c2d0ddf4d4c5febb2015eb94dde015faadc65cb71e471b1f5b8829dd",
+    "dataset_sha256": "3fd92853fac636b1c8f2ed26d82038d92e4220b629ee02defcebef3a1ab0514f",
+    "derived_from_sha256": "e0b4345bb00fac109019d91d6221fe421be3c9efdd947526fca5c985fc1bb624",
     "dataset_role": "test",
     "schema_version": "reference.csv v1"
   }
