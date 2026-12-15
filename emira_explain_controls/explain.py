@@ -22,10 +22,18 @@ from validators import (CODE_TO_REASON, ConfigError, is_number, load_catalogue, 
                         validate_alert, validate_batch)
 
 TEMPLATE_VERSION = "2.0"
+DEFAULT_PROFILE = Path(__file__).resolve().parent.parent / "config" / "profile_bis.yaml"
 DISCLAIMER = "This is a potential issue for review, not a confirmed error."
 
 
 # ---------------------------------------------------------------- formatting helpers
+def fmt_precise(x) -> str:
+    """Keeps a small tolerance readable: 0.0002 must not be shown as 0."""
+    if not is_number(x):
+        return str(x)
+    return f"{x:g}" if abs(x) < 0.01 else fmt(x)
+
+
 def fmt(x) -> str:
     """At most 2 decimals, no trailing zeros; text left as is."""
     if is_number(x):
@@ -91,10 +99,38 @@ def full_text(code: str, a: dict) -> str:
         return (f"{who}: in {period} the change is {fmt(f['observed_change_pct'])} % while the other countries' median "
                 f"is {fmt(f['peer_median_change_pct'])} % (spread {fmt(f['peer_spread_pct'])} %). Its score of {score} "
                 f"exceeds the limit of {thr}. A country can diverge for real reasons; compare with the peer values shown.")
+    if code == "AN07" and "identity_residual" in f:
+        return (f"{who}: in {period} the identity {f['identity']} does not hold: the three published values leave "
+                f"{fmt_precise(f['identity_residual'])} instead of zero, beyond the rounding tolerance of "
+                f"{fmt_precise(a.get('threshold'))}. "
+                f"One of the three related values is wrong; the related series are shown.")
     if code == "AN07":
         return (f"{who}: between {per[0]} and {per[-1]}, credit and its ratio imply a GDP change of "
                 f"{fmt(f['implied_gdp_change_pct'])} %, beyond the documented tolerance of ±{thr} %. "
                 f"One related value may have changed without the other.")
+    if code == "AN09":
+        way = {"up": "upwards", "down": "downwards"}.get(f.get("direction"), "")
+        size = (f"{fmt(f['level_change_pct'])} %" if is_number(f.get("level_change_pct"))
+                else f"{fmt(f.get('shift_abs'))} in the unit of the series")
+        back = " The series then returned to its usual level." if f.get("ended_reason") == "returned" else (
+            " The shift is still running at the end of the data." if f.get("ongoing") else "")
+        return (f"{who}: a lasting shift {way} of {size} starts in {f['shift_start']} and holds for "
+                f"{fmt(f['duration_quarters'])} quarters ({per[0]} to {per[-1]}). The change-point method scores {score} "
+                f"against a limit of {thr}.{back} A real change in policy or in the economy can do this.")
+    if code == "AN10":
+        return (f"{who}: from {per[0]} to {per[-1]} the value sits {fmt(f['deviation_pct'])} % away from the average of the "
+                f"previous {fmt(f['window'])} quarters ({fmt(f['rolling_mean'])}), beyond the tolerance of {thr} %. "
+                f"A lasting economic movement can do this; compare with the preceding quarters.")
+    if code == "ML01":
+        unit = f.get("change_unit", "%")
+        return (f"{who}: in {period} the {f['model']} model marks this quarter as unlike the ones it was trained on, "
+                f"scoring {score} against a limit of {thr}. The observed change is {fmt(f['observed_change_pct'])} {unit}. "
+                f"The model gives no reason; use the figures shown and the other methods to judge.")
+    if code == "MA_DEVIATION":
+        unit = f.get("deviation_unit", "%")
+        return (f"{who}: in {period} the value is {fmt(f['deviation'])} {unit} away from the average of the previous "
+                f"{fmt(f.get('window', ''))} quarters ({fmt(f['moving_average'])}), beyond the tolerance of {thr}. "
+                f"A lasting economic movement can do this; compare with the preceding quarters.")
     if code == "AN08":
         items = f["missing_items"]
         shown = ", ".join(items[:4]) + (f" and {len(items) - 4} more" if len(items) > 4 else "")
@@ -108,7 +144,11 @@ def full_text(code: str, a: dict) -> str:
 READABLE = {"MISSING_PERIOD": "missing quarter or value", "DUPLICATE": "duplicate row", "POINT_SPIKE": "unusual one-off change",
             "PERSISTENT_SHIFT": "lasting change in level", "STALE_SERIES": "value repeated unchanged",
             "PEER_DIVERGENCE": "change unlike other countries", "CROSS_SERIES_INCONSISTENCY": "related series disagree",
-            "EVIDENCE_GAP": "evidence missing", "VALUE_OUT_OF_LIMITS": "value outside limits"}
+            "EVIDENCE_GAP": "evidence missing", "VALUE_OUT_OF_LIMITS": "value outside limits",
+            "MA_DEVIATION": "value far from its recent average",
+            "PERSISTENT_SHIFT_CUSUM": "lasting change in level found by a change-point method",
+            "ROLLING_AVERAGE_DEVIATION": "value far from its rolling average",
+            "ML_OUTLIER": "quarter unlike those the model was trained on"}
 
 
 def short_text(code: str | None, a: dict) -> str:
@@ -176,10 +216,34 @@ def explain_all(alerts: list, catalogue: dict) -> list:
     return [explain_alert(a, dict(ctx, batch_errors=batch.get(i, []))) for i, a in enumerate(alerts)]
 
 
-def ex01(explained: list, *, run_id=None, input_sha256=None, catalogue=None, catalogue_sha256=None) -> dict:
+def settings_drift(catalogue: dict | None, profile_path=None) -> list[str]:
+    """Differences between the catalogue and the settings file the detection code actually reads.
+
+    Recorded in every EX-01 result, so a run carries the proof that the rules in force are the
+    rules that were documented. Never raises: a missing settings file is reported, not fatal.
+    """
+    import profile_sync
+    path = Path(profile_path) if profile_path else DEFAULT_PROFILE
+    try:
+        import yaml
+        out = profile_sync.mismatches(catalogue or {}, yaml.safe_load(path.read_text(encoding="utf-8")))
+        detection = path.parent / "profile_v2.yaml"
+        if detection.exists():
+            out += profile_sync.mismatches(catalogue or {}, yaml.safe_load(detection.read_text(encoding="utf-8")),
+                                           profile_sync.SYNCED_DETECTION)
+        return out
+    except FileNotFoundError:
+        return [f"settings file not found: {path}"]
+    except Exception as exc:                       # a broken settings file must not stop the explanations
+        return [f"settings file unreadable: {exc}"]
+
+
+def ex01(explained: list, *, run_id=None, input_sha256=None, catalogue=None, catalogue_sha256=None,
+         profile_path=None) -> dict:
     fails = [{"alert_id": x.get("alert_id"), "reasons": x["validation_errors"]} for x in explained
              if x["explanation_status"] != "complete"]
     n = len(explained)
+    drift = settings_drift(catalogue, profile_path)
     return {
         "control_id": "EX-01", "run_id": run_id,
         "result": "PASS" if not fails else "FAIL",
@@ -192,6 +256,8 @@ def ex01(explained: list, *, run_id=None, input_sha256=None, catalogue=None, cat
         "catalogue_sha256": catalogue_sha256,
         "template_version": TEMPLATE_VERSION,
         "max_words": next((c["parameters"]["max_words"] for c in (catalogue or {}).get("controls", []) if c["control_id"] == "EX-01"), None),
+        "settings_in_sync": not drift,
+        "settings_drift": drift,
         "error_register_used": False,
         "generated_at": datetime.now(timezone.utc).isoformat(timespec="seconds"),
     }
@@ -204,6 +270,9 @@ def main(argv=None) -> int:
     ap.add_argument("--run-id", default=None)
     ap.add_argument("-o", "--out", default="alerts_explained.json")
     ap.add_argument("--check-out", default="ex01_result.json")
+    ap.add_argument("--profile", default=None, help="settings file the detection code reads (default: ../config/profile_bis.yaml)")
+    ap.add_argument("--allow-settings-drift", action="store_true",
+                    help="carry on when the catalogue and the settings file disagree")
     args = ap.parse_args(argv)
 
     try:
@@ -228,11 +297,18 @@ def main(argv=None) -> int:
     explained = explain_all(alerts, catalogue)
     run_id = args.run_id or (data.get("run_id") if isinstance(data, dict) else None)
     res = ex01(explained, run_id=run_id, input_sha256=hashlib.sha256(raw).hexdigest(), catalogue=catalogue,
-               catalogue_sha256=hashlib.sha256(cat_raw).hexdigest())
+               catalogue_sha256=hashlib.sha256(cat_raw).hexdigest(), profile_path=args.profile)
     out_obj = dict(data, alerts=explained) if isinstance(data, dict) else explained
     Path(args.out).write_text(json.dumps(out_obj, indent=2, ensure_ascii=False), encoding="utf-8")
     Path(args.check_out).write_text(json.dumps(res, indent=2, ensure_ascii=False), encoding="utf-8")
     print(f"EX-01 {res['result']}: {res['complete']}/{res['alerts']} explanations complete ({res['compliance_pct']} %) -> {args.out}")
+    if res["settings_drift"]:
+        for line in res["settings_drift"]:
+            print(f"SETTINGS DRIFT: {line}", file=sys.stderr)
+        if not args.allow_settings_drift:
+            print("The catalogue and the settings the detection code reads disagree. "
+                  "Fix one of the two, or pass --allow-settings-drift.", file=sys.stderr)
+            return 2
     return 0 if res["result"] == "PASS" else 1
 
 

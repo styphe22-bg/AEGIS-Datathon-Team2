@@ -1,4 +1,4 @@
-"""The code reads config/profile.yaml; the catalogue must say the same, and its implementation claims must be true."""
+"""The code reads config/profile_bis.yaml; the catalogue must say the same, and its implementation claims must be true."""
 import copy
 import re
 
@@ -8,7 +8,7 @@ import yaml
 import profile_sync as ps
 
 REPO = ps.Path(__file__).resolve().parents[2]
-PROFILE = REPO / "config" / "profile.yaml"
+PROFILE = REPO / "config" / "profile_bis.yaml"
 needs_repo = pytest.mark.skipif(not PROFILE.exists(), reason="run inside the team repository")
 
 
@@ -30,8 +30,10 @@ def test_cli_exit_code_zero_when_in_sync(root):
 @needs_repo
 def test_every_shared_parameter_is_covered(catalogue, profile):
     # a threshold added to the profile must be mapped here, otherwise the two files could drift unnoticed
-    mapped = {path for m in ps.SYNCED.values() for path in m.values()}
+    mapped = {path for m in list(ps.SYNCED.values()) + list(ps.SYNCED_DETECTION.values()) for path in m.values()}
     for key, section in profile["thresholds"].items():
+        if key == "cross_series":
+            continue            # the implied-GDP rule it configured was replaced by DT-03's identity
         names = section if isinstance(section, dict) and key != "value_limits" else {key: section}
         for n in names:
             path = f"thresholds.{key}.{n}" if key != "value_limits" else "thresholds.value_limits"
@@ -54,10 +56,12 @@ def test_missing_catalogue_parameter_is_reported(catalogue, profile_stub):
 
 @pytest.fixture
 def profile_stub():
-    return {"expected_rows": 600, "row_tolerance_pct": 2, "max_data_age_days": 120, "expected_first_period": "2014-Q1",
+    return {"expected_rows": 5136, "row_tolerance_pct": 2, "max_data_age_days": 120, "expected_first_period": "1947-Q4",
             "expected_last_period": "2026-Q2",
-            "thresholds": {"value_limits": {"credit": [0, None], "ratio": [0, 400]},
-                           "cross_series": {"tolerance_pct": 6},
+            "thresholds": {"value_limits": {"credit": [0, None], "ratio": [0, 400], "total_credit_ratio": [0, 400],
+                                            "trend": [0, None], "gap": [None, None]},
+                           "identity": {"tolerance": 0.0002},
+                           "moving_average": {"window": 8, "min_history": 8, "tolerance_pct": 20, "tolerance_abs": 15},
                            "unusual_change": {"window": 20, "min_history": 8, "threshold": 3.5, "high_from": 6,
                                               "shift_min": 2, "shift_max": 6},
                            "stale": {"min_repeats": 2}, "peer": {"threshold": 3.5, "min_group": 5, "min_spread": 0.0075}}}
@@ -79,7 +83,10 @@ def test_implemented_controls_point_to_real_code(catalogue):
         paths = [REPO / f if ("/" in f or (REPO / f).exists()) else REPO / "emira_explain_controls" / f for f in files]
         assert all(p.exists() for p in paths), f"{c['control_id']}: {files} not found"
         if c["control_id"][:2] in ("LD", "DQ", "DT") or c["control_id"] in ("EX-01", "EV-04"):
-            assert any(c["control_id"] in p.read_text(encoding="utf-8") for p in paths), c["control_id"]
+            named = any(c["control_id"] in p.read_text(encoding="utf-8") for p in paths)
+            # a control the module runs under another id must be recorded as an open decision, never left silent
+            recorded = any(c["control_id"] in str(d.values()) for d in catalogue.get("open_decisions", []))
+            assert named or recorded, f"{c['control_id']}: not named in {files} and no open decision says why"
 
 
 def test_decided_open_decisions_have_a_note(catalogue):

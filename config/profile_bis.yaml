@@ -11,6 +11,7 @@ thresholds:
   cross_series: {tolerance_pct: 6}
   unusual_change: {window: 20, min_history: 8, threshold: 3.5, high_from: 6, shift_min: 2, shift_max: 6}
   stale: {min_repeats: 2}
+  identity: {tolerance: 0.0002}
   peer: {threshold: 3.5, min_group: 5, min_spread: 0.0075}
 series_first_period:
   CG_GAP_DE: 1970-Q4
