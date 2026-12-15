@@ -264,15 +264,20 @@ def list_runs(runs_root: Path | None = None) -> list[Path]:
 
 
 # ------------------------------------------------------------------ stage 5
-def add_review(run_dir: Path, alert_id: str, status: str, reviewer_id: str, reason: str, **fields) -> dict:
-    """Append one human decision (never edits earlier lines) and build a new evidence version."""
-    run_dir = Path(run_dir)
+def check_review_fields(status: str, reviewer_id: str, reason: str, **fields) -> None:
+    """Raise ValueError when a decision lacks a required field (used before confirming and before writing)."""
     if status not in STATUS_FIELDS:
         raise ValueError(f"unknown status: {status}")
     required = {"reviewer_id": reviewer_id, "reason": reason, **{k: fields.get(k) for k in STATUS_FIELDS[status]}}
     missing = [k for k, v in required.items() if not str(v or "").strip()]
     if missing:
         raise ValueError("missing required field(s): " + ", ".join(missing))
+
+
+def add_review(run_dir: Path, alert_id: str, status: str, reviewer_id: str, reason: str, **fields) -> dict:
+    """Append one human decision (never edits earlier lines) and build a new evidence version."""
+    run_dir = Path(run_dir)
+    check_review_fields(status, reviewer_id, reason, **fields)
     if alert_id not in {a["alert_id"] for a in load_run(run_dir)["alerts"]}:
         raise ValueError(f"unknown alert: {alert_id}")
     record = {"alert_id": alert_id, "status": status, "reviewer_id": reviewer_id.strip(), "decided_at": now(),

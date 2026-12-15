@@ -1,0 +1,3 @@
+# Dataset hashes are recorded on LF bytes: never convert them to CRLF on Windows.
+data/reference.csv text eol=lf
+data/test.csv text eol=lf
