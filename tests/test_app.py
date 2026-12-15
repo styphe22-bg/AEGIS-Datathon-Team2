@@ -245,3 +245,37 @@ def test_run_page_only_offers_to_upload_a_file(tmp_path, monkeypatch):
     assert not [r for r in at.radio if r.label == "Quel fichier analyser ?"]  # no test / reference file choice any more
     start = next(b for b in at.button if b.label == "Lancer les six étapes")
     assert start.disabled  # nothing to analyse until a file is uploaded
+
+
+def test_pipeline_reports_each_stage_as_it_advances(tmp_path):
+    events = []
+    pl.run_pipeline(ROOT / "data" / "test.csv", runs_root=tmp_path, progress=lambda stage, state: events.append((stage, state)))
+    assert events == [(1, "running"), (1, "done"), (2, "running"), (2, "done"), (3, "running"), (3, "done"),
+                      (4, "running"), (4, "done"), (5, "waiting"), (6, "running"), (6, "done")]
+
+
+def test_pipeline_reports_a_failure_at_load(tmp_path):
+    bad = tmp_path / "bad.csv"
+    bad.write_text("not,the,right,columns\n1,2,3,4\n", encoding="utf-8")
+    events = []
+    with pytest.raises(pl.RunStopped):
+        pl.run_pipeline(bad, runs_root=tmp_path / "runs", progress=lambda stage, state: events.append((stage, state)))
+    assert events == [(1, "running"), (1, "failed")]  # the later stages never started
+
+
+def test_stage_cards_show_where_the_run_is():
+    def screen(root):
+        import sys
+        sys.path.insert(0, root)
+        import streamlit as st
+        import ui
+        st.session_state["lang"] = "Français"
+        ui.steps({1: "done", 2: "running", 3: "failed", 5: "waiting"})
+        ui.steps()  # no states: the plain cards of the start page
+
+    at = AppTest.from_function(screen, args=(str(ROOT),)).run()
+    assert not at.exception
+    html = " ".join(m.value for m in at.markdown)
+    for expected in ("step done", "step running", "step failed", "step waiting", "step todo", "Terminé", "En cours…", "Échec", "À vous : décider sur les alertes"):
+        assert expected in html, expected
+    assert html.count('class="step "') == 6  # the plain version carries no state

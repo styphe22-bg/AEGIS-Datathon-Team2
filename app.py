@@ -403,7 +403,9 @@ elif page == "overview":
         ui.box(T("Aucune alerte", "No alert"), T("Rien à examiner sur cette analyse.", "Nothing to examine on this run."), ui.TEAL)
 
 elif page == "run":
-    ui.steps()
+    steps_slot = st.empty()
+    with steps_slot.container():
+        ui.steps()
     if role != "Production analyst":
         ui.box(T("Changez de rôle pour lancer une analyse", "Change role to start a run"),
                T("Seul l'analyste de production peut la lancer.", "Only the Production analyst can start it."), ui.VIOLET)
@@ -419,12 +421,22 @@ elif page == "run":
     if st.button(T("Lancer les six étapes", "Run all stages"), type="primary", key="start",
                  disabled=role != "Production analyst" or upload is None):
         try:
-            with st.spinner(T("Analyse en cours…", "Running…")):
-                with tempfile.TemporaryDirectory() as tmp:
-                    path = Path(tmp) / Path(upload.name).name
-                    path.write_bytes(upload.getvalue())
-                    meta["source_sha256"] = ev.sha256_file(path)
-                    out = pl.run_pipeline(path, started_by=user or role, source=meta)
+            states = {}
+
+            def show_progress(stage, state):
+                """Redraw the six cards as the pipeline moves; a short pause lets each finished stage be seen."""
+                states[stage] = state
+                with steps_slot.container():
+                    ui.steps(states)
+                if state == "done":
+                    time.sleep(0.4)
+
+            show_progress(0, "start")  # every card dimmed until its turn
+            with tempfile.TemporaryDirectory() as tmp:
+                path = Path(tmp) / Path(upload.name).name
+                path.write_bytes(upload.getvalue())
+                meta["source_sha256"] = ev.sha256_file(path)
+                out = pl.run_pipeline(path, started_by=user or role, source=meta, progress=show_progress)
             r = pl.load_run(out)
             ui.box(T("Analyse terminée", "Run finished"),
                    T(f"{out.name} : {len(r['alerts'])} alertes, preuves complètes à {r['completeness']['percent']} %. Choisissez-la à gauche.",
