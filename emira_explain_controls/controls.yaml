@@ -803,7 +803,7 @@ controls:
     tolerance_abs: 15
     signed_measures:
     - gap
-  parameters_source: detection: block of the loaded profile (config/profile_bis.yaml / config/profile.yaml, detection.rolling_average); the signed variant is set in this catalogue
+  parameters_source: "detection: block of the loaded profile (config/profile_bis.yaml / config/profile.yaml, detection.rolling_average); the signed variant is set in this catalogue"
   severity: Medium, High from 30 %
   frequency: Every run
   reason_code: 'AN10 ROLLING_AVERAGE_DEVIATION (team addition: no AN code in the brief)'
@@ -852,7 +852,7 @@ controls:
     min_duration: 2
     high_from_duration: 4
     max_duration: 12
-  parameters_source: detection: block of the loaded profile (detection.cusum)
+  parameters_source: "detection: block of the loaded profile (detection.cusum)"
   severity: Medium, High from 4 quarters
   frequency: Every run
   reason_code: AN09 PERSISTENT_SHIFT_CUSUM
@@ -896,7 +896,7 @@ controls:
     random_state: 42
     threshold: 0.65
     high_from: 0.75
-  parameters_source: detection: block of the loaded profile (detection.ml)
+  parameters_source: "detection: block of the loaded profile (detection.ml)"
   severity: Medium, High from 0.75
   frequency: Every run
   reason_code: ML01 ML_OUTLIER
@@ -1678,7 +1678,7 @@ run_scope:
   rows: 1200 in the reference extract
   note: 'Identifiers changed on 2026-12-14: the former CREDIT_* / RATIO_* pair no longer exists. The extract first published gave the trend and
     the gap one identifier between them; that was repaired upstream on 15 December.'
-  settings_file: config/profile_bis.yaml (profile BIS-CREDIT-2014, detection: block included); config/profile.yaml serves the prototype pair
+  settings_file: "config/profile_bis.yaml (profile BIS-CREDIT-2014, detection: block included); config/profile.yaml serves the prototype pair"
 open_decisions:
 - id: OD-01
   control_id: EV-04

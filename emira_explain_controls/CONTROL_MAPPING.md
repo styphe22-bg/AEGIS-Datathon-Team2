@@ -1,4 +1,4 @@
-# Control mapping - CC-2.1-T2.7
+# Control mapping - CC-2.1-T2.8
 
 Generated from controls.yaml by scripts/export_catalogue.py. Do not edit by hand.
 
@@ -47,6 +47,6 @@ Referenced: 35 controls. Active for BIS data: 26. Implemented and tested so far:
 - OD-01 (EV-04): Replay tolerance - current choice: 1e-6 - decided, Basma with Emira
 - OD-02 (DT-01): Should the robust z-score carry a floor on the dispersion, as DT-04 does with min_spread? - current choice: no floor - open, Leo with Emira
 - OD-04 (DQ-03): Two value limits do not fit the data they are applied to - current choice: leave as is - open, Colombe with Emira
-- OD-05 (all): Which settings file and which pipeline is the submitted one? - current choice: not settled - open, Stephen with Emira
-- OD-06 (DT-01): Three methods report control DT-01 - current choice: leave as is - open, Leo with Emira
-- OD-07 (DQ-01): The combined detection module re-runs the missing-period rule without the per-series start dates - current choice: not settled - open, Leo with Colombe and Emira
+- OD-05 (all): Which settings file and which pipeline is the submitted one? - current choice: config/profile_bis.yaml with pipeline.py for the BIS pair, config/profile.yaml for the prototype pair; the detection: block lives in both loaded profiles - settled 2026-12-15, Stephen with Emira
+- OD-06 (DT-01): Three methods report control DT-01 - current choice: AN09 to DT-06, AN10 to DT-05, ML01 to DT-07 - settled 2026-12-15, Leo with Emira
+- OD-07 (DQ-01): The combined detection module re-runs the missing-period rule without the per-series start dates - current choice: resolved by the 2014-Q1 window: every series starts before the window, so no per-series start date is needed - settled 2026-12-15, Leo with Colombe and Emira
