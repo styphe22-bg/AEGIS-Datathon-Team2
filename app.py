@@ -22,26 +22,28 @@ import yaml
 ROOT = Path(__file__).resolve().parent
 sys.path.insert(0, str(ROOT / "src"))
 from aegis import evidence as ev  # noqa: E402
+from aegis import insights as ins  # noqa: E402
 from aegis import pipeline as pl  # noqa: E402
+import profile_sync  # noqa: E402  (Emira's check that catalogue and settings agree; path set by pipeline)
 import ui  # noqa: E402
 from ui import T  # noqa: E402
 
 st.set_page_config(page_title="AEGIS", page_icon=":material/shield:", layout="wide")
 
 ROLES = ["Production analyst", "Business reviewer", "Control owner", "Model or data specialist", "Internal reviewer or auditor"]
-PAGES = ["home", "queue", "review", "run", "overview", "quality", "evidence", "controls", "blind"]
+PAGES = ["home", "queue", "review", "run", "overview", "quality", "evidence", "settings", "controls", "blind"]
 PAGE_ALIASES = {"alerts": "queue", "history": "evidence"}  # pages merged into others
-ICONS = {'home': 'home', 'queue': 'inbox', 'overview': 'dashboard', 'run': 'play_circle', 'review': 'how_to_reg', 'quality': 'verified', 'evidence': 'lock', 'controls': 'menu_book', 'blind': 'target'}
+ICONS = {'home': 'home', 'queue': 'inbox', 'overview': 'dashboard', 'run': 'play_circle', 'review': 'how_to_reg', 'quality': 'verified', 'evidence': 'lock', 'settings': 'tune', 'controls': 'menu_book', 'blind': 'target'}
 PAGE_NAMES = {
     "home": ("Accueil et mode d'emploi", "Start here"), "queue": ("File de travail", "Work queue"), "overview": ("Tableau de bord", "Dashboard"),
     "run": ("Lancer une analyse", "Run an analysis"),
     "review": ("Revue humaine", "Human review"), "quality": ("Qualité des données", "Data quality"),
     "evidence": ("Preuves et audit", "Evidence and audit"),
-    "controls": ("Catalogue des contrôles", "Control catalogue"), "blind": ("Évaluation (test à l'aveugle)", "Evaluation (blind test)")}
+    "settings": ("Réglages des seuils", "Detection settings"), "controls": ("Catalogue des contrôles", "Control catalogue"), "blind": ("Évaluation", "Evaluation")}
 MENU = [(("Démarrer", "Start"), ["home"]),
-        (("Travailler", "Work"), ["queue", "review", "run"]),
+        (("Travailler", "Work"), ["run", "queue", "review"]),
         (("Comprendre", "Understand"), ["overview", "quality"]),
-        (("Prouver et contrôler", "Prove and control"), ["evidence", "controls", "blind"])]
+        (("Prouver et contrôler", "Prove and control"), ["evidence", "settings", "controls", "blind"])]
 assert sorted(p for _, ms in MENU for p in ms) == sorted(PAGES)
 ROLE_NAMES = {
     "Production analyst": ("Analyste de production", "lance les analyses", "runs analyses"),
@@ -60,18 +62,36 @@ def role_name(r):
 
 
 def alerts_frame(alerts):
-    return pd.DataFrame([{
+    french = ui.lang() == "Français"
+    df = pd.DataFrame([{
         "rank": a["rank"], "severity": ui.sev_label(a["severity"]), "country": a.get("country_name"), "period": a["period"],
         "type": ui.type_label(a["anomaly_id"]), "status": ui.status_label(a["status"]), "value": a.get("value"),
         "explanation": a["explanation"], "score": a["score"], "threshold": str(a["threshold"]), "series": a["series_id"],
-        "method": a["method"], "alert_id": a["alert_id"]} for a in alerts])
+        "method": ins.method_label(a["method"], french), "impact": a.get("impact"), "alert_id": a["alert_id"]} for a in alerts])
+    if df["impact"].isna().all():  # the detection does not provide an impact yet
+        df = df.drop(columns=["impact"])
+    return df
+
+
+def sort_alerts(df, key):
+    """Sort choice shown only when the alerts carry an impact."""
+    if "impact" not in df or not df["impact"].notna().any():
+        return df
+    choice = st.selectbox(T("Trier par", "Sort by"), ["rank", "impact"], key=key,
+                          format_func=lambda v: T("Priorité (rang)", "Priority (rank)") if v == "rank" else T("Impact (le plus élevé d'abord)", "Impact (highest first)"))
+    if choice == "impact":
+        numeric = pd.to_numeric(df["impact"], errors="coerce")
+        order = numeric if numeric.notna().any() else df["impact"].astype(str)
+        df = df.assign(_order=order).sort_values("_order", ascending=False, na_position="last", kind="stable").drop(columns="_order")
+    return df
 
 
 def column_labels():
     names = {"rank": ("Rang", "Rank"), "severity": ("Gravité", "Severity"), "country": ("Pays", "Country"),
              "period": ("Trimestre", "Quarter"), "type": ("Type d'anomalie", "Anomaly type"), "status": ("Décision", "Status"),
              "value": ("Valeur", "Value"), "explanation": ("Explication", "Explanation"), "score": ("Score", "Score"),
-             "threshold": ("Seuil", "Threshold"), "series": ("Série", "Series"), "method": ("Méthode", "Method")}
+             "threshold": ("Seuil", "Threshold"), "series": ("Série", "Series"), "method": ("Méthode", "Method"),
+             "impact": ("Impact", "Impact")}
     return {k: st.column_config.Column(T(*v)) for k, v in names.items()}
 
 
@@ -225,10 +245,11 @@ SUBTITLES = {
     "review": ("Lisez l'explication, regardez la courbe, puis décidez.", "Read the explanation, look at the chart, then decide."),
     "quality": ("Le fichier d'entrée est-il complet, unique et valide ?", "Is the input file complete, unique and valid?"),
     "evidence": ("Prouver ce qui s'est passé : empreintes, rejeu et rapport.", "Prove what happened: fingerprints, replay and report."),
+    "settings": ("Les seuils qui déclenchent les alertes, leur version et leur écart avec l'analyse affichée.", "The thresholds that raise alerts, their version and how they differ from the displayed run."),
     "controls": ("Les règles appliquées, leurs seuils et leurs responsables.", "The rules applied, their thresholds and owners."),
-    "blind": ("Mesurer la détection avec une liste d'erreurs tenue secrète.", "Measure detection against a secret list of errors.")}
+    "blind": ("Mesurer la détection (test à l'aveugle) et le temps de relecture.", "Measure detection (blind test) and review time.")}
 ui.hero(T(*PAGE_NAMES[page]), T(*SUBTITLES[page]))
-if run is None and page not in ("home", "run", "controls"):
+if run is None and page not in ("home", "run", "controls", "settings"):
     ui.box(T("Aucune analyse pour l'instant", "No run yet"),
            T("Lancez les six étapes sur le fichier de test pour voir l'application en action, ou choisissez votre propre fichier.",
              "Run the six stages on the test file to see the application at work, or pick your own file."), ui.BLUE)
@@ -262,6 +283,9 @@ if page == "home":
             (T("3. Prouver", "3. Prove"), T("Vérifiez et téléchargez le dossier.", "Check and download the pack."), ui.TEAL, "evidence", "Internal reviewer or auditor", T("Vérifier", "Verify"))]):
         ui.box(title, text, color, col)
         col.button(label, on_click=go_to, args=(target, who), width="stretch", key=f"go_{target}")
+    st.subheader(T("Où trouver quoi (trois clics au plus)", "Where to find what (three clicks at most)"))
+    table(pd.DataFrame([{T("Je cherche", "I am looking for"): T(e[0], e[1]), T("Page", "Page"): T(*PAGE_NAMES[e[2]]),
+                         T("Onglet", "Tab"): T(e[4], e[5]) if e[3] is not None else "-", T("Clics", "Clicks"): ins.clicks(e)} for e in ins.INFO_MAP]))
     st.subheader(T("Petit lexique", "Glossary"))
     g1, g2 = st.columns(2)
     for col, term, text, color in [
@@ -280,6 +304,14 @@ elif page == "queue":
     ui.card(k[1], T("Gravité élevée à revoir", "High severity to review"), sum(a["severity"] == "High" for a in todo), T("à traiter en premier", "handle first"), ui.ROSE)
     ui.card(k[2], T("Reportées", "Deferred"), len(deferred), T("en attente d'une information", "waiting for information"), ui.BLUE)
     ui.card(k[3], T("Décidées", "Decided"), sum(a["status"] not in ("New", "Deferred") for a in alerts), T(f"sur {len(alerts)} alertes", f"out of {len(alerts)} alerts"), ui.TEAL)
+    gaps = run["completeness"].get("evidence_gap_alerts", [])
+    if gaps:
+        blockers = sum(bool(g.get("acceptance_blocker")) for g in gaps)
+        ui.box(T(f"{len(gaps)} alerte(s) de preuves manquantes (AN08)", f"{len(gaps)} missing-evidence alert(s) (AN08)"),
+               T(f"Le dossier de preuves est incomplet ; {blockers} bloque(nt) l'acceptation.", f"The evidence pack is incomplete; {blockers} block(s) acceptance."), ui.ROSE)
+        with st.expander(T("Voir les alertes de preuves manquantes", "Show the missing-evidence alerts")):
+            table(pd.DataFrame(ins.gap_rows(gaps)))
+        st.button(T("Ouvrir les preuves", "Open the evidence"), on_click=go_to, args=("evidence", "Internal reviewer or auditor"), key="open_gaps")
     if not alerts:
         ui.box(T("Aucune alerte", "No alert"), T("Rien à examiner sur cette analyse.", "Nothing to examine on this run."), ui.TEAL)
     else:
@@ -292,17 +324,17 @@ elif page == "queue":
                 st.button(T("Voir les preuves", "See the evidence"), on_click=go_to, args=("evidence", "Internal reviewer or auditor"))
             else:
                 df = alerts_frame(pending)
-                cols = st.columns(3)
-                for col, field, label in zip(cols, ["severity", "country", "type"], [T("Gravité", "Severity"), T("Pays", "Country"), T("Type", "Type")]):
+                cols = st.columns(4)
+                for col, field, label in zip(cols, ["severity", "country", "type", "method"], [T("Gravité", "Severity"), T("Pays", "Country"), T("Type", "Type"), T("Méthode", "Method")]):
                     picked = col.multiselect(label, sorted(df[field].dropna().unique()), key=f"q_{field}_{ui.lang()}", placeholder=T("Tous", "All"))
                     if picked:
                         df = df[df[field].isin(picked)]
-                df = df.reset_index(drop=True)
+                df = sort_alerts(df, "q_sort").reset_index(drop=True)
                 if df.empty:
                     ui.box(T("Aucune alerte ne correspond aux filtres", "No alert matches the filters"), "", ui.SLATE)
                 else:
                     st.caption(T(f"{len(df)} alerte(s) à traiter. Cliquez sur une ligne pour l'ouvrir.", f"{len(df)} alert(s) to handle. Click a row to open it."))
-                    shown = df[["rank", "severity", "country", "period", "type", "status", "explanation"]]
+                    shown = df[[c for c in ["rank", "severity", "country", "period", "type", "method", "impact", "status", "explanation"] if c in df]]
                     event = st.dataframe(styled(shown), hide_index=True, width="stretch", height=420, column_config=column_labels(),
                                          on_select="rerun", selection_mode="single-row", key="queue_table")
                     chosen_rows = event.selection.rows
@@ -313,9 +345,9 @@ elif page == "queue":
                               on_click=open_review, args=(df.alert_id.iloc[chosen_rows[0]] if chosen_rows else df.alert_id.iloc[0],))
         with tab_all:
             df = alerts_frame(alerts)
-            cols = st.columns(4)
-            for col, field, label in zip(cols, ["country", "severity", "type", "status"],
-                                         [T("Pays", "Country"), T("Gravité", "Severity"), T("Type", "Type"), T("Décision", "Status")]):
+            cols = st.columns(5)
+            for col, field, label in zip(cols, ["country", "severity", "type", "method", "status"],
+                                         [T("Pays", "Country"), T("Gravité", "Severity"), T("Type", "Type"), T("Méthode", "Method"), T("Décision", "Status")]):
                 picked = col.multiselect(label, sorted(df[field].dropna().unique()), key=f"f_{field}_{ui.lang()}", placeholder=T("Tous", "All"))
                 if picked:
                     df = df[df[field].isin(picked)]
@@ -323,6 +355,7 @@ elif page == "queue":
             if len(periods) > 1:
                 lo, hi = st.select_slider(T("Période", "Period"), options=periods, value=(periods[0], periods[-1]))
                 df = df[(df.period >= lo) & (df.period <= hi)]
+            df = sort_alerts(df, "all_sort")
             st.caption(T(f"{len(df)} alerte(s), classées par gravité puis par écart au seuil", f"{len(df)} alert(s), ranked by severity then score"))
             table(styled(df.drop(columns=["alert_id"])), height=560, column_config=column_labels())
             st.download_button(T("Télécharger la liste (CSV)", "Download the list (CSV)"), df.to_csv(index=False), "alerts.csv", "text/csv")
@@ -546,7 +579,7 @@ elif page == "quality":
 
 elif page == "evidence":
     comp, d = run["completeness"], run["dir"]
-    tab_pack, tab_history = st.tabs([T("Dossier de preuves", "Evidence pack"), T("Historique des analyses", "Run history")])
+    tab_pack, tab_log, tab_history = st.tabs([T("Dossier de preuves", "Evidence pack"), T("Journal d'exécution", "Execution log"), T("Historique des analyses", "Run history")])
     with tab_pack:
         k = st.columns(4)
         ui.card(k[0], T("Complétude", "Completeness"), f"{comp.get('percent', 0)} %", T("minimum 95 %", "minimum 95 %"), ui.TEAL)
@@ -559,6 +592,9 @@ elif page == "evidence":
             st.success(T("Dossier de preuves complet.", "Evidence pack complete."))
         else:
             ui.box(T("Dossier incomplet", "Evidence pack incomplete"), T("Voir la liste ci-dessous.", "See the list below."), ui.ROSE)
+        if comp.get("evidence_gap_alerts"):
+            st.subheader(T("Alertes de preuves manquantes (AN08)", "Missing-evidence alerts (AN08)"))
+            table(pd.DataFrame(ins.gap_rows(comp["evidence_gap_alerts"])))
         if comp.get("missing"):
             table(pd.DataFrame(comp["missing"]))
         a, b = st.columns(2)
@@ -606,19 +642,72 @@ elif page == "evidence":
         report = d / "evidence" / f"report_v{comp.get('version')}.html"
         if report.exists():
             c2.download_button(T("Télécharger le rapport", "Download HTML report"), report.read_text(encoding="utf-8"), f"{d.name}_report.html", "text/html")
+    with tab_log:
+        steps = ins.read_steps(d)
+        issues = ins.log_issues(steps)
+        if not issues:
+            ui.box(T("Rien à signaler", "Nothing to report"), T("Les étapes se sont déroulées sans avertissement ni échec.", "Every stage ran without a warning or a failure."), ui.TEAL)
+        else:
+            k = st.columns(2)
+            ui.card(k[0], T("Échecs", "Failures"), sum(x["kind"] == "failure" for x in issues), T("à examiner", "to examine"), ui.ROSE)
+            ui.card(k[1], T("Avertissements", "Warnings"), sum(x["kind"] == "warning" for x in issues), T("à lire", "to read"), ui.VIOLET)
+            table(pd.DataFrame(issues).rename(columns={"step": T("étape", "stage"), "kind": T("type", "kind"), "message": T("message", "message"), "at": T("heure", "time")}))
+        with st.expander(T("Voir toutes les étapes", "Show every stage")):
+            table(pd.DataFrame([{"step": x["step"], "status": x["status"], "rows": x.get("row_count"), "started": x.get("started_at"), "ended": x.get("ended_at")} for x in steps]))
     with tab_history:
-        rows = []
-        for p in runs:
-            r = pl.load_run(p)
-            rows.append({"run": p.name, "started": r["run"].get("started_at"), "by": r["run"].get("started_by"),
-                         "status": r["run"].get("status"), "dataset": r["source"].get("dataset_file"),
-                         "alerts": len(r["alerts"]), "reviewed": sum(a["status"] != "New" for a in r["alerts"]),
-                         "evidence %": r["completeness"].get("percent")})
-        table(pd.DataFrame(rows))
-        st.plotly_chart(ui.plot(px.bar(pd.DataFrame(rows).sort_values("run"), x="run", y=["alerts", "reviewed"], barmode="group", color_discrete_sequence=[ui.INDIGO, ui.TEAL]), 300), width="stretch")
-        seconds = [rv["review_seconds"] for p in runs for rv in pl.load_run(p)["reviews"] if rv.get("review_seconds")]
-        if seconds:
-            st.metric(T("Temps médian par décision", "Median review time per decision"), f"{pd.Series([float(s) for s in seconds]).median():.0f} s")
+        hist = ins.history_frame([pl.load_run(p) for p in runs])
+        f1, f2, f3 = st.columns(3)
+        statuses = f1.multiselect(T("Statut", "Status"), sorted(hist.status.unique()), key="h_status", placeholder=T("Tous", "All"))
+        datasets = f2.multiselect(T("Fichier", "File"), sorted(hist.dataset.unique()), key="h_dataset", placeholder=T("Tous", "All"))
+        authors = f3.multiselect(T("Auteur", "Author"), sorted(hist.by.unique()), key="h_by", placeholder=T("Tous", "All"))
+        g1, g2, g3 = st.columns(3)
+        since = g1.date_input(T("Depuis le", "From"), value=None, key="h_since")
+        until = g2.date_input(T("Jusqu'au", "Until"), value=None, key="h_until")
+        text = g3.text_input(T("Chercher une analyse", "Search a run"), key="h_text")
+        view = ins.filter_history(hist, statuses=statuses, datasets=datasets, authors=authors, since=since, until=until, text=text)
+        st.caption(T(f"{len(view)} analyse(s) sur {len(hist)}", f"{len(view)} run(s) of {len(hist)}"))
+        if view.empty:
+            ui.box(T("Aucune analyse ne correspond aux filtres", "No run matches the filters"), "", ui.SLATE)
+        else:
+            table(view)
+            st.plotly_chart(ui.plot(px.bar(view.sort_values("run"), x="run", y=["alerts", "reviewed"], barmode="group", color_discrete_sequence=[ui.INDIGO, ui.TEAL]), 300), width="stretch")
+
+elif page == "settings":
+    profile = yaml.safe_load(pl.PROFILE_PATH.read_text(encoding="utf-8"))
+    catalogue = yaml.safe_load(pl.CONTROLS_PATH.read_text(encoding="utf-8"))
+    gaps = profile_sync.mismatches(catalogue, profile)
+    unusual = profile["thresholds"]["unusual_change"]
+    k = st.columns(4)
+    ui.card(k[0], T("Version des réglages", "Settings version"), profile.get("profile_version", "-"), str(profile.get("profile_id", "")), ui.INDIGO)
+    ui.card(k[1], T("Dernier trimestre attendu", "Last expected quarter"), profile["expected_last_period"], T(f"depuis {profile['expected_first_period']}", f"since {profile['expected_first_period']}"), ui.BLUE)
+    ui.card(k[2], T("Seuil d'alerte principal", "Main alert threshold"), unusual["threshold"], T("score robuste, contrôle DT-01", "robust score, control DT-01"), ui.VIOLET)
+    ui.card(k[3], T("Catalogue et réglages", "Catalogue and settings"), T("alignés", "in sync") if not gaps else T(f"{len(gaps)} écart(s)", f"{len(gaps)} gap(s)"),
+            T("même valeurs dans les deux fichiers", "same values in both files"), ui.TEAL if not gaps else ui.ROSE)
+    for g in gaps:
+        st.warning(g)
+    st.subheader(T("Seuils et paramètres en vigueur", "Thresholds and parameters in force"))
+    table(pd.DataFrame(ins.settings_rows(profile, ui.lang() == "Français")).drop(columns=["path"]),
+          column_config={"setting": st.column_config.Column(T("Paramètre", "Setting")), "value": st.column_config.Column(T("Valeur", "Value")),
+                         "control": st.column_config.Column(T("Contrôle", "Control"))})
+    st.subheader(T("Comparaison avec l'analyse affichée", "Comparison with the displayed run"))
+    used_file = run["dir"] / "config" / "config.yaml" if run else None
+    if used_file is None or not used_file.exists():
+        st.caption(T("Aucune analyse à comparer.", "No run to compare."))
+    else:
+        diff = ins.settings_diff(yaml.safe_load(used_file.read_text(encoding="utf-8")), profile)
+        if not diff:
+            st.success(T(f"{run['dir'].name} a utilisé exactement les réglages actuels.", f"{run['dir'].name} used exactly the current settings."))
+        else:
+            ui.box(T("Réglages différents", "Different settings"), T("Cette analyse a utilisé d'autres valeurs que celles en vigueur : ses alertes ne se comparent pas directement.",
+                                                                    "This run used other values than the ones in force: its alerts are not directly comparable."), ui.VIOLET)
+            table(pd.DataFrame(diff).rename(columns={"path": T("paramètre", "setting"), "used": T("utilisé", "used"), "current": T("actuel", "current")}))
+    ui.box(T("Comment modifier un seuil", "How to change a threshold"),
+           T("Les seuils se changent uniquement dans config/profile.yaml, jamais dans le code. À chaque changement : augmenter profile_version, aligner le catalogue "
+             "(python emira_explain_controls/profile_sync.py) et relancer l'analyse. Chaque analyse enregistre les réglages qu'elle a utilisés.",
+             "Thresholds are changed only in config/profile.yaml, never in the code. With each change: raise profile_version, align the catalogue "
+             "(python emira_explain_controls/profile_sync.py) and rerun the analysis. Every run records the settings it used."), ui.INDIGO)
+    with st.expander(T("Voir le fichier de réglages (YAML)", "Show the settings file (YAML)")):
+        st.code(pl.PROFILE_PATH.read_text(encoding="utf-8"), language="yaml")
 
 elif page == "controls":
     cat = yaml.safe_load(pl.CONTROLS_PATH.read_text(encoding="utf-8"))
@@ -639,20 +728,57 @@ elif page == "controls":
     st.code(pl.PROFILE_PATH.read_text(encoding="utf-8"), language="yaml")
 
 elif page == "blind":
-    ui.box(T("Règle du jeu", "The rule"), T("La liste des erreurs est lue ici, après la détection. Le programme de détection ne la voit jamais.", "The register is read only here, after detection. The detector never sees it."), ui.VIOLET)
-    f = st.file_uploader(T("Liste des erreurs (CSV : error_id, series_id, period, expected_anomaly)", "Error register (CSV)"), type="csv")
-    if f:
-        lines = list(csv.DictReader(io.StringIO(f.getvalue().decode("utf-8-sig"))))
-        if not lines or not {"series_id", "period"} <= set(lines[0]):
-            st.error(T("Il faut au moins les colonnes series_id et period.", "The register needs at least the columns series_id and period."))
-            st.stop()
-        res = pl.evaluate_register(run["alerts"], lines)
-        k = st.columns(5)
-        ui.card(k[0], T("Erreurs trouvées", "Errors found"), res["found"], "", ui.TEAL)
-        ui.card(k[1], T("Erreurs manquées", "Errors missed"), res["missed"], "", ui.ROSE)
-        ui.card(k[2], T("Rappel", "Recall"), f"{res['recall']:.0%}", T("part des erreurs trouvées", "share of errors found"), ui.INDIGO)
-        ui.card(k[3], T("Précision", "Precision"), f"{res['precision']:.0%}", T("part des alertes dans la liste", "share of alerts in register"), ui.VIOLET)
-        ui.card(k[4], T("Alertes hors liste", "Alerts outside register"), res["extra_alerts"], T("à examiner", "to examine"), ui.BLUE)
-        table(pd.DataFrame([{**e, "periods": ", ".join(e["periods"]), "alerts": ", ".join(e["alerts"]),
-                             "result": "found" if e["alerts"] else "missed"} for e in res["errors"]]))
-        st.caption(T("Une alerte hors liste n'est pas forcément fausse : certaines sont de vrais mouvements économiques.", "Alerts outside the register are not automatically false positives."))
+    tab_blind, tab_time = st.tabs([T("Test à l'aveugle", "Blind test"), T("Temps de relecture", "Review time")])
+    with tab_blind:
+        ui.box(T("Règle du jeu", "The rule"), T("La liste des erreurs est lue ici, après la détection. Le programme de détection ne la voit jamais.", "The register is read only here, after detection. The detector never sees it."), ui.VIOLET)
+        f = st.file_uploader(T("Liste des erreurs (CSV : error_id, series_id, period, expected_anomaly)", "Error register (CSV)"), type="csv")
+        if f:
+            lines = list(csv.DictReader(io.StringIO(f.getvalue().decode("utf-8-sig"))))
+            if not lines or not {"series_id", "period"} <= set(lines[0]):
+                st.error(T("Il faut au moins les colonnes series_id et period.", "The register needs at least the columns series_id and period."))
+            else:
+                res = pl.evaluate_register(run["alerts"], lines)
+                k = st.columns(5)
+                ui.card(k[0], T("Erreurs trouvées", "Errors found"), res["found"], "", ui.TEAL)
+                ui.card(k[1], T("Erreurs manquées", "Errors missed"), res["missed"], "", ui.ROSE)
+                ui.card(k[2], T("Rappel", "Recall"), f"{res['recall']:.0%}", T("part des erreurs trouvées", "share of errors found"), ui.INDIGO)
+                ui.card(k[3], T("Précision", "Precision"), f"{res['precision']:.0%}", T("part des alertes dans la liste", "share of alerts in register"), ui.VIOLET)
+                ui.card(k[4], T("Alertes hors liste", "Alerts outside register"), res["extra_alerts"], T("à examiner", "to examine"), ui.BLUE)
+                table(pd.DataFrame([{**e, "periods": ", ".join(e["periods"]), "alerts": ", ".join(e["alerts"]),
+                                     "result": "found" if e["alerts"] else "missed"} for e in res["errors"]]))
+                st.caption(T("Une alerte hors liste n'est pas forcément fausse : certaines sont de vrais mouvements économiques.", "Alerts outside the register are not automatically false positives."))
+    with tab_time:
+        scope = st.radio(T("Périmètre", "Scope"), ["run", "all"], horizontal=True, key="time_scope",
+                         format_func=lambda v: T("Cette analyse", "This run") if v == "run" else T("Toutes les analyses", "All runs"))
+        target = st.number_input(T("Objectif par décision (secondes)", "Target per decision (seconds)"), min_value=5, max_value=3600, value=60, step=5, key="time_target")
+        if scope == "run":
+            reviews, scoped_alerts = run["reviews"], run["alerts"]
+        else:
+            loaded = [pl.load_run(p) for p in runs]
+            reviews, scoped_alerts = [r for x in loaded for r in x["reviews"]], [a for x in loaded for a in x["alerts"]]
+        times = ins.review_times(reviews, scoped_alerts)
+        if times.empty:
+            ui.box(T("Aucune décision chronométrée", "No timed decision"),
+                   T("Le temps est mesuré entre l'ouverture d'une alerte et la décision. Relisez quelques alertes pour alimenter ce test.", "Time is measured from opening an alert to the decision. Review a few alerts to feed this test."), ui.BLUE)
+            st.button(T("Commencer la revue", "Start the review"), type="primary", on_click=go_to, args=("review", "Business reviewer"), key="time_start")
+        else:
+            sm = ins.time_summary(times, target)
+            k = st.columns(4)
+            ui.card(k[0], T("Décisions chronométrées", "Timed decisions"), sm["count"], "", ui.INDIGO)
+            ui.card(k[1], T("Temps médian", "Median time"), f"{sm['median']:.0f} s", T(f"moyenne {sm['mean']:.0f} s", f"mean {sm['mean']:.0f} s"), ui.TEAL)
+            ui.card(k[2], T("9 décisions sur 10 en moins de", "9 in 10 decisions under"), f"{sm['p90']:.0f} s", T(f"le plus long : {sm['max']:.0f} s", f"longest: {sm['max']:.0f} s"), ui.VIOLET)
+            ui.card(k[3], T("Dans l'objectif", "Within target"), f"{sm['within_target_pct']:.0f} %", T(f"objectif : {target} s", f"target: {target} s"), ui.BLUE)
+            fig = px.histogram(times, x="seconds", nbins=20, labels={"seconds": T("secondes par décision", "seconds per decision"), "count": T("décisions", "decisions")}, color_discrete_sequence=[ui.INDIGO])
+            fig.add_vline(x=target, line_dash="dash", line_color=ui.ROSE)
+            st.plotly_chart(ui.plot(fig, 300), width="stretch")
+            names = {"status": T("Décision", "Decision"), "reviewer": T("Relecteur", "Reviewer"), "anomaly_id": T("Type d'anomalie", "Anomaly type")}
+            c1, c2, c3 = st.columns(3)
+            for col, field in zip((c1, c2, c3), ("status", "reviewer", "anomaly_id")):
+                grouped = times.groupby(field)["seconds"].agg(["count", "median"]).reset_index()
+                if field == "status":
+                    grouped[field] = grouped[field].map(ui.status_label)
+                elif field == "anomaly_id":
+                    grouped[field] = grouped[field].map(ui.type_label)
+                col.subheader(names[field])
+                col.dataframe(grouped.rename(columns={field: names[field], "count": T("nombre", "count"), "median": T("médiane (s)", "median (s)")}).round(0),
+                              hide_index=True, width="stretch")
