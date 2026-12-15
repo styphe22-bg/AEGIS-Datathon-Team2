@@ -1,5 +1,11 @@
 # Changelog - stage 4 Explain and control catalogue
 
+## 3.2 - 2026-12-15 (catalogue CC-2.1-T2.8)
+Freeze alignment, same evening.
+- OD-05, OD-06 and OD-07 settled: pipeline.py calls the combined engine, the v2 pipeline and profile are deleted, the detection: block lives in the loaded profiles; AN09/AN10/ML01 map to DT-06/DT-05/DT-07 in code and catalogue; the 2425 missing-quarter alerts belonged to the full-history extract, the submitted 2014 window raises 2 on the test pair and 0 on the reference.
+- Stale references repaired: parameters_source points to the detection: block of the loaded profiles, completeness window and settings_file name the 2014 profile (BIS-CREDIT-2014).
+- Remeasured with Isolation Forest: BIS test 170 alerts, reference 149, evidence and explanations 100 %.
+
 ## 3.1 - 2026-12-15 (catalogue CC-2.1-T2.7)
 Written the same afternoon the combined detection module landed.
 - Explanation templates for the three methods it adds: AN09 (CUSUM shift, stating its size in percent or in the unit of the series), AN10 (rolling average) and ML01 (Isolation Forest, whose text says plainly that the model gives no reason). The team's own test `tests/test_detect_all.py` now passes.
