@@ -1,7 +1,0 @@
-error_id,row_id,dataset,country_code,series,period,error_type,original_value,injected_value,notes
-ERR-001,REF-002835,credit_to_gdp_gaps,FR,C: Credit-to-GDP gaps (actual-trend),2003-Q1,point_spike,1.7318,10.3908,Spike x6 on France credit-to-GDP gap
-ERR-002,REF-000863,credit_non_financial_sector,US,C: Non financial sector | M: Market value,1987-Q1,point_spike,175.7,439.25,Spike x2.5 on US non-financial sector credit (% GDP)
-ERR-003,REF-001272..REF-001283,credit_to_gdp_gaps,DE,A: Credit-to-GDP ratios (actual data),2023-Q3..2026-Q2,persistent_shift,start=139.87250300924 (n=12 quarters),start=174.8725 (+35.0),Persistent +35 pp shift over last 12 quarters on Germany ratio
-ERR-004,REF-000589,credit_non_financial_sector,GB,C: Non financial sector | M: Market value,2026-Q1,missing_value,217.0,,Missing value on recent quarter for UK
-ERR-005,REF-003868,credit_to_gdp_gaps,JP,B: Credit-to-GDP trend (HP filter),1977-Q2,duplicate_observation,140.4374,140.4374,Duplicated quarterly observation for Japan trend
-ERR-006,REF-002235,credit_to_gdp_gaps,ES,C: Credit-to-GDP gaps (actual-trend),2003-Q2,point_spike,26.4734,-132.367,Sharp negative drop (x-5) on Spain credit-to-GDP gap
