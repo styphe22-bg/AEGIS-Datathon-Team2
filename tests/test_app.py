@@ -170,16 +170,14 @@ def test_method_filter_and_impact_sort_in_the_work_queue(tmp_path, monkeypatch):
     at = AppTest.from_file(str(ROOT / "app.py"), default_timeout=90).run()
     assert "Méthode" in [m.label for m in at.multiselect]  # the filter exists on both tabs
     assert [m.label for m in at.multiselect].count("Méthode") == 2
-    assert not [s for s in at.selectbox if s.label == "Trier par"]  # no impact yet: no sort choice
+    assert [s for s in at.selectbox if s.label == "Trier par"]  # detect_all gives every alert an impact: sort choice is shown
     at.multiselect(key="q_method_Français").set_value(["Comparaison aux autres pays"]).run()
     assert not at.exception
     next(b for b in at.button if b.label == "Traiter la plus urgente").click().run()
     first = at.session_state["review_alert"]
     assert pl.load_run(out)["alerts"][[a["alert_id"] for a in pl.load_run(out)["alerts"]].index(first)]["method"] == "M4_PEER"
-    # with an impact provided by the detection, the sort choice appears and orders by impact
-    _with_extras(monkeypatch, impact=True)
+    # sorting by impact orders the work queue by the detection's own impact value
     at = AppTest.from_file(str(ROOT / "app.py"), default_timeout=90).run()
-    assert [s for s in at.selectbox if s.label == "Trier par"]
     at.selectbox(key="q_sort").set_value("impact").run()
     assert not at.exception
     next(b for b in at.button if b.label == "Traiter la plus urgente").click().run()

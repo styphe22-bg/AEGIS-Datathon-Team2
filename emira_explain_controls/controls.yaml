@@ -50,6 +50,21 @@ anomalies:
   reason_code: EVIDENCE_GAP
   control_id: EV-01, EV-02
   severity_guidance: High
+- anomaly_id: AN09
+  type: Lasting shift (CUSUM)
+  reason_code: CUSUM_SHIFT
+  control_id: DT-01
+  severity_guidance: High from 4 quarters, otherwise Medium
+- anomaly_id: AN10
+  type: Gap to rolling average
+  reason_code: ROLLING_AVERAGE_GAP
+  control_id: DT-01
+  severity_guidance: High from 30 %, otherwise Medium
+- anomaly_id: ML01
+  type: Atypical movement (Isolation Forest)
+  reason_code: ML_OUTLIER
+  control_id: DT-01
+  severity_guidance: High from score 0.75, otherwise Medium
 - anomaly_id: VAL
   type: Value outside limits (team addition)
   reason_code: VALUE_OUT_OF_LIMITS

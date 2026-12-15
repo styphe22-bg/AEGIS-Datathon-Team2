@@ -37,3 +37,11 @@ series_first_period:
   TC_NF_GB: 1966-Q1
   TC_NF_JP: 1997-Q4
   TC_NF_US: 1947-Q4
+
+# Detection methods (src/aegis/detect_all.py). Every method is ON; set enabled: false only to compare.
+detection:
+  version: "1.0.0"
+  leo_rules: {enabled: true}
+  cusum: {enabled: true, window: 20, min_history: 12, k: 2.0, h: 8.0, min_duration: 2, high_from_duration: 4, max_duration: 12}
+  ml: {enabled: true, n_estimators: 200, random_state: 42, threshold: 0.65, high_from: 0.75}
+  rolling_average: {enabled: true, window: 8, min_history: 6, threshold_pct: 15.0, high_from_pct: 30.0, min_abs_mean: 10.0}

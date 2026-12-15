@@ -84,7 +84,8 @@ def _quarters(first: str, last: str) -> list[str]:
 def _observations(values: dict, first: str, last: str) -> list:
     """Quarters from 4 before the first flagged one to 1 after the last, only those that have a value."""
     lo, hi = det.q_index(first) - 4, det.q_index(last) + 1
-    return [[det.q_name(i), values[det.q_name(i)]] for i in range(lo, hi + 1) if det.q_name(i) in values]
+    obs = [[det.q_name(i), values[det.q_name(i)]] for i in range(lo, hi + 1) if det.q_name(i) in values]
+    return obs or [[first, None]]   # a missing quarter has no neighbour value: keep the quarter itself so the alert is never empty
 
 
 # ---------------------------------------------------------------------------------------------
@@ -108,7 +109,9 @@ def _frame(meta: dict):
 def _leo_config(profile: dict, cfg: dict, ml_on: bool) -> dict:
     u = profile["thresholds"]["unusual_change"]
     return {
-        "missing_periods": {"expected_start": profile["expected_first_period"], "expected_end": profile["expected_last_period"]},
+        "missing_periods": {"expected_start": profile["expected_first_period"], "expected_end": profile["expected_last_period"],
+                            "series_start": dict(profile.get("series_first_period") or {}),
+                            "series_end": dict(profile.get("series_last_period") or {})},
         "point_spikes": {"window": u["window"], "min_history": u["min_history"], "threshold": u["threshold"], "high_from": u["high_from"]},
         "cusum": {k: v for k, v in cfg["cusum"].items()},
         "ml": {**{k: v for k, v in cfg["ml"].items()}, "enabled": ml_on},

@@ -101,6 +101,24 @@ def full_text(code: str, a: dict) -> str:
         return (f"Run evidence: {len(items)} required item(s) missing ({shown}). Completion is "
                 f"{fmt(f['completion_pct'])} % against a minimum of {thr} %. The evidence pack is marked "
                 f"incomplete until these items are added.")
+    if code == "AN09":
+        pct, absv = f.get("level_change_pct"), f.get("shift_abs")
+        size = f"{fmt(abs(pct))} %" if pct is not None else f"{fmt(abs(absv))} points"
+        sign = pct if pct is not None else absv
+        end = "The shift is still ongoing." if f.get("ongoing") else f"It ends after {f['shift_end']}."
+        return (f"{who}: from {f['shift_start']} the level stays about {size} {'below' if sign < 0 else 'above'} "
+                f"its usual path for {fmt(f['duration_quarters'])} quarters. {end} The CUSUM statistic reaches "
+                f"{score} against a limit of {thr}. Compare with the preceding values: a break, a reclassification or a loading error.")
+    if code == "AN10":
+        dev = f["deviation_pct"]
+        return (f"{who}: the value {fmt(a.get('value'))} in {period} is {fmt(abs(dev))} % {'below' if dev < 0 else 'above'} "
+                f"the average {fmt(f['rolling_mean'])} of the previous {fmt(f['window'])} quarters. The rule flags "
+                f"gaps above {thr} %. A trending series can pass this limit without an error; check the neighbouring values.")
+    if code == "ML01":
+        unit = f.get("change_unit", "%")
+        return (f"{who}: in {period} the change of {fmt(f['observed_change_pct'])} {unit} is atypical compared with its "
+                f"history and the other series (Isolation Forest score {score}, limit {thr}). The model flags unusual "
+                f"combinations of change size and recent volatility; it does not say why. Check the value against the source.")
     raise KeyError(code)
 
 
@@ -108,7 +126,9 @@ def full_text(code: str, a: dict) -> str:
 READABLE = {"MISSING_PERIOD": "missing quarter or value", "DUPLICATE": "duplicate row", "POINT_SPIKE": "unusual one-off change",
             "PERSISTENT_SHIFT": "lasting change in level", "STALE_SERIES": "value repeated unchanged",
             "PEER_DIVERGENCE": "change unlike other countries", "CROSS_SERIES_INCONSISTENCY": "related series disagree",
-            "EVIDENCE_GAP": "evidence missing", "VALUE_OUT_OF_LIMITS": "value outside limits"}
+            "EVIDENCE_GAP": "evidence missing", "VALUE_OUT_OF_LIMITS": "value outside limits",
+            "CUSUM_SHIFT": "lasting shift in level", "ROLLING_AVERAGE_GAP": "value far from its recent average",
+            "ML_OUTLIER": "atypical movement flagged by the model"}
 
 
 def short_text(code: str | None, a: dict) -> str:
