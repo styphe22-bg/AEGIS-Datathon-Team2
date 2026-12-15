@@ -76,7 +76,19 @@ def render_report(run_dir: Path | str, comp: dict, entries: list[dict], checklis
         rows.append({**a,
                      "status": r.get("status", a.get("status", "New")),
                      "reviewer": ev.get_field(r, "reviewer_id", aliases) if r else None,
-                     "decision": ev.get_field(r, "reason", aliases) if r else None})
+                     "decided_at": ev.get_field(r, "decided_at", aliases) if r else None,
+                     "decision": ev.get_field(r, "reason", aliases) if r else None,
+                     "action": ev.get_field(r, "action", aliases) if r else None,
+                     "business_comment": ev.get_field(r, "business_comment", aliases) if r else None})
+    all_reviews = _load(run_dir, files["reviews"]) or []
+    decisions = [{"alert_id": r.get("alert_id"), "status": r.get("status"),
+                  "reviewer_id": ev.get_field(r, "reviewer_id", aliases), "reviewer_role": r.get("reviewer_role"),
+                  "decided_at": ev.get_field(r, "decided_at", aliases), "reason": ev.get_field(r, "reason", aliases),
+                  "action": ev.get_field(r, "action", aliases), "feedback_label": r.get("feedback_label"),
+                  "business_comment": ev.get_field(r, "business_comment", aliases)}
+                 for r in all_reviews if isinstance(r, dict)]
+    reviewers = sorted({str(d["reviewer_id"]) for d in decisions if ev.is_present(d["reviewer_id"])})
+    comments = ev.load_business_comments(run_dir, checklist)
 
     pct_cls = "ok" if comp["meets_threshold"] else "ko"
     st_cls = "ok" if comp["status"] == "complete" else "warn"
@@ -169,14 +181,29 @@ computed {e(comp.get('computed_at'))}</div>
 {table(rows, [("rank", "Rank"), ("alert_id", "Alert"), ("country", "Country"), ("period", "Period"), ("value", "Value"),
               ("method", "Method"), ("score", "Score"), ("threshold", "Threshold"), ("severity", "Severity"),
               ("reason_code", "Reason code"), ("explanation", "Explanation"), ("status", "Status"),
-              ("reviewer", "Reviewer"), ("decision", "Decision reason")], "No alert (zero recorded)")}
+              ("reviewer", "Reviewer"), ("decided_at", "Decided at"), ("decision", "Decision reason"),
+              ("action", "Action"), ("business_comment", "Business comment")], "No alert (zero recorded)")}
+
+<h2>Reviewer decisions ({len(decisions)}), all versions</h2>
+<p class="sub">Reviewers: {e(", ".join(reviewers)) if reviewers else "none yet"}. The log is append-only: a later decision
+is added after an earlier one, nothing is erased. AEGIS flags and records; it never corrects the data.</p>
+<details><summary>Show every decision</summary>
+{table(decisions, [("alert_id", "Alert"), ("status", "Status"), ("reviewer_id", "Reviewer"), ("reviewer_role", "Role"),
+                   ("decided_at", "Decided at"), ("reason", "Reason"), ("action", "Action"),
+                   ("feedback_label", "Feedback label"), ("business_comment", "Business comment")], "No decision recorded yet")}
+</details>
+
+<h2>Business comments ({len(comments)})</h2>
+{table(comments, [("comment_id", "ID"), ("author_id", "Author"), ("role", "Role"), ("written_at", "Written at"),
+                  ("about", "About"), ("comment", "Comment")], "No business comment yet")}
 
 <h2>Replay</h2>
 {replay_html}
 
 <h2>Retention</h2>
 {table([ret] if ret else [], [("retention_years", "Years"), ("retain_until", "Retain until"), ("policy_version", "Policy version"),
-                              ("decision_status", "Decision status"), ("on_expiry", "On expiry"), ("policy_source", "Source")], "No retention policy")}
+                              ("decision_status", "Decision status"), ("validated_by", "Validated by"),
+                              ("validated_on", "Validated on"), ("on_expiry", "On expiry"), ("policy_source", "Source")], "No retention policy")}
 
 <h2>File index (manifest)</h2>
 {table(entries, [("path", "File"), ("format", "Format"), ("size_bytes", "Bytes"), ("sha256", "SHA-256"), ("created_at", "Created")])}
