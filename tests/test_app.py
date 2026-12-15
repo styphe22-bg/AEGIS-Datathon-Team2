@@ -145,4 +145,92 @@ def test_merged_pages_still_open_through_their_old_names(tmp_path, monkeypatch):
         at.session_state["page"] = old
         at.run()
         assert not at.exception and at.session_state["page"] == new
-    assert [t.label for t in at.tabs] == ["Dossier de preuves", "Historique des analyses"]
+    assert [t.label for t in at.tabs] == ["Dossier de preuves", "Journal d'exécution", "Historique des analyses"]
+
+
+def _with_extras(monkeypatch, *, impact=False, gaps=False):
+    """Make load_run add what the detection / evidence stages do not provide yet (impact) or only provide on failures (AN08)."""
+    original = pl.load_run
+
+    def patched(path):
+        r = original(path)
+        if impact:
+            for i, a in enumerate(r["alerts"]):
+                a["impact"] = float(len(r["alerts"]) - i) if i % 2 else float(i)
+        if gaps:
+            r["completeness"]["evidence_gap_alerts"] = [{"rank": 1, "component": "RUN", "acceptance_blocker": True, "blocking_items": ["RUN.outcome"],
+                                                         "missing_count": 1, "missing_items": ["RUN.outcome"], "explanation": "1 evidence item(s) missing", "status": "New"}]
+        return r
+    monkeypatch.setattr(pl, "load_run", patched)
+
+
+def test_method_filter_and_impact_sort_in_the_work_queue(tmp_path, monkeypatch):
+    monkeypatch.setattr(pl, "RUNS", tmp_path)
+    out = pl.run_pipeline(ROOT / "data" / "test.csv", runs_root=tmp_path)
+    at = AppTest.from_file(str(ROOT / "app.py"), default_timeout=90).run()
+    assert "Méthode" in [m.label for m in at.multiselect]  # the filter exists on both tabs
+    assert [m.label for m in at.multiselect].count("Méthode") == 2
+    assert not [s for s in at.selectbox if s.label == "Trier par"]  # no impact yet: no sort choice
+    at.multiselect(key="q_method_Français").set_value(["Comparaison aux autres pays"]).run()
+    assert not at.exception
+    next(b for b in at.button if b.label == "Traiter la plus urgente").click().run()
+    first = at.session_state["review_alert"]
+    assert pl.load_run(out)["alerts"][[a["alert_id"] for a in pl.load_run(out)["alerts"]].index(first)]["method"] == "M4_PEER"
+    # with an impact provided by the detection, the sort choice appears and orders by impact
+    _with_extras(monkeypatch, impact=True)
+    at = AppTest.from_file(str(ROOT / "app.py"), default_timeout=90).run()
+    assert [s for s in at.selectbox if s.label == "Trier par"]
+    at.selectbox(key="q_sort").set_value("impact").run()
+    assert not at.exception
+    next(b for b in at.button if b.label == "Traiter la plus urgente").click().run()
+    best = max(pl.load_run(out)["alerts"], key=lambda a: a["impact"])
+    assert at.session_state["review_alert"] == best["alert_id"]
+
+
+def test_evidence_gap_alerts_are_shown(tmp_path, monkeypatch):
+    monkeypatch.setattr(pl, "RUNS", tmp_path)
+    pl.run_pipeline(ROOT / "data" / "test.csv", runs_root=tmp_path)
+    at = AppTest.from_file(str(ROOT / "app.py"), default_timeout=90).run()
+    assert not [m for m in at.markdown if "preuves manquantes" in m.value]  # nothing to show when the pack is complete
+    _with_extras(monkeypatch, gaps=True)
+    at = AppTest.from_file(str(ROOT / "app.py"), default_timeout=90).run()
+    assert [m for m in at.markdown if "1 alerte(s) de preuves manquantes (AN08)" in m.value]
+    at.session_state["page"] = "evidence"
+    at.run()
+    assert not at.exception and "Alertes de preuves manquantes (AN08)" in [s.value for s in at.subheader]
+
+
+def test_settings_log_history_and_review_time_screens(tmp_path, monkeypatch):
+    monkeypatch.setattr(pl, "RUNS", tmp_path)
+    out = pl.run_pipeline(ROOT / "data" / "test.csv", runs_root=tmp_path)
+    aid = pl.load_run(out)["alerts"][0]["alert_id"]
+    pl.add_review(out, aid, "Expected movement", "tester", "known event", review_seconds=42)
+    at = AppTest.from_file(str(ROOT / "app.py"), default_timeout=90)
+    at.session_state["page"] = "settings"
+    at.run()
+    assert not at.exception
+    assert [m for m in at.markdown if "Version des réglages" in m.value] and [m for m in at.markdown if "alignés" in m.value]
+    assert [s for s in at.success if "exactement les réglages actuels" in s.value]
+    # a run made with other settings is reported as such
+    cfg = out / "config" / "config.yaml"
+    cfg.write_text(cfg.read_text(encoding="utf-8").replace("threshold: 3.5", "threshold: 4.0", 1), encoding="utf-8")
+    at.run()
+    assert [m for m in at.markdown if "Réglages différents" in m.value]
+    # review time: the decision recorded above is timed
+    at.session_state["page"] = "blind"
+    at.run()
+    assert not at.exception and [t.label for t in at.tabs] == ["Test à l'aveugle", "Temps de relecture"]
+    assert [m for m in at.markdown if "Décisions chronométrées" in m.value]
+    # history filters narrow the list
+    at.session_state["page"] = "evidence"
+    at.run()
+    assert not at.exception
+    at.text_input(key="h_text").set_value("no such run").run()
+    assert [m for m in at.markdown if "Aucune analyse ne correspond aux filtres" in m.value]
+
+
+def test_every_piece_of_information_is_within_three_clicks():
+    from aegis import insights as ins
+    assert all(ins.clicks(e) <= 3 for e in ins.INFO_MAP)
+    pages = {e[2] for e in ins.INFO_MAP}
+    assert {"queue", "review", "run", "overview", "quality", "evidence", "settings", "controls", "blind"} <= pages
