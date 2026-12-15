@@ -1,0 +1,35 @@
+{
+  "computed_at": "2026-12-15T13:02:04+00:00",
+  "input_rows": 5138,
+  "alert_count": 287,
+  "reviewed_count": 0,
+  "alerts_by_severity": {
+    "High": 65,
+    "Medium": 222
+  },
+  "alerts_by_status": {
+    "new": 287,
+    "confirmed anomaly": 0,
+    "expected movement": 0,
+    "false positive": 0,
+    "deferred": 0
+  },
+  "alerts_by_reason_code": {
+    "POINT_SPIKE": 204,
+    "DUPLICATE": 2,
+    "PERSISTENT_SHIFT": 4,
+    "MISSING_PERIOD": 1,
+    "VALUE_OUT_OF_LIMITS": 7,
+    "PEER_DIVERGENCE": 68,
+    "STALE_SERIES": 1
+  },
+  "alerts_by_method": {
+    "M3_MEDIAN_MAD": 208,
+    "M1_RULES": 11,
+    "M4_PEER": 68
+  },
+  "reviewers": [],
+  "decisions_recorded": 0,
+  "decisions_with_business_comment": 0,
+  "business_comments_count": 0
+}

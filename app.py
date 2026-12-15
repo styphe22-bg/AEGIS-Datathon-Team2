@@ -410,6 +410,8 @@ elif page == "run":
         st.button(T("Devenir analyste de production", "Act as Production analyst"), on_click=go_to, args=("run", "Production analyst"))
     options = {"test": T("Fichier de test (avec erreurs ajoutées)", "Test file (with injected errors)"),
                "reference": T("Fichier de référence (sans erreurs ajoutées)", "Reference file (no injected errors)"),
+               "bis_reference": T("Référence BIS de l’équipe", "Team BIS reference"),
+               "bis_test": T("Test BIS de l’équipe", "Team BIS test"),
                "upload": T("Mon propre fichier CSV", "My own CSV file")}
     choice = st.radio(T("Quel fichier analyser ?", "Which file?"), list(options), format_func=options.get, horizontal=True, key="choice")
     upload, meta = None, {}
@@ -430,6 +432,11 @@ elif page == "run":
                         path.write_bytes(upload.getvalue())
                         meta["source_sha256"] = ev.sha256_file(path)
                         out = pl.run_pipeline(path, started_by=user or role, source=meta)
+                elif choice in {"bis_reference", "bis_test"}:
+                    dataset = choice.removeprefix("bis_")
+                    path = ROOT / "data" / dataset / f"bis_{dataset}_6countries.csv"
+                    out = pl.run_pipeline(path, profile_path=ROOT / "config" / "profile_bis.yaml",
+                                          started_by=user or role)
                 else:
                     out = pl.run_pipeline(ROOT / "data" / f"{choice}.csv", started_by=user or role)
             r = pl.load_run(out)

@@ -1,0 +1,148 @@
+{
+  "run_id": "RUN-20261215-130203-2",
+  "manifest_version": 1,
+  "created_at": "2026-12-15T13:02:04+00:00",
+  "hash_algorithm": "SHA-256",
+  "checklist_version": "1.2.0",
+  "completion": {
+    "status": "complete",
+    "percent": 100.0,
+    "numerator": 3841,
+    "denominator": 3841,
+    "acceptance_blocked": false,
+    "missing_count": 0,
+    "run_outcome": "awaiting review"
+  },
+  "retention": {
+    "policy_version": "EP-1.1",
+    "policy_source": "evidence_policy.yaml",
+    "retention_years": 5,
+    "retain_until": "2031-12-15",
+    "decision_status": "validated",
+    "validated_by": "Team 2, against the jury benchmark (at least 5 years)",
+    "validated_on": "2026-12-15",
+    "on_expiry": "Review before deletion; the application lists expired runs but never deletes them."
+  },
+  "note": "manifest*.json files are not listed (a file cannot contain its own hash).",
+  "files": [
+    {
+      "path": "alerts.json",
+      "format": "JSON",
+      "size_bytes": 471172,
+      "sha256": "19828e92c93144978bf7a440ec8db589c54ff23a53463f4b5fb6a36954d6befd",
+      "created_at": "2026-12-15T13:02:04+00:00"
+    },
+    {
+      "path": "config/config.yaml",
+      "format": "YAML",
+      "size_bytes": 1549,
+      "sha256": "460d23b5a6e8e09dcb6d6f24984a53996ac9d3364e0dc4e682aac6c5bee17c1c",
+      "created_at": "2026-12-15T13:02:04+00:00"
+    },
+    {
+      "path": "config/controls.yaml",
+      "format": "YAML",
+      "size_bytes": 52763,
+      "sha256": "1f09d8a66da5dae1b04db57131980af203517afe93d15be6752ace3d6013b869",
+      "created_at": "2026-12-15T13:02:04+00:00"
+    },
+    {
+      "path": "environment.json",
+      "format": "JSON",
+      "size_bytes": 2978,
+      "sha256": "f3239645891931710e37e28790589f12eb5270783175a4fecaeab5281f1b754d",
+      "created_at": "2026-12-15T13:02:03+00:00"
+    },
+    {
+      "path": "evidence/completeness_v1.json",
+      "format": "JSON",
+      "size_bytes": 1878917,
+      "sha256": "7cd016733781cef2797671146937edc606542f2e62bd2ce8c71c3f9dee974331",
+      "created_at": "2026-12-15T13:02:04+00:00"
+    },
+    {
+      "path": "evidence/evidence_gap_alerts_v1.json",
+      "format": "JSON",
+      "size_bytes": 3,
+      "sha256": "37517e5f3dc66819f61f5a7bb8ace1921282415f10551d2defa5c3eb0985b570",
+      "created_at": "2026-12-15T13:02:04+00:00"
+    },
+    {
+      "path": "evidence/report_v1.html",
+      "format": "HTML",
+      "size_bytes": 504569,
+      "sha256": "b9b20e8e21c85f020525b4605bc82dc8dd6876ee340b6ad107c2b30528c25394",
+      "created_at": "2026-12-15T13:02:04+00:00"
+    },
+    {
+      "path": "evidence/summary_v1.json",
+      "format": "JSON",
+      "size_bytes": 745,
+      "sha256": "7786f51f2a8a0a97f2a437c48c57aacd28a6ee9fe4f01124673151733b49207b",
+      "created_at": "2026-12-15T13:02:04+00:00"
+    },
+    {
+      "path": "input/bis_test_6countries.csv",
+      "format": "CSV",
+      "size_bytes": 612133,
+      "sha256": "40f32f0015f41711a161ca6976c7f9da57156b998b3dd65506ac8db0c238a0db",
+      "created_at": "2026-12-15T13:02:03+00:00"
+    },
+    {
+      "path": "input/source.json",
+      "format": "JSON",
+      "size_bytes": 567,
+      "sha256": "b42b737f40e668fdcdd32203c811c1a57388d1d4b5111d3dadf55f73bba139a1",
+      "created_at": "2026-12-15T13:02:03+00:00"
+    },
+    {
+      "path": "logs/steps.jsonl",
+      "format": "JSON Lines",
+      "size_bytes": 968,
+      "sha256": "c1562c76af0cfeba86f1db6c8db50d4cd3715f8733554fa210270ace1bea9eab",
+      "created_at": "2026-12-15T13:02:04+00:00"
+    },
+    {
+      "path": "model.json",
+      "format": "JSON",
+      "size_bytes": 1627,
+      "sha256": "019327f0e8b6af9199d88b1fab76fba4c5c7a4a298bf3c7f03fecafeecc32265",
+      "created_at": "2026-12-15T13:02:04+00:00"
+    },
+    {
+      "path": "quality/checks.json",
+      "format": "JSON",
+      "size_bytes": 2380,
+      "sha256": "6fe3e675f8cf4f019a3815633752ad98964547ebbe50add8326f7e778f3831db",
+      "created_at": "2026-12-15T13:02:04+00:00"
+    },
+    {
+      "path": "quality/ex01_result.json",
+      "format": "JSON",
+      "size_bytes": 554,
+      "sha256": "e5897d4bc1ba7a92df7d340f5a1e875bcf5dfc064c3d53472634f1be7d9c86d0",
+      "created_at": "2026-12-15T13:02:04+00:00"
+    },
+    {
+      "path": "replay_instructions.md",
+      "format": "Markdown",
+      "size_bytes": 550,
+      "sha256": "59c1a491c6388962f6b738a30590f0e61aff9f6dc4ee412aa8913b5ee1ad2eb5",
+      "created_at": "2026-12-15T13:02:04+00:00"
+    },
+    {
+      "path": "reviews.jsonl",
+      "format": "JSON Lines",
+      "size_bytes": 0,
+      "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+      "created_at": "2026-12-15T13:02:04+00:00"
+    },
+    {
+      "path": "run.json",
+      "format": "JSON",
+      "size_bytes": 381,
+      "sha256": "4919846806a5e306be3bbdd17f610ceea22efe890727d6ba77daca3e993e3ee2",
+      "created_at": "2026-12-15T13:02:04+00:00"
+    }
+  ]
+}
