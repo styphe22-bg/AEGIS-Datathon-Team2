@@ -1,0 +1,39 @@
+# All detection settings. Change a value here, never in the code.
+profile_id: BIS-CREDIT-FULL
+profile_version: "1.1"
+expected_first_period: 1947-Q4
+expected_last_period: 2026-Q2
+expected_rows: 5136
+row_tolerance_pct: 2
+max_data_age_days: 120
+thresholds:
+  value_limits: {credit: [0, null], ratio: [0, 400], total_credit_ratio: [0, 400], trend: [0, null], gap: [null, null]}
+  cross_series: {tolerance_pct: 6}
+  unusual_change: {window: 20, min_history: 8, threshold: 3.5, high_from: 6, shift_min: 2, shift_max: 6}
+  stale: {min_repeats: 2}
+  peer: {threshold: 3.5, min_group: 5, min_spread: 0.0075}
+series_first_period:
+  CG_GAP_DE: 1970-Q4
+  CG_GAP_ES: 1980-Q1
+  CG_GAP_FR: 1979-Q4
+  CG_GAP_GB: 1973-Q1
+  CG_GAP_JP: 1974-Q4
+  CG_GAP_US: 1957-Q4
+  CG_RATIO_DE: 1960-Q4
+  CG_RATIO_ES: 1970-Q1
+  CG_RATIO_FR: 1969-Q4
+  CG_RATIO_GB: 1963-Q1
+  CG_RATIO_JP: 1964-Q4
+  CG_RATIO_US: 1947-Q4
+  CG_TREND_DE: 1970-Q4
+  CG_TREND_ES: 1980-Q1
+  CG_TREND_FR: 1979-Q4
+  CG_TREND_GB: 1973-Q1
+  CG_TREND_JP: 1974-Q4
+  CG_TREND_US: 1957-Q4
+  TC_NF_DE: 1998-Q4
+  TC_NF_ES: 1995-Q1
+  TC_NF_FR: 1998-Q4
+  TC_NF_GB: 1966-Q1
+  TC_NF_JP: 1997-Q4
+  TC_NF_US: 1947-Q4

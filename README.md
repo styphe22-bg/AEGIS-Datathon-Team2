@@ -23,14 +23,16 @@ Command line: `python run.py --input data/test.csv`  ·  Tests: `python -m pytes
 Emira's and Basma's code comes from their branches, unchanged except two report colours (src/aegis/report.py).
 `detect.py`, `pipeline.py`, `run.py` and `app.py` are a first AI-written version: each owner reviews and tests them.
 
-## Data: replace before the final submission
-`data/reference.csv` is rebuilt from the prototype v1.8 data and `data/test.csv` is the prototype's test copy.
-They are not our own BIS download. Colombe: produce our reference from the official files, then update `data/sources.json`.
+## Data and evaluation
 
-## Current results (prototype data)
-- Test copy: 44 alerts; the 11 errors of the prototype register are all found.
-- Reference: 20 alerts (to be reviewed; not proven false positives).
-- The thresholds come from the prototype, which was tuned on these data: measure again with the team's own hidden errors.
+Streamlit offers two dataset pairs. Use the prototype pair with the Executive MBA register. Use the team BIS pair with the team register and the `config/profile_bis.yaml` profile.
+
+```sh
+python run.py --input data/test.csv
+python run.py --input data/test/bis_test_6countries.csv --config config/profile_bis.yaml
+```
+
+Open the matching register after saving the alerts. For the team data, use `CG_TREND_XX` for HP trend and `CG_GAP_XX` for actual minus trend. The provenance records store the SHA-256 for each BIS raw file, plus a SHA-256 of their filename/hash mapping in `source_sha256`.
 
 ## Limits
 Roles are declared, not authenticated. Data is stored as local files.
