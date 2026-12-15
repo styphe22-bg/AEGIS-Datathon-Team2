@@ -1,0 +1,445 @@
+[
+  {
+    "alert_id": "AN01-CREDIT_FR-2019Q3",
+    "series_id": "CREDIT_FR",
+    "country": "FR",
+    "country_name": "France",
+    "measure": "credit",
+    "period": "2019-Q3",
+    "value": null,
+    "method": "Rule: expected periods present and filled",
+    "score": 1,
+    "threshold": 0,
+    "severity": "Medium",
+    "rank": 5,
+    "reason_code": "MISSING_PERIOD",
+    "factors": {
+      "kind": "quarter absent from the file"
+    },
+    "observations": [
+      [
+        "2019-Q2",
+        3120.4
+      ],
+      [
+        "2019-Q3",
+        "absent"
+      ]
+    ],
+    "explanation": "France credit to the private non-financial sector: 2019-Q3 is flagged (quarter absent from the file). The configuration expects every quarter from the first to the latest expected period. Nothing can be checked for this quarter. This is a potential issue for review, not a confirmed error.",
+    "status": "New",
+    "anomaly_id": "AN01",
+    "control_id": "DQ-01",
+    "explanation_words": 46,
+    "explanation_variant": "full",
+    "explanation_status": "complete",
+    "validation_errors": [],
+    "validation_warnings": [],
+    "catalogue_version": "CC-1.2-T2.3",
+    "template_version": "2.0",
+    "human_review_required": true
+  },
+  {
+    "alert_id": "AN02-RATIO_DE-2021Q1",
+    "series_id": "RATIO_DE",
+    "country": "DE",
+    "country_name": "Germany",
+    "measure": "ratio",
+    "period": "2021-Q1",
+    "value": 131.2,
+    "method": "Rule: one row per series and period",
+    "score": 2,
+    "threshold": 1,
+    "severity": "High",
+    "rank": 2,
+    "reason_code": "DUPLICATE",
+    "factors": {
+      "duplicates": 2,
+      "first_row_kept": true
+    },
+    "observations": [
+      [
+        "2021-Q1",
+        131.2
+      ],
+      [
+        "2021-Q1",
+        131.2
+      ]
+    ],
+    "explanation": "Germany credit-to-GDP ratio: 2021-Q1 appears 2 times with the same series and period. Only the first row was used. A duplicate can be counted twice in a report; check whether the file was loaded twice.",
+    "status": "New",
+    "anomaly_id": "AN02",
+    "control_id": "DQ-02",
+    "explanation_words": 35,
+    "explanation_variant": "full",
+    "explanation_status": "complete",
+    "validation_errors": [],
+    "validation_warnings": [],
+    "catalogue_version": "CC-1.2-T2.3",
+    "template_version": "2.0",
+    "human_review_required": true
+  },
+  {
+    "alert_id": "AN03-CREDIT_IT-2022Q2",
+    "series_id": "CREDIT_IT",
+    "country": "IT",
+    "country_name": "Italy",
+    "measure": "credit",
+    "period": "2022-Q2",
+    "value": 2410.0,
+    "method": "Robust z-score (MAD) vs own history",
+    "score": 7.84,
+    "threshold": 3.5,
+    "severity": "High",
+    "rank": 1,
+    "reason_code": "POINT_SPIKE",
+    "factors": {
+      "observed_change_pct": 9.1,
+      "typical_change_pct": 0.4,
+      "robust_sd_pct": 1.1,
+      "window": 20,
+      "reversal_in": "2022-Q3"
+    },
+    "observations": [
+      [
+        "2021-Q2",
+        2201.0
+      ],
+      [
+        "2021-Q3",
+        2204.5
+      ],
+      [
+        "2021-Q4",
+        2209.0
+      ],
+      [
+        "2022-Q1",
+        2208.7
+      ],
+      [
+        "2022-Q2",
+        2410.0
+      ],
+      [
+        "2022-Q3",
+        2215.3
+      ]
+    ],
+    "explanation": "Italy credit to the private non-financial sector: the change in 2022-Q2 is 9.1 % against a typical 0.4 % over the previous 20 quarters (robust spread 1.1 %). Its score of 7.84 exceeds the alert limit of 3.5, and the value reverses in 2022-Q3. The score is not a percentage or proof of an error.",
+    "status": "New",
+    "anomaly_id": "AN03",
+    "control_id": "DT-01",
+    "explanation_words": 55,
+    "explanation_variant": "full",
+    "explanation_status": "complete",
+    "validation_errors": [],
+    "validation_warnings": [],
+    "catalogue_version": "CC-1.2-T2.3",
+    "template_version": "2.0",
+    "human_review_required": true
+  },
+  {
+    "alert_id": "AN04-CREDIT_ES-2018Q1",
+    "series_id": "CREDIT_ES",
+    "country": "ES",
+    "country_name": "Spain",
+    "measure": "credit",
+    "period": "2018-Q1",
+    "periods": [
+      "2018-Q1",
+      "2018-Q2",
+      "2018-Q3",
+      "2018-Q4"
+    ],
+    "value": 2650.0,
+    "method": "Paired opposite jumps (change classification)",
+    "score": 9.2,
+    "threshold": 3.5,
+    "severity": "High",
+    "rank": 3,
+    "reason_code": "PERSISTENT_SHIFT",
+    "factors": {
+      "shift_start": "2018-Q1",
+      "level_change_pct": -21.5,
+      "quarters_shifted": 4,
+      "returned_to_normal": true,
+      "shift_end": "2018-Q4"
+    },
+    "observations": [
+      [
+        "2017-Q3",
+        2050.1
+      ],
+      [
+        "2017-Q4",
+        2048.0
+      ],
+      [
+        "2018-Q1",
+        1608.0
+      ]
+    ],
+    "explanation": "Spain credit to the private non-financial sector: from 2018-Q1 the level is about 21.5 % below its expected path for 4 quarters. A return to the expected level was observed. The entry change scores 9.2 against a limit of 3.5. A lasting shift can be a reclassification, a break or a loading error; compare with the preceding values.",
+    "status": "New",
+    "anomaly_id": "AN04",
+    "control_id": "DT-01",
+    "explanation_words": 58,
+    "explanation_variant": "full",
+    "explanation_status": "complete",
+    "validation_errors": [],
+    "validation_warnings": [],
+    "catalogue_version": "CC-1.2-T2.3",
+    "template_version": "2.0",
+    "human_review_required": true
+  },
+  {
+    "alert_id": "AN05-RATIO_GB-2016Q2",
+    "series_id": "RATIO_GB",
+    "country": "GB",
+    "country_name": "United Kingdom",
+    "measure": "ratio",
+    "period": "2016-Q2",
+    "periods": [
+      "2016-Q2",
+      "2016-Q3",
+      "2016-Q4"
+    ],
+    "value": 160.3,
+    "method": "Rule: consecutive unchanged values",
+    "score": 3,
+    "threshold": 2,
+    "severity": "Medium",
+    "rank": 6,
+    "reason_code": "STALE_SERIES",
+    "factors": {
+      "repeated_value": 160.3,
+      "repeated_quarters": 3
+    },
+    "observations": [
+      [
+        "2016-Q1",
+        160.3
+      ],
+      [
+        "2016-Q2",
+        160.3
+      ],
+      [
+        "2016-Q3",
+        160.3
+      ],
+      [
+        "2016-Q4",
+        160.3
+      ]
+    ],
+    "explanation": "United Kingdom credit-to-GDP ratio: the value 160.3 is repeated unchanged in 3 consecutive quarters (2016-Q2 to 2016-Q4). The rule flags 2 or more repeats. The source may not have been refreshed.",
+    "status": "New",
+    "anomaly_id": "AN05",
+    "control_id": "DT-02",
+    "explanation_words": 31,
+    "explanation_variant": "full",
+    "explanation_status": "complete",
+    "validation_errors": [],
+    "validation_warnings": [],
+    "catalogue_version": "CC-1.2-T2.3",
+    "template_version": "2.0",
+    "human_review_required": true
+  },
+  {
+    "alert_id": "AN06-CREDIT_NL-2020Q2",
+    "series_id": "CREDIT_NL",
+    "country": "NL",
+    "country_name": "Netherlands",
+    "measure": "credit",
+    "period": "2020-Q2",
+    "value": 1980.0,
+    "method": "Robust z-score vs peer group, same quarter",
+    "score": 4.6,
+    "threshold": 3.5,
+    "severity": "Medium",
+    "rank": 7,
+    "reason_code": "PEER_DIVERGENCE",
+    "factors": {
+      "observed_change_pct": -4.8,
+      "peer_median_change_pct": 0.9,
+      "peer_spread_pct": 1.2
+    },
+    "observations": [
+      [
+        "NL",
+        "-4.8 %"
+      ],
+      [
+        "FR",
+        "1.1 %"
+      ],
+      [
+        "DE",
+        "0.9 %"
+      ],
+      [
+        "IT",
+        "0.7 %"
+      ],
+      [
+        "ES",
+        "1.4 %"
+      ],
+      [
+        "GB",
+        "0.5 %"
+      ]
+    ],
+    "explanation": "Netherlands credit to the private non-financial sector: in 2020-Q2 the change is -4.8 % while the other countries' median is 0.9 % (spread 1.2 %). Its score of 4.6 exceeds the limit of 3.5. A country can diverge for real reasons; compare with the peer values shown.",
+    "status": "New",
+    "anomaly_id": "AN06",
+    "control_id": "DT-04",
+    "explanation_words": 47,
+    "explanation_variant": "full",
+    "explanation_status": "complete",
+    "validation_errors": [],
+    "validation_warnings": [],
+    "catalogue_version": "CC-1.2-T2.3",
+    "template_version": "2.0",
+    "human_review_required": true
+  },
+  {
+    "alert_id": "AN07-CREDIT_FR-2023Q4",
+    "series_id": "CREDIT_FR",
+    "country": "FR",
+    "country_name": "France",
+    "measure": "credit",
+    "period": "2023-Q4",
+    "periods": [
+      "2023-Q3",
+      "2023-Q4"
+    ],
+    "value": 3720.0,
+    "method": "Rule: related series consistency",
+    "score": 11.3,
+    "threshold": 6,
+    "severity": "High",
+    "rank": 4,
+    "reason_code": "CROSS_SERIES_INCONSISTENCY",
+    "factors": {
+      "related_series": "RATIO_FR",
+      "implied_gdp_change_pct": 11.3
+    },
+    "observations": [
+      [
+        "2023-Q3",
+        3340.0
+      ],
+      [
+        "2023-Q4",
+        3720.0
+      ],
+      [
+        "RATIO_FR 2023-Q3",
+        118.2
+      ],
+      [
+        "RATIO_FR 2023-Q4",
+        118.6
+      ]
+    ],
+    "explanation": "France credit to the private non-financial sector: between 2023-Q3 and 2023-Q4, credit and its ratio imply a GDP change of 11.3 %, beyond the documented tolerance of ±6 %. One related value may have changed without the other.",
+    "status": "New",
+    "anomaly_id": "AN07",
+    "control_id": "DT-03",
+    "explanation_words": 38,
+    "explanation_variant": "full",
+    "explanation_status": "complete",
+    "validation_errors": [],
+    "validation_warnings": [],
+    "catalogue_version": "CC-1.2-T2.3",
+    "template_version": "2.0",
+    "human_review_required": true
+  },
+  {
+    "alert_id": "VAL-RATIO_IT-2015Q1",
+    "series_id": "RATIO_IT",
+    "country": "IT",
+    "country_name": "Italy",
+    "measure": "ratio",
+    "period": "2015-Q1",
+    "value": -12.0,
+    "method": "Rule: value within documented limits",
+    "score": -12.0,
+    "threshold": "0-400",
+    "severity": "High",
+    "rank": 8,
+    "reason_code": "VALUE_OUT_OF_LIMITS",
+    "factors": {
+      "value": -12.0,
+      "limits": [
+        0,
+        400
+      ],
+      "excluded": true
+    },
+    "observations": [
+      [
+        "2015-Q1",
+        -12.0
+      ]
+    ],
+    "explanation": "Italy credit-to-GDP ratio: the value -12 for 2015-Q1 is outside the documented limits (0 to 400). It was excluded from detection. Check the source value and its unit.",
+    "status": "New",
+    "anomaly_id": "VAL",
+    "control_id": "DQ-03",
+    "explanation_words": 28,
+    "explanation_variant": "full",
+    "explanation_status": "complete",
+    "validation_errors": [],
+    "validation_warnings": [],
+    "catalogue_version": "CC-1.2-T2.3",
+    "template_version": "2.0",
+    "human_review_required": true
+  },
+  {
+    "alert_id": "AN08-RUN-2026-001",
+    "series_id": "RUN",
+    "country": "-",
+    "period": "-",
+    "value": null,
+    "method": "Evidence checklist (EV-01, EV-02)",
+    "score": null,
+    "threshold": 95,
+    "severity": "High",
+    "rank": 9,
+    "reason_code": "EVIDENCE_GAP",
+    "factors": {
+      "missing_items": [
+        "software_versions",
+        "reviews.jsonl hash"
+      ],
+      "completion_pct": 93.5
+    },
+    "observations": [
+      [
+        "software_versions",
+        "missing"
+      ],
+      [
+        "reviews.jsonl hash",
+        "missing"
+      ]
+    ],
+    "explanation": "Run evidence: 2 required item(s) missing (software_versions, reviews.jsonl hash). Completion is 93.5 % against a minimum of 95 %. The evidence pack is marked incomplete until these items are added.",
+    "status": "New",
+    "anomaly_id": "AN08",
+    "control_id": "EV-01, EV-02",
+    "explanation_words": 30,
+    "explanation_variant": "full",
+    "explanation_status": "complete",
+    "validation_errors": [],
+    "validation_warnings": [],
+    "catalogue_version": "CC-1.2-T2.3",
+    "template_version": "2.0",
+    "human_review_required": true
+  }
+]
