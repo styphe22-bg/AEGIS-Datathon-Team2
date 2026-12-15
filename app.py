@@ -436,7 +436,10 @@ elif page == "run":
                 path = Path(tmp) / Path(upload.name).name
                 path.write_bytes(upload.getvalue())
                 meta["source_sha256"] = ev.sha256_file(path)
-                out = pl.run_pipeline(path, started_by=user or role, source=meta, progress=show_progress)
+                measures = {r["measure"] for r in csv.DictReader(io.StringIO(upload.getvalue().decode("utf-8-sig")))}
+                profile_path = (pl.PROFILE_PATH.with_name("profile_bis.yaml")
+                                                if measures & {"gap", "trend", "total_credit_ratio"} else pl.PROFILE_PATH)
+                out = pl.run_pipeline(path, profile_path, started_by=user or role, source=meta, progress=show_progress)
             r = pl.load_run(out)
             ui.box(T("Analyse terminée", "Run finished"),
                    T(f"{out.name} : {len(r['alerts'])} alertes, preuves complètes à {r['completeness']['percent']} %. Choisissez-la à gauche.",
