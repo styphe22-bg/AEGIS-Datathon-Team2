@@ -1,13 +1,15 @@
 # Evidence retention policy (brief Appendix B.2: "Set the evidence retention period through a
 # configurable policy rather than fixing it in the code"). Read by src/aegis/evidence.py.
 # Any change: new policy_version, so each manifest shows which policy applied.
-policy_version: "EP-1.0"
-effective_date: "2026-12-14"
+policy_version: "EP-1.1"
+effective_date: "2026-12-15"
 owner: "Basma (evidence)"
 
 retention_years: 5
-# PROPOSED, to be validated by the team and SG GSC.
-decision_status: proposed
+# EP-1.1: validated by Team 2 on 15/12/2026, matching the jury benchmark ("at least 5 years").
+decision_status: validated
+validated_by: "Team 2, against the jury benchmark (at least 5 years)"
+validated_on: "2026-12-15"
 rationale: >-
   Five years matches the record-keeping period commonly applied to investment-services
   records in the EU (for example MiFID II, Article 16(6)-(7)), and covers several annual
