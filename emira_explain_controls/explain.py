@@ -228,11 +228,11 @@ def settings_drift(catalogue: dict | None, profile_path=None) -> list[str]:
     path = Path(profile_path) if profile_path else DEFAULT_PROFILE
     try:
         import yaml
-        out = profile_sync.mismatches(catalogue or {}, yaml.safe_load(path.read_text(encoding="utf-8")))
-        detection = path.parent / "profile_v2.yaml"
-        if detection.exists():
-            out += profile_sync.mismatches(catalogue or {}, yaml.safe_load(detection.read_text(encoding="utf-8")),
-                                           profile_sync.SYNCED_DETECTION)
+        profile = yaml.safe_load(path.read_text(encoding="utf-8"))
+        out = profile_sync.mismatches(catalogue or {}, profile)
+        out += profile_sync.mismatches(catalogue or {}, profile,
+                                       profile_sync.SYNCED_DETECTION)
+
         return out
     except FileNotFoundError:
         return [f"settings file not found: {path}"]

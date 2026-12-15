@@ -76,9 +76,14 @@ separate series. The error register is never read by the detector: alerts are
 frozen first, then compared with the register (`evaluate_blind_test.py`).
 
 ## Current results (measured, 15 December)
-- Prototype test copy: 44 alerts, evidence 100 %; the 11 prototype register
-  errors are all found. Reference: 20 alerts, evidence 100 %.
-- Team BIS pair, 2014-Q1 to 2026-Q2 window (24 series, 1,200 rows, 13 blind injected errors): alert counts being remeasured after the profile correction, definitive figures at the freeze. Do not cite the earlier full-history counts.
+- Prototype pair, combined detection: 62 alerts on the test copy, 44 on
+  the reference, evidence and explanations 100 % both.
+  - Team BIS pair, 2014-Q1 to 2026-Q2 window (24 series, 1,200 rows, 13
+  blind injected errors), combined detection including Isolation Forest:
+  170 alerts on the test copy, 149 on the unmodified reference, evidence
+  and explanations 100 % both. The reference alerts are genuine movements
+  and method sensitivity, not errors; precision/recall against the team
+  register are reported separately.
 - Detection methods: every run executes the combined engine
   (`src/aegis/detect_all.py`) from `pipeline.py`: M1 rules, M2 cross-series,
   M3 median/MAD, M4 peer comparison, M5 CUSUM (AN09), M6 Isolation Forest
