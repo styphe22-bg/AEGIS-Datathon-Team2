@@ -1,7 +1,7 @@
 # Review sheet - control validation and explanation check
 
 Catalogue CC-2.1-T2.7, measured on 15 December 2026 against `data/test/bis_test_6countries.csv`.
-Figures for the load, quality and first detection controls come from `run.py --config config/profile_bis.yaml`; figures for DT-05, DT-06 and DT-07 come from the combined detection module with the `detection` block of `config/profile_v2.yaml`.
+Figures for the load, quality and first detection controls come from `run.py --config config/profile_bis.yaml`; figures for DT-05, DT-06 and DT-07 come from the combined detection module with the detection: block of the loaded profile.
 
 The tool marks nothing as validated. Each line carries a proposed decision and the measurement behind it, so the control owner confirms or corrects rather than starting from a blank page. After ticking, set `validation_status` to `validated` in `controls.yaml`, bump the catalogue version and add a CHANGELOG line.
 
@@ -14,7 +14,7 @@ The tool marks nothing as validated. Each line carries a proposed decision and t
 | [ ] | LD-03 | Source integrity | Validate as is | Warning, not failure, when no hash was recorded at download: confirm that is what SG wants. |
 | [ ] | LD-04 | Row count | Validate as is | 5136 rows, the size of the reference extract, tolerance 2 %. |
 | [ ] | LD-05 | Data age (freshness) | Validate as is | 120 days is a team choice: one quarter plus publication lag. |
-| [ ] | DQ-01 | Completeness | Validate, but OD-07 first | With detect.py the long history gives 1 missing-quarter alert, the real one. Through detect_all.py it gives 2425, because that module ignores the per-series start dates. |
+| [ ] | DQ-01 | Completeness | Validate as is | OD-07 settled: on the 2014 window, 2 missing-period alerts on the test pair, 0 on the reference. |
 | [ ] | DQ-02 | Uniqueness | Validate as is | The reference file has no duplicate key and the test file exactly its 2 injected ones. |
 | [ ] | DQ-03 | Validity | Validate once OD-04 is settled | The ceiling of 400 on total credit raises 7 alerts on correct Japanese values (410.4), and the gap measure has no limit at all, so the control can never fire on it. |
 | [ ] | DQ-04 | Timeliness | Validate as is | All 24 series reach 2026-Q2. |
@@ -56,7 +56,7 @@ The 9 layer-3 controls (HR, FIN, REG) stay illustrative: described, not run, sho
 
 ## 3. To settle with the team, in this order
 
-1. **OD-07, blocking for a demo on the BIS pair.** `detect.quality` raises 1 missing-quarter alert on the BIS test file; the combined module raises 2425, because its own missing-period rule ignores the per-series start dates that `config/profile_bis.yaml` lists. Those alerts carry no observations, so 2404 explanations come out incomplete. Leo.
+1. **OD-07 settled: on the 2014 window, 2 missing-period alerts on the test pair, 0 on the reference.**
 2. **OD-05.** Three settings files and two pipelines. Only `profile_v2.yaml` carries the detection methods and only `profile_bis.yaml` carries the BIS extract, so a run of the BIS pair uses the methods' default thresholds rather than the documented ones. Merging the two settles it. Stephen.
 3. **OD-02.** A floor on the dispersion of the robust z-score removes 112 of the 113 spikes on the trend series. Leo.
 4. **OD-06.** The module reports AN09, AN10 and ML01 all under control DT-01, so four methods answer to one control. The catalogue now gives each its own. Leo.
