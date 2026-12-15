@@ -29,6 +29,20 @@ from validators import load_catalogue  # noqa: E402
 
 PROFILE_PATH = ROOT / "config" / "profile.yaml"
 CONTROLS_PATH = EXPLAIN_DIR / "controls.yaml"
+# Settings files the application may pick from, in order: the first one that declares every measure of the file is used.
+PROFILE_CHOICES = [ROOT / "config" / "profile.yaml", ROOT / "config" / "profile_bis_window.yaml"]
+
+
+def pick_profile(csv_path) -> Path:
+    """Settings file matching the measures found in a CSV (credit and ratio, or also gap, trend and total_credit_ratio).
+    Falls back to the default file, whose limits check then names any measure it does not know."""
+    with open(csv_path, newline="", encoding="utf-8-sig") as f:
+        measures = {r.get("measure") for r in csv.DictReader(f)} - {None, ""}
+    for path in PROFILE_CHOICES:
+        known = set(yaml.safe_load(path.read_text(encoding="utf-8"))["thresholds"]["value_limits"])
+        if measures <= known:
+            return path
+    return PROFILE_CHOICES[0]
 RUNS = ROOT / "runs"
 COLUMNS = ["series_id", "dataset", "bis_series_key", "country", "country_name", "measure", "unit", "period", "value"]
 STATUS_FIELDS = {

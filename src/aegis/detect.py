@@ -83,7 +83,10 @@ def quality(rows, profile):
                 continue
             v = float(r["value"])
             meta[sid]["values"][p] = v
-            lo, hi = limits[meta[sid]["measure"]]
+            measure = meta[sid]["measure"]
+            if measure not in limits:
+                raise ValueError(f"measure '{measure}' (series {sid}) has no limits in the profile; declared measures: {sorted(limits)}")
+            lo, hi = limits[measure]
             if (lo is not None and v < lo) or (hi is not None and v > hi):
                 out += 1
                 alerts.add("VAL", "DQ-03", sid, [p], "High", v, f"{lo} to {hi if hi is not None else 'no limit'}",
