@@ -1,0 +1,65 @@
+{
+  "control_id": "EX-01",
+  "run_id": "example-invalid",
+  "result": "FAIL",
+  "alerts": 7,
+  "complete": 0,
+  "incomplete": 7,
+  "compliance_pct": 0.0,
+  "short_versions_used": 0,
+  "failures": [
+    {
+      "alert_id": "BAD-01",
+      "reasons": [
+        "period: YYYY-Qn expected, got None"
+      ]
+    },
+    {
+      "alert_id": null,
+      "reasons": [
+        "alert_id: missing or empty"
+      ]
+    },
+    {
+      "alert_id": "BAD-03",
+      "reasons": [
+        "factors: object expected, got str",
+        "factors.observed_change_pct: missing",
+        "factors.typical_change_pct: missing",
+        "factors.robust_sd_pct: missing",
+        "factors.window: missing"
+      ]
+    },
+    {
+      "alert_id": "BAD-04",
+      "reasons": [
+        "score: finite number expected, got 'high'"
+      ]
+    },
+    {
+      "alert_id": "BAD-05",
+      "reasons": [
+        "reason_code: unknown or empty ('WEIRD')"
+      ]
+    },
+    {
+      "alert_id": "BAD-06",
+      "reasons": [
+        "score 2 is not above threshold 3.5: the alert should not exist"
+      ]
+    },
+    {
+      "alert_id": "BAD-07",
+      "reasons": [
+        "factors.duplicates: missing"
+      ]
+    }
+  ],
+  "input_sha256": "663ac86428219026eafb42206a8a75b7b80257cb7b4141f42348d518a260e8dc",
+  "catalogue_version": "CC-1.2-T2.3",
+  "catalogue_sha256": "fcad409d6b5e65ef125fd89b9ad241cc593f8393b0b4c15be1eaa9ebc35f6391",
+  "template_version": "2.0",
+  "max_words": 80,
+  "error_register_used": false,
+  "generated_at": "2026-12-15T08:52:29+00:00"
+}

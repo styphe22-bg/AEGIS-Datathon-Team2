@@ -1,0 +1,241 @@
+[
+  {
+    "_case": "period missing",
+    "alert_id": "BAD-01",
+    "series_id": "CREDIT_FR",
+    "country": "FR",
+    "reason_code": "POINT_SPIKE",
+    "score": 5,
+    "threshold": 3.5,
+    "severity": "High",
+    "observations": [
+      [
+        "2020-Q1",
+        1
+      ]
+    ],
+    "factors": {
+      "observed_change_pct": 5,
+      "typical_change_pct": 1,
+      "robust_sd_pct": 1,
+      "window": 20
+    },
+    "anomaly_id": "AN03",
+    "control_id": "DT-01",
+    "explanation": "FR credit to the private non-financial sector, period not given: unusual one-off change. Score 5, limit 3.5. This is a potential issue for review, not a confirmed error.",
+    "explanation_words": 28,
+    "explanation_variant": "fallback",
+    "explanation_status": "explanation incomplete",
+    "validation_errors": [
+      "period: YYYY-Qn expected, got None"
+    ],
+    "validation_warnings": [],
+    "catalogue_version": "CC-1.2-T2.3",
+    "template_version": "2.0",
+    "human_review_required": true,
+    "status": "New"
+  },
+  {
+    "_case": "alert_id missing",
+    "series_id": "CREDIT_FR",
+    "period": "2020-Q1",
+    "reason_code": "POINT_SPIKE",
+    "score": 5,
+    "threshold": 3.5,
+    "severity": "High",
+    "observations": [
+      [
+        "2020-Q1",
+        1
+      ]
+    ],
+    "factors": {
+      "observed_change_pct": 5,
+      "typical_change_pct": 1,
+      "robust_sd_pct": 1,
+      "window": 20
+    },
+    "anomaly_id": "AN03",
+    "control_id": "DT-01",
+    "explanation": "Unknown country credit to the private non-financial sector, 2020-Q1: unusual one-off change. Score 5, limit 3.5. This is a potential issue for review, not a confirmed error.",
+    "explanation_words": 27,
+    "explanation_variant": "fallback",
+    "explanation_status": "explanation incomplete",
+    "validation_errors": [
+      "alert_id: missing or empty"
+    ],
+    "validation_warnings": [],
+    "catalogue_version": "CC-1.2-T2.3",
+    "template_version": "2.0",
+    "human_review_required": true,
+    "status": "New"
+  },
+  {
+    "_case": "factors as text",
+    "alert_id": "BAD-03",
+    "series_id": "CREDIT_FR",
+    "period": "2020-Q1",
+    "reason_code": "POINT_SPIKE",
+    "score": 5,
+    "threshold": 3.5,
+    "severity": "High",
+    "observations": [
+      [
+        "2020-Q1",
+        1
+      ]
+    ],
+    "factors": "spike",
+    "anomaly_id": "AN03",
+    "control_id": "DT-01",
+    "explanation": "Unknown country credit to the private non-financial sector, 2020-Q1: unusual one-off change. Score 5, limit 3.5. This is a potential issue for review, not a confirmed error.",
+    "explanation_words": 27,
+    "explanation_variant": "fallback",
+    "explanation_status": "explanation incomplete",
+    "validation_errors": [
+      "factors: object expected, got str",
+      "factors.observed_change_pct: missing",
+      "factors.typical_change_pct: missing",
+      "factors.robust_sd_pct: missing",
+      "factors.window: missing"
+    ],
+    "validation_warnings": [],
+    "catalogue_version": "CC-1.2-T2.3",
+    "template_version": "2.0",
+    "human_review_required": true,
+    "status": "New"
+  },
+  {
+    "_case": "score as text",
+    "alert_id": "BAD-04",
+    "series_id": "CREDIT_FR",
+    "period": "2020-Q1",
+    "reason_code": "POINT_SPIKE",
+    "score": "high",
+    "threshold": 3.5,
+    "severity": "High",
+    "observations": [
+      [
+        "2020-Q1",
+        1
+      ]
+    ],
+    "factors": {
+      "observed_change_pct": 5,
+      "typical_change_pct": 1,
+      "robust_sd_pct": 1,
+      "window": 20
+    },
+    "anomaly_id": "AN03",
+    "control_id": "DT-01",
+    "explanation": "Unknown country credit to the private non-financial sector, 2020-Q1: unusual one-off change. This is a potential issue for review, not a confirmed error.",
+    "explanation_words": 23,
+    "explanation_variant": "fallback",
+    "explanation_status": "explanation incomplete",
+    "validation_errors": [
+      "score: finite number expected, got 'high'"
+    ],
+    "validation_warnings": [],
+    "catalogue_version": "CC-1.2-T2.3",
+    "template_version": "2.0",
+    "human_review_required": true,
+    "status": "New"
+  },
+  {
+    "_case": "unknown reason code",
+    "alert_id": "BAD-05",
+    "series_id": "CREDIT_FR",
+    "period": "2020-Q1",
+    "reason_code": "WEIRD",
+    "score": 5,
+    "threshold": 3.5,
+    "severity": "High",
+    "observations": [
+      [
+        "2020-Q1",
+        1
+      ]
+    ],
+    "anomaly_id": null,
+    "control_id": null,
+    "explanation": "Unknown country credit to the private non-financial sector, 2020-Q1: issue of unknown type. Score 5, limit 3.5. This is a potential issue for review, not a confirmed error.",
+    "explanation_words": 28,
+    "explanation_variant": "fallback",
+    "explanation_status": "explanation incomplete",
+    "validation_errors": [
+      "reason_code: unknown or empty ('WEIRD')"
+    ],
+    "validation_warnings": [],
+    "catalogue_version": "CC-1.2-T2.3",
+    "template_version": "2.0",
+    "human_review_required": true,
+    "status": "New"
+  },
+  {
+    "_case": "score below threshold",
+    "alert_id": "BAD-06",
+    "series_id": "CREDIT_FR",
+    "period": "2020-Q1",
+    "reason_code": "POINT_SPIKE",
+    "score": 2,
+    "threshold": 3.5,
+    "severity": "Medium",
+    "observations": [
+      [
+        "2020-Q1",
+        1
+      ]
+    ],
+    "factors": {
+      "observed_change_pct": 5,
+      "typical_change_pct": 1,
+      "robust_sd_pct": 1,
+      "window": 20
+    },
+    "anomaly_id": "AN03",
+    "control_id": "DT-01",
+    "explanation": "Unknown country credit to the private non-financial sector, 2020-Q1: unusual one-off change. Score 2, limit 3.5. This is a potential issue for review, not a confirmed error.",
+    "explanation_words": 27,
+    "explanation_variant": "fallback",
+    "explanation_status": "explanation incomplete",
+    "validation_errors": [
+      "score 2 is not above threshold 3.5: the alert should not exist"
+    ],
+    "validation_warnings": [],
+    "catalogue_version": "CC-1.2-T2.3",
+    "template_version": "2.0",
+    "human_review_required": true,
+    "status": "New"
+  },
+  {
+    "_case": "duplicate count missing",
+    "alert_id": "BAD-07",
+    "series_id": "RATIO_DE",
+    "period": "2021-Q1",
+    "reason_code": "DUPLICATE",
+    "score": 2,
+    "threshold": 1,
+    "severity": "High",
+    "observations": [
+      [
+        "2021-Q1",
+        1
+      ]
+    ],
+    "factors": {},
+    "anomaly_id": "AN02",
+    "control_id": "DQ-02",
+    "explanation": "Unknown country credit-to-GDP ratio, 2021-Q1: duplicate row. Score 2, limit 1. This is a potential issue for review, not a confirmed error.",
+    "explanation_words": 22,
+    "explanation_variant": "fallback",
+    "explanation_status": "explanation incomplete",
+    "validation_errors": [
+      "factors.duplicates: missing"
+    ],
+    "validation_warnings": [],
+    "catalogue_version": "CC-1.2-T2.3",
+    "template_version": "2.0",
+    "human_review_required": true,
+    "status": "New"
+  }
+]
