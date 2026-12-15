@@ -26,7 +26,7 @@ SYNCED = {
     "DT-04": {k: f"thresholds.peer.{k}" for k in ("threshold", "min_group", "min_spread")},
 }
 
-# Controls whose settings live in the detection profile (config/profile_v2.yaml)
+# Controls whose settings live in the detection: block of the profile
 SYNCED_DETECTION = {
     "DT-05": {k: f"detection.rolling_average.{k}" for k in
               ("window", "min_history", "threshold_pct", "high_from_pct", "min_abs_mean", "tolerance_abs")},
@@ -70,7 +70,7 @@ def main(argv=None) -> int:
     prof = yaml.safe_load(prof_path.read_text(encoding="utf-8"))
     gaps = [(prof_path.name, g) for g in mismatches(cat, prof)]
     checked = sum(len(m) for m in SYNCED.values())
-    det_path = here.parent / "config" / "profile_v2.yaml"
+    det_path = prof_path
     if det_path.exists():
         det = yaml.safe_load(det_path.read_text(encoding="utf-8"))
         gaps += [(det_path.name, g) for g in mismatches(cat, det, SYNCED_DETECTION)]
