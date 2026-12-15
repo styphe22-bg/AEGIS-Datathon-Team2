@@ -234,3 +234,14 @@ def test_every_piece_of_information_is_within_three_clicks():
     assert all(ins.clicks(e) <= 3 for e in ins.INFO_MAP)
     pages = {e[2] for e in ins.INFO_MAP}
     assert {"queue", "review", "run", "overview", "quality", "evidence", "settings", "controls", "blind"} <= pages
+
+
+def test_run_page_only_offers_to_upload_a_file(tmp_path, monkeypatch):
+    monkeypatch.setattr(pl, "RUNS", tmp_path)
+    at = AppTest.from_file(str(ROOT / "app.py"), default_timeout=90)
+    at.session_state["page"] = "run"
+    at.run()
+    assert not at.exception
+    assert not [r for r in at.radio if r.label == "Quel fichier analyser ?"]  # no test / reference file choice any more
+    start = next(b for b in at.button if b.label == "Lancer les six étapes")
+    assert start.disabled  # nothing to analyse until a file is uploaded

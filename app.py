@@ -264,7 +264,7 @@ if run is None and page not in ("home", "run", "controls", "settings"):
             st.error(str(e))
         except Exception as e:  # show the failure, never a fake success
             st.error(f"{T('Échec', 'Run failed')}: {type(e).__name__}: {e}")
-    c2.button(T("Choisir un autre fichier", "Pick another file"), width="stretch", on_click=go_to, args=("run", "Production analyst"))
+    c2.button(T("Téléverser votre fichier", "Upload your file"), width="stretch", on_click=go_to, args=("run", "Production analyst"))
     st.stop()
 
 # ------------------------------------------------------------------ pages
@@ -408,30 +408,23 @@ elif page == "run":
         ui.box(T("Changez de rôle pour lancer une analyse", "Change role to start a run"),
                T("Seul l'analyste de production peut la lancer.", "Only the Production analyst can start it."), ui.VIOLET)
         st.button(T("Devenir analyste de production", "Act as Production analyst"), on_click=go_to, args=("run", "Production analyst"))
-    options = {"test": T("Fichier de test (avec erreurs ajoutées)", "Test file (with injected errors)"),
-               "reference": T("Fichier de référence (sans erreurs ajoutées)", "Reference file (no injected errors)"),
-               "upload": T("Mon propre fichier CSV", "My own CSV file")}
-    choice = st.radio(T("Quel fichier analyser ?", "Which file?"), list(options), format_func=options.get, horizontal=True, key="choice")
-    upload, meta = None, {}
-    if choice == "upload":
-        upload = st.file_uploader(T("Mêmes colonnes que reference.csv", "Same columns as reference.csv"), type="csv")
-        c1, c2 = st.columns(2)
-        url = c1.text_input(T("Adresse de la source", "Source URL"), "https://data.bis.org/bulkdownload")
-        day = c2.date_input(T("Date de téléchargement", "Download date"), value=None)
-        meta = {"source_url": url, "download_date": str(day) if day else "",
-                "source_file_name": upload.name if upload else "", "dataset_role": "uploaded"}
+    upload = st.file_uploader(T("Téléverser votre fichier", "Upload your file"), type="csv",
+                              help=T("Mêmes colonnes que reference.csv", "Same columns as reference.csv"))
+    st.caption(T("Format CSV, avec les mêmes colonnes que reference.csv.", "CSV format, with the same columns as reference.csv."))
+    c1, c2 = st.columns(2)
+    url = c1.text_input(T("Adresse de la source", "Source URL"), "https://data.bis.org/bulkdownload")
+    day = c2.date_input(T("Date de téléchargement", "Download date"), value=None)
+    meta = {"source_url": url, "download_date": str(day) if day else "",
+            "source_file_name": upload.name if upload else "", "dataset_role": "uploaded"}
     if st.button(T("Lancer les six étapes", "Run all stages"), type="primary", key="start",
-                 disabled=role != "Production analyst" or (choice == "upload" and upload is None)):
+                 disabled=role != "Production analyst" or upload is None):
         try:
             with st.spinner(T("Analyse en cours…", "Running…")):
-                if upload is not None:
-                    with tempfile.TemporaryDirectory() as tmp:
-                        path = Path(tmp) / Path(upload.name).name
-                        path.write_bytes(upload.getvalue())
-                        meta["source_sha256"] = ev.sha256_file(path)
-                        out = pl.run_pipeline(path, started_by=user or role, source=meta)
-                else:
-                    out = pl.run_pipeline(ROOT / "data" / f"{choice}.csv", started_by=user or role)
+                with tempfile.TemporaryDirectory() as tmp:
+                    path = Path(tmp) / Path(upload.name).name
+                    path.write_bytes(upload.getvalue())
+                    meta["source_sha256"] = ev.sha256_file(path)
+                    out = pl.run_pipeline(path, started_by=user or role, source=meta)
             r = pl.load_run(out)
             ui.box(T("Analyse terminée", "Run finished"),
                    T(f"{out.name} : {len(r['alerts'])} alertes, preuves complètes à {r['completeness']['percent']} %. Choisissez-la à gauche.",
