@@ -18,6 +18,7 @@ from pathlib import Path
 import yaml
 
 from . import detect as det
+from . import detect_all
 from . import evidence as ev
 
 ROOT = Path(__file__).resolve().parents[2]
@@ -29,20 +30,17 @@ from validators import load_catalogue  # noqa: E402
 
 PROFILE_PATH = ROOT / "config" / "profile.yaml"
 CONTROLS_PATH = EXPLAIN_DIR / "controls.yaml"
-# Settings files the application may pick from, in order: the first one that declares every measure of the file is used.
-PROFILE_CHOICES = [ROOT / "config" / "profile.yaml", ROOT / "config" / "profile_bis_window.yaml"]
+PROFILE_CHOICES = [PROFILE_PATH, PROFILE_PATH.with_name("profile_bis.yaml")]
+BIS_MEASURES = {"gap", "trend", "total_credit_ratio"}
 
 
-def pick_profile(csv_path) -> Path:
-    """Settings file matching the measures found in a CSV (credit and ratio, or also gap, trend and total_credit_ratio).
-    Falls back to the default file, whose limits check then names any measure it does not know."""
+def pick_profile(csv_path: str | Path) -> Path:
+    """Select the BIS profile when the CSV uses a BIS-specific measure."""
     with open(csv_path, newline="", encoding="utf-8-sig") as f:
-        measures = {r.get("measure") for r in csv.DictReader(f)} - {None, ""}
-    for path in PROFILE_CHOICES:
-        known = set(yaml.safe_load(path.read_text(encoding="utf-8"))["thresholds"]["value_limits"])
-        if measures <= known:
-            return path
-    return PROFILE_CHOICES[0]
+        measures = {row.get("measure") for row in csv.DictReader(f)}
+    return PROFILE_CHOICES[1] if measures & BIS_MEASURES else PROFILE_CHOICES[0]
+
+
 RUNS = ROOT / "runs"
 COLUMNS = ["series_id", "dataset", "bis_series_key", "country", "country_name", "measure", "unit", "period", "value"]
 STATUS_FIELDS = {
@@ -177,7 +175,7 @@ def run_pipeline(input_path, profile_path=PROFILE_PATH, controls_path=CONTROLS_P
         "source_url": src.get("source_url", ""), "download_date": src.get("download_date", ""),
         "source_file_name": src.get("source_file_name", ""), "source_sha256": src.get("source_sha256", ""),
         "dataset_file": input_path.name, "dataset_sha256": file_hash,
-        "dataset_role": src.get("dataset_role", "uploaded"), "schema_version": "reference.csv v1",
+        "dataset_role": src.get("dataset_role", "uploaded"), "schema_version": src.get("schema_version", "reference.csv v1"),
         "structure_checks": {c["control_id"]: c["status"] for c in checks},
     })
     step("load", t, len(rows), "failed" if stop else "success", warnings, failures)
@@ -202,8 +200,8 @@ def run_pipeline(input_path, profile_path=PROFILE_PATH, controls_path=CONTROLS_P
         stage = "detect"
         notify(3, "running")
         t = now()
-        alerts = det.rank(list(dq_alerts) + list(det.detect(clean, meta, profile)))
-        step("detect", t, len(alerts))
+        alerts, detection_report = detect_all.detect_all(dq_alerts, clean, meta, profile, run_id)
+        step("detect", t, len(alerts), warnings=detection_report["warnings"])
         notify(3, "done")
 
         # 4. Explain (Emira)
@@ -222,6 +220,7 @@ def run_pipeline(input_path, profile_path=PROFILE_PATH, controls_path=CONTROLS_P
 
         ev.write_json(out / "alerts.json", {"run_id": run_id, "alerts": explained})
         ev.write_json(out / "quality" / "checks.json", {"checks": checks, "bridge": bridge})
+        ev.write_json(out / "quality" / "detection_methods.json", detection_report)
         ev.write_json(out / "quality" / "ex01_result.json", ex01)
         (out / "reviews.jsonl").write_text("", encoding="utf-8")
     except Exception as exc:  # unexpected failure after loading: keep the evidence, then stop

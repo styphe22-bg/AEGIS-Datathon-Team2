@@ -56,10 +56,12 @@
     }
   ],
   "input_sha256": "663ac86428219026eafb42206a8a75b7b80257cb7b4141f42348d518a260e8dc",
-  "catalogue_version": "CC-1.2-T2.3",
-  "catalogue_sha256": "fcad409d6b5e65ef125fd89b9ad241cc593f8393b0b4c15be1eaa9ebc35f6391",
+  "catalogue_version": "CC-2.1-T2.7",
+  "catalogue_sha256": "d489109a6043ae5e56af9bc8ee5626e670b099d26409f487d106d433cf7b9b69",
   "template_version": "2.0",
   "max_words": 80,
+  "settings_in_sync": true,
+  "settings_drift": [],
   "error_register_used": false,
-  "generated_at": "2026-12-15T08:52:29+00:00"
+  "generated_at": "2026-12-15T13:37:21+00:00"
 }

@@ -30,7 +30,7 @@
       "period: YYYY-Qn expected, got None"
     ],
     "validation_warnings": [],
-    "catalogue_version": "CC-1.2-T2.3",
+    "catalogue_version": "CC-2.1-T2.7",
     "template_version": "2.0",
     "human_review_required": true,
     "status": "New"
@@ -65,7 +65,7 @@
       "alert_id: missing or empty"
     ],
     "validation_warnings": [],
-    "catalogue_version": "CC-1.2-T2.3",
+    "catalogue_version": "CC-2.1-T2.7",
     "template_version": "2.0",
     "human_review_required": true,
     "status": "New"
@@ -100,7 +100,7 @@
       "factors.window: missing"
     ],
     "validation_warnings": [],
-    "catalogue_version": "CC-1.2-T2.3",
+    "catalogue_version": "CC-2.1-T2.7",
     "template_version": "2.0",
     "human_review_required": true,
     "status": "New"
@@ -136,7 +136,7 @@
       "score: finite number expected, got 'high'"
     ],
     "validation_warnings": [],
-    "catalogue_version": "CC-1.2-T2.3",
+    "catalogue_version": "CC-2.1-T2.7",
     "template_version": "2.0",
     "human_review_required": true,
     "status": "New"
@@ -166,7 +166,7 @@
       "reason_code: unknown or empty ('WEIRD')"
     ],
     "validation_warnings": [],
-    "catalogue_version": "CC-1.2-T2.3",
+    "catalogue_version": "CC-2.1-T2.7",
     "template_version": "2.0",
     "human_review_required": true,
     "status": "New"
@@ -202,7 +202,7 @@
       "score 2 is not above threshold 3.5: the alert should not exist"
     ],
     "validation_warnings": [],
-    "catalogue_version": "CC-1.2-T2.3",
+    "catalogue_version": "CC-2.1-T2.7",
     "template_version": "2.0",
     "human_review_required": true,
     "status": "New"
@@ -233,7 +233,7 @@
       "factors.duplicates: missing"
     ],
     "validation_warnings": [],
-    "catalogue_version": "CC-1.2-T2.3",
+    "catalogue_version": "CC-2.1-T2.7",
     "template_version": "2.0",
     "human_review_required": true,
     "status": "New"

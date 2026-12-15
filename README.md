@@ -13,12 +13,15 @@ Command line: `python run.py --input data/test.csv`  ·  Tests: `python -m pytes
 ## Who owns what
 | Part | Files | Owner |
 |---|---|---|
-| Application | `app.py`, `ui.py` (French or English) | Imene |
+| Application and interface | `app.py`, `ui.py` (French or English) | Leonel |
 | Integration | `run.py`, `src/aegis/pipeline.py` | Stephen |
-| Load and quality | `_load_checks` in pipeline.py, `quality` in detect.py | Colombe |
-| Detection | `src/aegis/detect.py`, `config/profile.yaml` | Leo |
+| Load, quality and BIS data | `_load_checks` in pipeline.py, `quality` in detect.py, `data/` | Colombe |
+| Detection | `src/aegis/detect.py`, `src/aegis/detect_all.py`, `detection/`, `config/profile*.yaml` | Imene |
 | Explanations and controls | `emira_explain_controls/` | Emira |
 | Evidence and replay | `src/aegis/evidence.py`, `report.py`, `replay.py` | Basma |
+
+Imene and Leonel swapped parts on 15 December: Leonel took the interface
+(work queue, method filter, AN08 display), Imene took detection.
 
 Emira's and Basma's code comes from their branches, unchanged except two report colours (src/aegis/report.py).
 `detect.py`, `pipeline.py`, `run.py` and `app.py` are a first AI-written version: each owner reviews and tests them.
@@ -54,25 +57,45 @@ defined once in `src/aegis/insights.py` (`INFO_MAP`); `tests/test_app.py` checks
 Thresholds are read-only in the app: change them in `config/profile.yaml`, raise `profile_version`, align the catalogue with
 `python emira_explain_controls/profile_sync.py`, and rerun; every run keeps the settings it used.
 
-## Data: replace before the final submission
-`data/reference.csv` is rebuilt from the prototype v1.8 data and `data/test.csv` is the prototype's test copy.
-They are not our own BIS download. Colombe: produce our reference from the official files, then update `data/sources.json`.
-
-## Current results (prototype data)
-- Test copy: 44 alerts; the 11 errors of the prototype register are all found.
-- Reference: 20 alerts (to be reviewed; not proven false positives).
-- The thresholds come from the prototype, which was tuned on these data: measure again with the team's own hidden errors.
-
 ## Data and evaluation
 
-Streamlit offers two dataset pairs. Use the prototype pair with the Executive MBA register. Use the team BIS pair with the team register and the `config/profile_bis.yaml` profile.
+Two dataset pairs, public BIS data only (credit to the non-financial sector
+and credit-to-GDP gaps, downloaded 2026-12-14, raw files and SHA-256 in
+`data/raw/` and `data/sources.json`):
 
-```sh
-python run.py --input data/test.csv
-python run.py --input data/test/bis_test_6countries.csv --config config/profile_bis.yaml
-```
+| Pair | Files | Profile | Scope |
+|---|---|---|---|
+| Prototype v1.8 (Executive MBA) | `data/reference.csv`, `data/test.csv` | `config/profile.yaml` | 12 series, 2014-Q1 to 2026-Q2, 600 rows |
+| Team BIS 6 countries | `data/reference/bis_reference_6countries.csv`, `data/test/bis_test_6countries.csv` | `config/profile_bis.yaml` | 24 series (DE ES FR GB JP US), 2014-Q1 to 2026-Q2, 1,200 rows, schema `reference.csv v2` |
 
-Open the matching register after saving the alerts. For the team data, use `CG_TREND_XX` for HP trend and `CG_GAP_XX` for actual minus trend. The provenance records store the SHA-256 for each BIS raw file, plus a SHA-256 of their filename/hash mapping in `source_sha256`.
+    python run.py --input data/test.csv
+    python run.py --input data/test/bis_test_6countries.csv --config config/profile_bis.yaml
+
+`CG_TREND_XX` is the HP trend, `CG_GAP_XX` is actual minus trend; they are
+separate series. The error register is never read by the detector: alerts are
+frozen first, then compared with the register (`evaluate_blind_test.py`).
+
+## Current results (measured, 15 December)
+- Prototype pair, combined detection: 62 alerts on the test copy, 44 on
+  the reference, evidence and explanations 100 % both.
+  - Team BIS pair, 2014-Q1 to 2026-Q2 window (24 series, 1,200 rows, 13
+  blind injected errors), combined detection including Isolation Forest:
+  170 alerts on the test copy, 149 on the unmodified reference, evidence
+  and explanations 100 % both. The reference alerts are genuine movements
+  and method sensitivity, not errors; precision/recall against the team
+  register are reported separately.
+- Detection methods: every run executes the combined engine
+  (`src/aegis/detect_all.py`) from `pipeline.py`: M1 rules, M2 cross-series,
+  M3 median/MAD, M4 peer comparison, M5 CUSUM (AN09), M6 Isolation Forest
+  (ML01) and M7 rolling average (AN10). Method settings live in the
+  `detection:` block of the loaded profile (`config/profile.yaml` or
+  `config/profile_bis.yaml`); each run records the methods report in
+  `quality/detection_methods.json`.
 
 ## Limits
 Roles are declared, not authenticated. Data is stored as local files.
+Known open items at the 15 December freeze: the team error register is held
+outside this repository and delivered separately; the reviewer-time test
+(brief section 7.3) protocol is prepared, measurements are reported with
+the submission; the presentation support is delivered outside the repo.
+Alerts are potential issues for review, not confirmed errors.

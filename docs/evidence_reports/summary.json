@@ -1,25 +1,25 @@
 {
   "reference": {
-    "run_id": "RUN-20261215-130203",
+    "run_id": "RUN-20261215-164910",
     "dataset": "bis_reference_6countries.csv",
-    "dataset_sha256": "3bae1681222799a68f855a93662fa1c4f38480dced6fcfe595f9ab914864db26",
+    "dataset_sha256": "354db463de6a4e0ba5bec15351076938ca044b92a05da02a302b4f61c1db74a8",
     "evidence_version": 1,
     "percent": 100.0,
     "status": "complete",
     "acceptance_blocked": false,
-    "alerts": 276,
+    "alerts": 149,
     "alerts_reviewed": 0,
     "retention_until": "2031-12-15"
   },
   "test": {
-    "run_id": "RUN-20261215-130203-2",
+    "run_id": "RUN-20261215-164913",
     "dataset": "bis_test_6countries.csv",
-    "dataset_sha256": "40f32f0015f41711a161ca6976c7f9da57156b998b3dd65506ac8db0c238a0db",
+    "dataset_sha256": "df495033ff3d338d690ab825059ec2e359b186aa8ac1af77964d2ff8c41761ce",
     "evidence_version": 1,
     "percent": 100.0,
     "status": "complete",
     "acceptance_blocked": false,
-    "alerts": 287,
+    "alerts": 170,
     "alerts_reviewed": 0,
     "retention_until": "2031-12-15"
   }

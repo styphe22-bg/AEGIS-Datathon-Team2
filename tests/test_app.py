@@ -170,7 +170,7 @@ def test_method_filter_and_impact_sort_in_the_work_queue(tmp_path, monkeypatch):
     at = AppTest.from_file(str(ROOT / "app.py"), default_timeout=90).run()
     assert "Méthode" in [m.label for m in at.multiselect]  # the filter exists on both tabs
     assert [m.label for m in at.multiselect].count("Méthode") == 2
-    assert not [s for s in at.selectbox if s.label == "Trier par"]  # no impact yet: no sort choice
+    assert [s.label for s in at.selectbox].count("Trier par") == 2  # detect_all provides impact: sort choice on both tabs
     at.multiselect(key="q_method_Français").set_value(["Comparaison aux autres pays"]).run()
     assert not at.exception
     next(b for b in at.button if b.label == "Traiter la plus urgente").click().run()
