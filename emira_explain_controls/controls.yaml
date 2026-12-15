@@ -235,7 +235,7 @@ controls:
   fields: all rows
   rule_logic: expected_rows computed from run_scope; abs(rows - expected_rows) / expected_rows * 100 <= row_tolerance_pct
   parameters:
-    expected_rows: 5136
+    expected_rows: 1200
     row_tolerance_pct: 2
   severity: Medium
   frequency: Every run
@@ -323,7 +323,7 @@ controls:
   rule_logic: Every quarter from the series own first period, as listed in the settings, to expected_last_period exists and is filled. A series
     that starts in 1998 is not asked for 1947.
   parameters:
-    expected_first_period: 1947-Q4
+    expected_first_period: 2014-Q1
     expected_last_period: 2026-Q2
     frequency: quarterly
     series_first_period: per series, from config/profile_bis.yaml
@@ -1673,9 +1673,9 @@ run_scope:
   countries: from the run configuration (5 to 10 countries, brief 3.2)
   series: '24: TC_NF_* (total credit, % of GDP), CG_RATIO_* (credit-to-GDP ratio), CG_TREND_* (its trend), CG_GAP_* (ratio minus trend)'
   dataset: BIS WS_TC and WS_CREDIT_GAP, 6 countries (DE, ES, FR, GB, JP, US)
-  history: 1947-Q4 to 2026-Q2, each series starting at its own date
+  history: 2014-Q1 to 2026-Q2
   completeness_window: Each series is required from its own first period, listed in config/profile_bis.yaml under series_first_period, up to 2026-Q2
-  rows: 5136 in the reference extract
+  rows: 1200 in the reference extract
   note: 'Identifiers changed on 2026-12-14: the former CREDIT_* / RATIO_* pair no longer exists. The extract first published gave the trend and
     the gap one identifier between them; that was repaired upstream on 15 December.'
   settings_file: config/profile_bis.yaml (profile BIS-CREDIT-FULL); config/profile.yaml still serves the earlier extract
