@@ -1,13 +1,13 @@
 # All detection settings. Change a value here, never in the code.
 profile_id: BIS-CREDIT
-profile_version: "1.0"
+profile_version: "1.1"
 expected_first_period: 2014-Q1
 expected_last_period: 2026-Q2
 expected_rows: 600
 row_tolerance_pct: 2
 max_data_age_days: 120
 thresholds:
-  value_limits: {credit: [0, null], ratio: [0, 400]}
+  value_limits: {credit: [0, null], ratio: [0, 400], total_credit_ratio: [0, 400], trend: [0, null], gap: [null, null]}
   cross_series: {tolerance_pct: 6}
   unusual_change: {window: 20, min_history: 8, threshold: 3.5, high_from: 6, shift_min: 2, shift_max: 6}
   stale: {min_repeats: 2}
