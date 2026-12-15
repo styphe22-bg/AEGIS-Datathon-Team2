@@ -78,8 +78,7 @@ between the catalogue and `config/profile_bis.yaml`, the file the detection code
 - OD-01: EV-04 replay tolerance, with Basma.
 - RV-02, RV-03, DQ-06, DT-03 and DT-05 run from their own command line; the lines that put them inside run.py are above, for Stephen.
 - OD-02 is open: DT-01 raises 204 point spikes on the new extract, 113 of them on the trend series, for want of a floor on the dispersion.
-- OD-07 is open and blocking a demo on the BIS pair: the combined detection module raises 2425 missing-quarter alerts where `detect.py` raises 1, because it ignores the per-series start dates.
-- OD-05 is open: three settings files and two pipelines; only `profile_v2.yaml` carries the detection methods and only `profile_bis.yaml` carries the BIS extract.
+- OD-05, OD-06 and OD-07 settled on 15 December (catalogue CC-2.1-T2.8): one pipeline calling the combined engine, detection settings in the loaded profiles, each method under its own control, and 2 missing-period alerts on the 2014 test pair against 2425 on the old full-history extract.
 - OD-04 is open: the ceiling on `total_credit_ratio` raises 7 alerts on correct Japanese values, and the `gap` measure has no limit at all, so DQ-03 can never fire on it.
 - Settings for this extract are in `config/profile_bis.yaml`; run with `python run.py --input data/test/bis_test_6countries.csv --config config/profile_bis.yaml`.
 - The 22 active controls are validated by the team but not by the organisation: `validation_status` is still `pending_review` on all of them.
