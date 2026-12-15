@@ -1725,7 +1725,7 @@ open_decisions:
   current_choice: 'config/profile_bis.yaml with pipeline.py for the BIS pair, config/profile.yaml for the prototype pair; the detection: block lives in both loaded profiles'
   status: settled 2026-12-15
   owner: Stephen with Emira
-  decision_note: 'Settled on 15 December: pipeline.py calls detect_all directly, pipeline_v2.py and config/profile_v2.yaml are deleted, and the detection: block was merged into config/profile.yaml and config/profile_bis.yaml, so the documented thresholds are the ones read and recorded in every evidence pack. profile_sync checks 36 shared parameters, in sync.
+  decision_note: 'Settled on 15 December: pipeline.py calls detect_all directly, pipeline_v2.py and config/profile_v2.yaml are deleted, and the detection: block was merged into config/profile.yaml and config/profile_bis.yaml, so the documented thresholds are the ones read and recorded in every evidence pack. profile_sync checks 36 shared parameters, in sync.'
 - id: OD-06
   control_id: DT-01
   topic: Three methods report control DT-01
