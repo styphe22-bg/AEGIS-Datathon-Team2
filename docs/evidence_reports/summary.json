@@ -1,0 +1,26 @@
+{
+  "reference": {
+    "run_id": "RUN-20261215-130203",
+    "dataset": "bis_reference_6countries.csv",
+    "dataset_sha256": "3bae1681222799a68f855a93662fa1c4f38480dced6fcfe595f9ab914864db26",
+    "evidence_version": 1,
+    "percent": 100.0,
+    "status": "complete",
+    "acceptance_blocked": false,
+    "alerts": 276,
+    "alerts_reviewed": 0,
+    "retention_until": "2031-12-15"
+  },
+  "test": {
+    "run_id": "RUN-20261215-130203-2",
+    "dataset": "bis_test_6countries.csv",
+    "dataset_sha256": "40f32f0015f41711a161ca6976c7f9da57156b998b3dd65506ac8db0c238a0db",
+    "evidence_version": 1,
+    "percent": 100.0,
+    "status": "complete",
+    "acceptance_blocked": false,
+    "alerts": 287,
+    "alerts_reviewed": 0,
+    "retention_until": "2031-12-15"
+  }
+}

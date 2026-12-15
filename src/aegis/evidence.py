@@ -152,6 +152,8 @@ def retention_for(created_at: str, policy: dict) -> dict:
         "retention_years": years,
         "retain_until": until.date().isoformat(),
         "decision_status": policy.get("decision_status"),
+        "validated_by": policy.get("validated_by"),
+        "validated_on": policy.get("validated_on"),
         "on_expiry": policy.get("on_expiry", "review before deletion; nothing is deleted automatically"),
     }
 
@@ -624,7 +626,48 @@ def summary_metrics(run_dir: Path, checklist: dict) -> dict:
         "alerts_by_status": {s: by_status.get(s, 0) for s in checklist.get("statuses", {})} | by_status,
         "alerts_by_reason_code": by_reason,
         "alerts_by_method": by_method,
+        # Who reviewed and what business context was added (requested by SG GSC, Q&A of 15/12).
+        "reviewers": sorted({str(get_field(r, "reviewer_id", ctx.aliases)) for r in (rv if isinstance(rv, list) else [])
+                             if is_present(get_field(r, "reviewer_id", ctx.aliases))}),
+        "decisions_recorded": len(rv) if isinstance(rv, list) else 0,
+        "decisions_with_business_comment": sum(
+            1 for r in (rv if isinstance(rv, list) else []) if is_present(get_field(r, "business_comment", ctx.aliases))),
+        "business_comments_count": len(load_business_comments(run_dir, checklist)),
     }
+
+
+# ---------------------------------------------------------- business comments
+
+def load_business_comments(run_dir: Path | str, checklist: dict | None = None) -> list[dict]:
+    checklist = checklist or load_checklist()
+    p = Path(run_dir) / checklist["files"].get("business_comments", "business_comments.jsonl")
+    if not p.exists():
+        return []
+    return [json.loads(line) for line in p.read_text(encoding="utf-8").splitlines() if line.strip()]
+
+
+def add_business_comment(run_dir: Path | str, author_id: str, comment: str, role: str | None = None,
+                         about: str | None = None) -> dict:
+    """Append a signed business comment to the run and build a new evidence version.
+
+    A comment explains context for SG GSC (for example why a movement is expected). It never
+    changes the data or a reviewer decision: the tool flags, people decide, nothing is corrected.
+    `about` may name an alert ID or a topic. The file is append-only; nothing is erased.
+    """
+    run_dir = Path(run_dir)
+    if not str(author_id or "").strip():
+        raise ValueError("missing required field: author_id")
+    if not str(comment or "").strip():
+        raise ValueError("missing required field: comment")
+    checklist = load_checklist()
+    p = run_dir / checklist["files"].get("business_comments", "business_comments.jsonl")
+    existing = load_business_comments(run_dir, checklist)
+    record = {"comment_id": f"BC-{len(existing) + 1:03d}", "author_id": author_id.strip(), "role": role,
+              "written_at": now_iso(), "about": about, "comment": comment.strip()}
+    with open(p, "a", encoding="utf-8") as f:
+        f.write(json.dumps(record, ensure_ascii=False) + "\n")
+    build_evidence(run_dir)
+    return record
 
 
 # --------------------------------------------------------------- construction

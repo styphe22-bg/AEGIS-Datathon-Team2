@@ -90,7 +90,9 @@ def quality(rows, profile):
                            "M1_RULES", {"limits": [lo, hi], "excluded": True}, [(p, v)])
                 continue
             clean[sid][p] = v
-        for i in range(first, last + 1):
+        series_first = profile.get("series_first_period", {}).get(sid)
+        start = q_index(series_first) if series_first else first
+        for i in range(start, last + 1):
             q = q_name(i)
             if q not in seen:
                 absent += 1

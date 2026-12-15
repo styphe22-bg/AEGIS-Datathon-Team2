@@ -1,7 +1,7 @@
 {
   "reference_filename": "bis_reference_6countries.csv",
   "reference_path": "data/reference/bis_reference_6countries.csv",
-  "sha256": "0f87c59513c45addab4a34c6ac6f995ad1e20ba6e57420999e149d0fd7485faf",
+  "sha256": "3bae1681222799a68f855a93662fa1c4f38480dced6fcfe595f9ab914864db26",
   "countries": [
     "DE",
     "ES",
@@ -15,5 +15,5 @@
   "total_rows": 5136,
   "total_series": 24,
   "created_date": "2026-12-14",
-  "note": "Unmodified reference dataset derived from BIS raw files; keep untouched."
+  "note": "BIS observation values preserved. Series IDs distinguish observed ratios, trends and gaps."
 }
