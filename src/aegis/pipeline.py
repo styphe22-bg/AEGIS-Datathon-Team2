@@ -30,6 +30,17 @@ from validators import load_catalogue  # noqa: E402
 
 PROFILE_PATH = ROOT / "config" / "profile.yaml"
 CONTROLS_PATH = EXPLAIN_DIR / "controls.yaml"
+PROFILE_CHOICES = [PROFILE_PATH, PROFILE_PATH.with_name("profile_bis.yaml")]
+BIS_MEASURES = {"gap", "trend", "total_credit_ratio"}
+
+
+def pick_profile(csv_path: str | Path) -> Path:
+    """Select the BIS profile when the CSV uses a BIS-specific measure."""
+    with open(csv_path, newline="", encoding="utf-8-sig") as f:
+        measures = {row.get("measure") for row in csv.DictReader(f)}
+    return PROFILE_CHOICES[1] if measures & BIS_MEASURES else PROFILE_CHOICES[0]
+
+
 RUNS = ROOT / "runs"
 COLUMNS = ["series_id", "dataset", "bis_series_key", "country", "country_name", "measure", "unit", "period", "value"]
 STATUS_FIELDS = {

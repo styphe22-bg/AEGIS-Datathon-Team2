@@ -225,6 +225,8 @@ with st.sidebar.expander(T("Ma session", "My session"), expanded=True):
                          help=T("Les rôles sont déclarés, sans authentification (limite du MVP).", "Roles are declared, not authenticated (MVP limit)."))
     if runs:
         names = [p.name for p in runs]
+        if st.session_state.get("_show_run") in names:  # a run just finished: show it (set before the widget exists)
+            st.session_state["run_name"] = st.session_state.pop("_show_run")
         if st.session_state.get("run_name") not in names:
             st.session_state["run_name"] = names[0]
         chosen = st.selectbox(T("Analyse affichée", "Run shown"), names, key="run_name")
@@ -249,6 +251,8 @@ SUBTITLES = {
     "controls": ("Les règles appliquées, leurs seuils et leurs responsables.", "The rules applied, their thresholds and owners."),
     "blind": ("Mesurer la détection (test à l'aveugle) et le temps de relecture.", "Measure detection (blind test) and review time.")}
 ui.hero(T(*PAGE_NAMES[page]), T(*SUBTITLES[page]))
+if msg := st.session_state.pop("run_flash", None):
+    st.success(msg)
 if run is None and page not in ("home", "run", "controls", "settings"):
     ui.box(T("Aucune analyse pour l'instant", "No run yet"),
            T("Lancez les six étapes sur le fichier de test pour voir l'application en action, ou choisissez votre propre fichier.",
@@ -436,15 +440,13 @@ elif page == "run":
                 path = Path(tmp) / Path(upload.name).name
                 path.write_bytes(upload.getvalue())
                 meta["source_sha256"] = ev.sha256_file(path)
-                measures = {r["measure"] for r in csv.DictReader(io.StringIO(upload.getvalue().decode("utf-8-sig")))}
-                profile_path = (pl.PROFILE_PATH.with_name("profile_bis.yaml")
-                                                if measures & {"gap", "trend", "total_credit_ratio"} else pl.PROFILE_PATH)
-                out = pl.run_pipeline(path, profile_path, started_by=user or role, source=meta, progress=show_progress)
+                out = pl.run_pipeline(path, profile_path=pl.pick_profile(path), started_by=user or role, source=meta, progress=show_progress)
             r = pl.load_run(out)
-            ui.box(T("Analyse terminée", "Run finished"),
-                   T(f"{out.name} : {len(r['alerts'])} alertes, preuves complètes à {r['completeness']['percent']} %. Choisissez-la à gauche.",
-                     f"{out.name}: {len(r['alerts'])} alerts, evidence {r['completeness']['percent']} % complete. Select it on the left."), ui.TEAL)
-            st.button(T("Voir le tableau de bord", "Open the dashboard"), on_click=lambda: st.session_state.update(page="overview", run_name=out.name))
+            time.sleep(1.0)  # let the six finished cards be seen, then open the new run
+            st.session_state.update(page="queue", _show_run=out.name, run_flash=T(
+                f"Nouvelle analyse {out.name} : {len(r['alerts'])} alertes, preuves complètes à {r['completeness']['percent']} %.",
+                f"New run {out.name}: {len(r['alerts'])} alerts, evidence {r['completeness']['percent']} % complete."))
+            st.rerun()
         except pl.RunStopped as e:
             st.error(str(e))
         except Exception as e:  # show the failure, never a fake success
