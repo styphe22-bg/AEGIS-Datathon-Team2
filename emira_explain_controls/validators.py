@@ -24,6 +24,7 @@ CODE_TO_REASON = {
     "AN01": "MISSING_PERIOD", "AN02": "DUPLICATE", "AN03": "POINT_SPIKE", "AN04": "PERSISTENT_SHIFT",
     "AN05": "STALE_SERIES", "AN06": "PEER_DIVERGENCE", "AN07": "CROSS_SERIES_INCONSISTENCY",
     "AN08": "EVIDENCE_GAP", "VAL": "VALUE_OUT_OF_LIMITS",
+    "AN09": "CUSUM_SHIFT", "AN10": "ROLLING_AVERAGE_GAP", "ML01": "ML_OUTLIER",
 }
 REASON_TO_CODE = {v: k for k, v in CODE_TO_REASON.items()}
 
@@ -38,9 +39,12 @@ REQUIRED_FACTORS = {
     "AN06": {"observed_change_pct": float, "peer_median_change_pct": float, "peer_spread_pct": float},
     "AN07": {"implied_gdp_change_pct": float},
     "AN08": {"missing_items": list, "completion_pct": float},
+    "AN09": {"shift_start": str, "duration_quarters": int},
+    "AN10": {"deviation_pct": float, "rolling_mean": float, "window": int},
+    "ML01": {"observed_change_pct": float},
 }
 # Codes whose score must be above the threshold for the alert to exist
-SCORE_ABOVE_THRESHOLD = {"AN03", "AN04", "AN06", "AN07"}
+SCORE_ABOVE_THRESHOLD = {"AN03", "AN04", "AN06", "AN07", "AN09", "AN10"}
 RUN_LEVEL_CODES = {"AN08"}  # not tied to a series or a quarter
 
 
