@@ -157,7 +157,7 @@ def run_pipeline(input_path, profile_path=PROFILE_PATH, controls_path=CONTROLS_P
         "source_url": src.get("source_url", ""), "download_date": src.get("download_date", ""),
         "source_file_name": src.get("source_file_name", ""), "source_sha256": src.get("source_sha256", ""),
         "dataset_file": input_path.name, "dataset_sha256": file_hash,
-        "dataset_role": src.get("dataset_role", "uploaded"), "schema_version": "reference.csv v1",
+        "dataset_role": src.get("dataset_role", "uploaded"), "schema_version": src.get("schema_version", "reference.csv v1"),
         "structure_checks": {c["control_id"]: c["status"] for c in checks},
     })
     step("load", t, len(rows), "failed" if stop else "success", warnings, failures)
