@@ -17,6 +17,7 @@ venv/
 .ruff_cache/
 .streamlit/secrets.toml
 runs/
+logs/
 .DS_Store
 
 

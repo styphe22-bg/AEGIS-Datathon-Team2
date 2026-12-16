@@ -50,6 +50,19 @@ def test_settings_rows_and_differences():
     assert ins.settings_diff({}, {"a": 1}) == [{"path": "a", "used": "(absent)", "current": 1}]
 
 
+def test_set_path_writes_back_into_nested_dicts():
+    profile = {"expected_rows": 600, "thresholds": {"unusual_change": {"threshold": 3.5}, "peer": {"min_group": 5}}}
+    ins.set_path(profile, "thresholds.unusual_change.threshold", 4.0)
+    ins.set_path(profile, "expected_rows", 650)
+    assert profile == {"expected_rows": 650, "thresholds": {"unusual_change": {"threshold": 4.0}, "peer": {"min_group": 5}}}
+    # round-trips with flatten(): writing back every flattened path reproduces the same dict
+    original = {"a": {"b": 1, "c": {"d": 2}}, "e": 3}
+    copy = {"a": {"b": 0, "c": {"d": 0}}, "e": 0}
+    for path, value in ins.flatten(original).items():
+        ins.set_path(copy, path, value)
+    assert copy == original
+
+
 def test_history_filters():
     df = pd.DataFrame([
         {"run": "RUN-20261201-100000", "started": "2026-12-01T10:00:00+00:00", "by": "ana", "status": "awaiting review", "dataset": "test.csv", "alerts": 5, "reviewed": 0, "evidence %": 100},
