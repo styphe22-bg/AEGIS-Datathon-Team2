@@ -20,50 +20,73 @@ def lang() -> str:
     return st.session_state.get("lang", "Français")
 
 
-def T(fr: str, en: str) -> str:
-    return fr if lang() == "Français" else en
+def T(fr: str, en: str, ro: str | None = None) -> str:
+    l = lang()
+    if l == "Français":
+        return fr
+    if l == "English":
+        return en
+    return ro if ro is not None else en  # no Romanian text yet: English is the safest fallback
 
 
 def sev_label(s):
-    return T({"High": "Élevée", "Medium": "Moyenne", "Low": "Faible"}.get(s, s), s)
+    fr, ro = {"High": ("Élevée", "Ridicată"), "Medium": ("Moyenne", "Medie"), "Low": ("Faible", "Scăzută")}.get(s, (s, s))
+    return T(fr, s, ro)
 
 
 def status_label(s):
-    return T({"New": "À revoir", "Confirmed anomaly": "Anomalie confirmée", "Expected movement": "Mouvement attendu",
-              "False positive": "Fausse alerte", "Deferred": "Reportée"}.get(s, s), s)
+    labels = {"New": ("À revoir", "De revizuit"), "Confirmed anomaly": ("Anomalie confirmée", "Anomalie confirmată"),
+              "Expected movement": ("Mouvement attendu", "Mișcare așteptată"), "False positive": ("Fausse alerte", "Alertă falsă"),
+              "Deferred": ("Reportée", "Amânată")}
+    fr, ro = labels.get(s, (s, s))
+    return T(fr, s, ro)
 
 
 def type_label(code):
-    names = {"AN01": ("Période manquante", "Missing period"), "AN02": ("Doublon", "Duplicate"),
-             "AN03": ("Pic ou chute ponctuelle", "Point spike or drop"), "AN04": ("Changement durable", "Persistent shift"),
-             "AN05": ("Valeur figée", "Stale series"), "AN06": ("Écart avec les autres pays", "Peer divergence"),
-             "AN07": ("Crédit et ratio incohérents", "Cross-series inconsistency"), "AN08": ("Preuve manquante", "Evidence gap"),
-             "VAL": ("Valeur hors limites", "Value outside limits")}
-    return T(*names.get(code, (code, code)))
+    names = {"AN01": ("Période manquante", "Missing period", "Perioadă lipsă"), "AN02": ("Doublon", "Duplicate", "Duplicat"),
+             "AN03": ("Pic ou chute ponctuelle", "Point spike or drop", "Vârf sau cădere punctuală"),
+             "AN04": ("Changement durable", "Persistent shift", "Schimbare persistentă"),
+             "AN05": ("Valeur figée", "Stale series", "Serie înghețată"), "AN06": ("Écart avec les autres pays", "Peer divergence", "Abatere față de alte țări"),
+             "AN07": ("Crédit et ratio incohérents", "Cross-series inconsistency", "Credit și raport incoerente"),
+             "AN08": ("Preuve manquante", "Evidence gap", "Dovadă lipsă"),
+             "VAL": ("Valeur hors limites", "Value outside limits", "Valoare în afara limitelor")}
+    return T(*names.get(code, (code, code, code)))
 
 
 def guidance(code):
     """(what it means, what the reviewer should check) in plain words."""
     g = {
-        "AN01": (("Un trimestre attendu n'est pas dans le fichier, ou sa valeur est vide.", "An expected quarter is absent or empty."),
-                 ("La source a-t-elle publié ce trimestre ? Faut-il recharger le fichier ?", "Did the source publish it? Should the file be reloaded?")),
-        "AN02": (("La même série et le même trimestre apparaissent deux fois.", "The same series and quarter appear twice."),
-                 ("Le fichier a-t-il été chargé deux fois ? Les deux valeurs sont-elles identiques ?", "Was the file loaded twice? Are both values the same?")),
-        "AN03": (("La valeur bouge bien plus que d'habitude sur un trimestre.", "The value moves far more than usual in one quarter."),
-                 ("Y a-t-il un événement économique connu ? La valeur est-elle la même à la source ?", "Is there a known economic event? Does the source show the same value?")),
-        "AN04": (("Le niveau se décale et reste décalé plusieurs trimestres.", "The level shifts and stays shifted for several quarters."),
-                 ("Changement de méthode, reclassement ou erreur de chargement ?", "Method change, reclassification or loading error?")),
-        "AN05": (("La valeur est répétée à l'identique alors qu'elle évolue normalement.", "The value repeats unchanged although it normally moves."),
-                 ("La source a-t-elle été mise à jour ?", "Was the source refreshed?")),
-        "AN06": (("Ce pays évolue différemment des autres au même trimestre.", "This country moves unlike the others in the same quarter."),
-                 ("Une raison propre à ce pays explique-t-elle l'écart ?", "Is there a country-specific reason?")),
-        "AN07": (("Le crédit et le ratio crédit/PIB ne racontent pas la même histoire.", "Credit and the credit-to-GDP ratio do not agree."),
-                 ("Laquelle des deux séries a changé ?", "Which of the two series changed?")),
-        "VAL": (("La valeur sort des limites possibles.", "The value is outside the possible limits."),
-                ("Vérifier la valeur et l'unité à la source.", "Check the value and unit at the source.")),
+        "AN01": (("Un trimestre attendu n'est pas dans le fichier, ou sa valeur est vide.", "An expected quarter is absent or empty.",
+                  "Un trimestru așteptat lipsește din fișier sau valoarea sa este goală."),
+                 ("La source a-t-elle publié ce trimestre ? Faut-il recharger le fichier ?", "Did the source publish it? Should the file be reloaded?",
+                  "A publicat sursa acest trimestru? Trebuie reîncărcat fișierul?")),
+        "AN02": (("La même série et le même trimestre apparaissent deux fois.", "The same series and quarter appear twice.",
+                  "Aceeași serie și același trimestru apar de două ori."),
+                 ("Le fichier a-t-il été chargé deux fois ? Les deux valeurs sont-elles identiques ?", "Was the file loaded twice? Are both values the same?",
+                  "A fost încărcat fișierul de două ori? Cele două valori sunt identice?")),
+        "AN03": (("La valeur bouge bien plus que d'habitude sur un trimestre.", "The value moves far more than usual in one quarter.",
+                  "Valoarea variază mult mai mult decât de obicei într-un trimestru."),
+                 ("Y a-t-il un événement économique connu ? La valeur est-elle la même à la source ?", "Is there a known economic event? Does the source show the same value?",
+                  "Există un eveniment economic cunoscut? Sursa arată aceeași valoare?")),
+        "AN04": (("Le niveau se décale et reste décalé plusieurs trimestres.", "The level shifts and stays shifted for several quarters.",
+                  "Nivelul se deplasează și rămâne deplasat mai multe trimestre."),
+                 ("Changement de méthode, reclassement ou erreur de chargement ?", "Method change, reclassification or loading error?",
+                  "Schimbare de metodă, reclasificare sau eroare de încărcare?")),
+        "AN05": (("La valeur est répétée à l'identique alors qu'elle évolue normalement.", "The value repeats unchanged although it normally moves.",
+                  "Valoarea se repetă identic, deși în mod normal variază."),
+                 ("La source a-t-elle été mise à jour ?", "Was the source refreshed?", "A fost actualizată sursa?")),
+        "AN06": (("Ce pays évolue différemment des autres au même trimestre.", "This country moves unlike the others in the same quarter.",
+                  "Această țară evoluează diferit față de celelalte în același trimestru."),
+                 ("Une raison propre à ce pays explique-t-elle l'écart ?", "Is there a country-specific reason?",
+                  "Există un motiv specific acestei țări care explică abaterea?")),
+        "AN07": (("Le crédit et le ratio crédit/PIB ne racontent pas la même histoire.", "Credit and the credit-to-GDP ratio do not agree.",
+                  "Creditul și raportul credit/PIB nu concordă."),
+                 ("Laquelle des deux séries a changé ?", "Which of the two series changed?", "Care dintre cele două serii s-a schimbat?")),
+        "VAL": (("La valeur sort des limites possibles.", "The value is outside the possible limits.", "Valoarea depășește limitele posibile."),
+                ("Vérifier la valeur et l'unité à la source.", "Check the value and unit at the source.", "Verificați valoarea și unitatea la sursă.")),
     }.get(code)
     if not g:
-        return T("Point à examiner.", "Point to examine."), ""
+        return T("Point à examiner.", "Point to examine.", "Punct de examinat."), ""
     return T(*g[0]), T(*g[1])
 
 
@@ -126,7 +149,7 @@ def _value(v, labels=None):
     if v is None or v == "":
         return "-"
     if isinstance(v, bool):
-        return T("Oui", "Yes") if v else T("Non", "No")
+        return T("Oui", "Yes", 'Da') if v else T("Non", "No", 'Nu')
     if isinstance(v, float):
         return f"{v:g}"
     if isinstance(v, dict):
@@ -144,9 +167,9 @@ def kv_table(data: dict, labels: dict | None = None, where=st) -> None:
     `labels` maps a key to a French/English pair (or a fixed string) for its row label; any key
     without an entry gets its name humanised (underscores to spaces, capitalised).
     """
-    rows = [{T("Champ", "Field"): _label(k, labels), T("Valeur", "Value"): _value(v, labels)} for k, v in data.items()]
+    rows = [{T("Champ", "Field", 'Câmp'): _label(k, labels), T("Valeur", "Value", 'Valoare'): _value(v, labels)} for k, v in data.items()]
     where.dataframe(rows, hide_index=True, width="stretch",
-                     column_config={T("Champ", "Field"): st.column_config.Column(width="small")})
+                     column_config={T("Champ", "Field", 'Câmp'): st.column_config.Column(width="small")})
 
 
 STATE_COLORS = {"running": ROSE, "done": TEAL, "failed": ROSE, "waiting": ROSE}
@@ -159,15 +182,15 @@ def steps(states=None, where=st):
     Red and black are the resting colours (nothing proven yet); the pale green only appears once a
     stage is actually confirmed done, never as decoration."""
     items = [
-        (T("Chargement", "Load"), T("Lire le fichier et noter son empreinte.", "Read the file and record its fingerprint."), INDIGO),
-        (T("Qualité", "Quality"), T("Trous, doublons, valeurs impossibles.", "Gaps, duplicates, impossible values."), ROSE),
-        (T("Détection", "Detect"), T("Repérer les mouvements inhabituels.", "Spot unusual movements."), INDIGO),
-        (T("Explication", "Explain"), T("Dire pourquoi, en 80 mots maximum.", "Say why, in 80 words or less."), ROSE),
-        (T("Revue humaine", "Human review"), T("Une personne décide et justifie.", "A person decides and gives a reason."), INDIGO),
-        (T("Preuves", "Evidence"), T("Tout est conservé et vérifiable.", "Everything is kept and verifiable."), ROSE),
+        (T("Chargement", "Load", 'Încărcare'), T("Lire le fichier et noter son empreinte.", "Read the file and record its fingerprint.", 'Citiți fișierul și notați-i amprenta.'), INDIGO),
+        (T("Qualité", "Quality", 'Calitate'), T("Trous, doublons, valeurs impossibles.", "Gaps, duplicates, impossible values.", 'Goluri, duplicate, valori imposibile.'), ROSE),
+        (T("Détection", "Detect", 'Detectare'), T("Repérer les mouvements inhabituels.", "Spot unusual movements.", 'Identificați mișcările neobișnuite.'), INDIGO),
+        (T("Explication", "Explain", 'Explicație'), T("Dire pourquoi, en 80 mots maximum.", "Say why, in 80 words or less.", 'Explicați de ce, în cel mult 80 de cuvinte.'), ROSE),
+        (T("Revue humaine", "Human review", 'Revizuire umană'), T("Une personne décide et justifie.", "A person decides and gives a reason.", 'O persoană decide și motivează.'), INDIGO),
+        (T("Preuves", "Evidence", 'Probe'), T("Tout est conservé et vérifiable.", "Everything is kept and verifiable.", 'Totul este păstrat și verificabil.'), ROSE),
     ]
-    labels = {"running": T("En cours…", "In progress…"), "done": T("Terminé", "Done"), "failed": T("Échec", "Failed"),
-              "waiting": T("À vous : décider sur les alertes", "Your turn: decide on the alerts")}
+    labels = {"running": T("En cours…", "In progress…", 'În curs…'), "done": T("Terminé", "Done", 'Finalizat'), "failed": T("Échec", "Failed", 'Eșec'),
+              "waiting": T("À vous : décider sur les alertes", "Your turn: decide on the alerts", 'Rândul dvs.: decideți asupra alertelor')}
     for i, (col, (name, text, color)) in enumerate(zip(where.columns(6), items), 1):
         state = (states or {}).get(i, "todo") if states is not None else ""
         mark = "✓" if state == "done" else ("!" if state == "failed" else str(i))

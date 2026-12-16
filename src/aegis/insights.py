@@ -10,22 +10,29 @@ from pathlib import Path
 
 import pandas as pd
 
-# Detection methods: id -> (French name, English name). An unknown id is shown as it is.
+# Detection methods: id -> (French name, English name, Romanian name). An unknown id is shown as it is.
 METHOD_NAMES = {
-    "M1_RULES": ("Règles fixes", "Fixed rules"),
-    "M2_CROSS_SERIES": ("Cohérence crédit et ratio", "Credit and ratio consistency"),
-    "M3_MEDIAN_MAD": ("Variation contre l'historique", "Change against own history"),
-    "M4_PEER": ("Comparaison aux autres pays", "Comparison with peer countries"),
-    "M5_CUSUM": ("CUSUM (changement durable)", "CUSUM (lasting shift)"),
-    "M6_ISOLATION_FOREST": ("Isolation Forest (apprentissage automatique)", "Isolation Forest (machine learning)"),
-    "M7_ROLLING_AVERAGE": ("Écart à la moyenne glissante", "Gap to rolling average"),
-    "M8_POINT_CHANGE": ("Variation en points (séries à valeurs négatives)", "Change in points (series with negative values)"),
+    "M1_RULES": ("Règles fixes", "Fixed rules", "Reguli fixe"),
+    "M2_CROSS_SERIES": ("Cohérence crédit et ratio", "Credit and ratio consistency", "Coerență credit și raport"),
+    "M3_MEDIAN_MAD": ("Variation contre l'historique", "Change against own history", "Variație față de istoricul propriu"),
+    "M4_PEER": ("Comparaison aux autres pays", "Comparison with peer countries", "Comparație cu alte țări"),
+    "M5_CUSUM": ("CUSUM (changement durable)", "CUSUM (lasting shift)", "CUSUM (schimbare persistentă)"),
+    "M6_ISOLATION_FOREST": ("Isolation Forest (apprentissage automatique)", "Isolation Forest (machine learning)", "Isolation Forest (învățare automată)"),
+    "M7_ROLLING_AVERAGE": ("Écart à la moyenne glissante", "Gap to rolling average", "Abatere de la media mobilă"),
+    "M8_POINT_CHANGE": ("Variation en points (séries à valeurs négatives)", "Change in points (series with negative values)",
+                        "Variație în puncte (serii cu valori negative)"),
 }
 
 
-def method_label(code, french: bool = True) -> str:
+def method_label(code, french: bool = True, lang: str | None = None) -> str:
     names = METHOD_NAMES.get(code)
-    return (names[0] if french else names[1]) if names else str(code or "-")
+    if not names:
+        return str(code or "-")
+    if lang == "Română":
+        return names[2]
+    if lang == "English":
+        return names[1]
+    return names[0] if french else names[1]
 
 
 # ------------------------------------------------------------------ execution log
@@ -74,26 +81,30 @@ def time_summary(times: pd.DataFrame, target_seconds: float) -> dict:
 
 
 # ------------------------------------------------------------------ detection settings
-# path in config/profile.yaml -> (French meaning, English meaning, control)
+# path in config/profile.yaml -> (French meaning, English meaning, Romanian meaning, control)
 SETTING_INFO = {
-    "expected_first_period": ("Premier trimestre attendu", "First expected quarter", "DQ-01"),
-    "expected_last_period": ("Dernier trimestre attendu", "Last expected quarter", "DQ-01, DQ-04"),
-    "expected_rows": ("Nombre de lignes attendu", "Expected number of rows", "LD-04"),
-    "row_tolerance_pct": ("Écart toléré sur le nombre de lignes (%)", "Row count tolerance (%)", "LD-04"),
-    "max_data_age_days": ("Âge maximal du fichier (jours)", "Maximum file age (days)", "LD-05"),
-    "thresholds.value_limits.credit": ("Limites du crédit [min, max]", "Credit limits [min, max]", "DQ-03"),
-    "thresholds.value_limits.ratio": ("Limites du ratio [min, max]", "Ratio limits [min, max]", "DQ-03"),
-    "thresholds.cross_series.tolerance_pct": ("Tolérance crédit/ratio (variation du PIB implicite, %)", "Credit/ratio tolerance (implied GDP change, %)", "DT-03"),
-    "thresholds.unusual_change.window": ("Fenêtre d'historique (trimestres)", "History window (quarters)", "DT-01"),
-    "thresholds.unusual_change.min_history": ("Historique minimal (variations)", "Minimum history (changes)", "DT-01"),
-    "thresholds.unusual_change.threshold": ("Seuil d'alerte (score robuste)", "Alert threshold (robust score)", "DT-01"),
-    "thresholds.unusual_change.high_from": ("Gravité élevée à partir de (score)", "High severity from (score)", "DT-01"),
-    "thresholds.unusual_change.shift_min": ("Décalage durable : durée minimale (trimestres)", "Persistent shift: minimum length (quarters)", "DT-01"),
-    "thresholds.unusual_change.shift_max": ("Décalage durable : durée maximale (trimestres)", "Persistent shift: maximum length (quarters)", "DT-01"),
-    "thresholds.stale.min_repeats": ("Répétitions minimales d'une valeur figée", "Minimum repeats of a stale value", "DT-02"),
-    "thresholds.peer.threshold": ("Seuil d'écart avec les autres pays (score robuste)", "Peer divergence threshold (robust score)", "DT-04"),
-    "thresholds.peer.min_group": ("Nombre minimal de pays comparés", "Minimum number of peer countries", "DT-04"),
-    "thresholds.peer.min_spread": ("Dispersion minimale entre pays", "Minimum spread between countries", "DT-04"),
+    "expected_first_period": ("Premier trimestre attendu", "First expected quarter", "Primul trimestru așteptat", "DQ-01"),
+    "expected_last_period": ("Dernier trimestre attendu", "Last expected quarter", "Ultimul trimestru așteptat", "DQ-01, DQ-04"),
+    "expected_rows": ("Nombre de lignes attendu", "Expected number of rows", "Numărul de linii așteptat", "LD-04"),
+    "row_tolerance_pct": ("Écart toléré sur le nombre de lignes (%)", "Row count tolerance (%)", "Abatere tolerată a numărului de linii (%)", "LD-04"),
+    "max_data_age_days": ("Âge maximal du fichier (jours)", "Maximum file age (days)", "Vechimea maximă a fișierului (zile)", "LD-05"),
+    "thresholds.value_limits.credit": ("Limites du crédit [min, max]", "Credit limits [min, max]", "Limite de credit [min, max]", "DQ-03"),
+    "thresholds.value_limits.ratio": ("Limites du ratio [min, max]", "Ratio limits [min, max]", "Limite de raport [min, max]", "DQ-03"),
+    "thresholds.cross_series.tolerance_pct": ("Tolérance crédit/ratio (variation du PIB implicite, %)", "Credit/ratio tolerance (implied GDP change, %)",
+                                              "Toleranță credit/raport (variația PIB-ului implicit, %)", "DT-03"),
+    "thresholds.unusual_change.window": ("Fenêtre d'historique (trimestres)", "History window (quarters)", "Fereastră de istoric (trimestre)", "DT-01"),
+    "thresholds.unusual_change.min_history": ("Historique minimal (variations)", "Minimum history (changes)", "Istoric minim (variații)", "DT-01"),
+    "thresholds.unusual_change.threshold": ("Seuil d'alerte (score robuste)", "Alert threshold (robust score)", "Prag de alertă (scor robust)", "DT-01"),
+    "thresholds.unusual_change.high_from": ("Gravité élevée à partir de (score)", "High severity from (score)", "Gravitate ridicată de la (scor)", "DT-01"),
+    "thresholds.unusual_change.shift_min": ("Décalage durable : durée minimale (trimestres)", "Persistent shift: minimum length (quarters)",
+                                            "Decalaj persistent: durată minimă (trimestre)", "DT-01"),
+    "thresholds.unusual_change.shift_max": ("Décalage durable : durée maximale (trimestres)", "Persistent shift: maximum length (quarters)",
+                                            "Decalaj persistent: durată maximă (trimestre)", "DT-01"),
+    "thresholds.stale.min_repeats": ("Répétitions minimales d'une valeur figée", "Minimum repeats of a stale value", "Repetări minime ale unei valori înghețate", "DT-02"),
+    "thresholds.peer.threshold": ("Seuil d'écart avec les autres pays (score robuste)", "Peer divergence threshold (robust score)",
+                                  "Prag de abatere față de alte țări (scor robust)", "DT-04"),
+    "thresholds.peer.min_group": ("Nombre minimal de pays comparés", "Minimum number of peer countries", "Număr minim de țări comparate", "DT-04"),
+    "thresholds.peer.min_spread": ("Dispersion minimale entre pays", "Minimum spread between countries", "Dispersie minimă între țări", "DT-04"),
 }
 
 
@@ -109,10 +120,20 @@ def flatten(data, prefix: str = "") -> dict:
     return out
 
 
-def settings_rows(profile: dict, french: bool = True) -> list[dict]:
+def set_path(data: dict, path: str, value) -> None:
+    """Inverse of flatten(): write `value` at dotted `path` back into nested dicts. Every intermediate key must already exist."""
+    *parents, last = path.split(".")
+    node = data
+    for key in parents:
+        node = node[key]
+    node[last] = value
+
+
+def settings_rows(profile: dict, french: bool = True, lang: str | None = None) -> list[dict]:
     flat = flatten(profile)
-    return [{"setting": SETTING_INFO[p][0 if french else 1], "value": json.dumps(flat[p], ensure_ascii=False) if isinstance(flat[p], list) else str(flat[p]),
-             "control": SETTING_INFO[p][2], "path": p} for p in SETTING_INFO if p in flat]
+    idx = 2 if lang == "Română" else (1 if lang == "English" else (0 if french else 1))
+    return [{"setting": SETTING_INFO[p][idx], "value": json.dumps(flat[p], ensure_ascii=False) if isinstance(flat[p], list) else str(flat[p]),
+             "control": SETTING_INFO[p][3], "path": p} for p in SETTING_INFO if p in flat]
 
 
 def settings_diff(used: dict, current: dict) -> list[dict]:
@@ -181,6 +202,24 @@ INFO_MAP = [
     ("Test à l'aveugle", "Blind test", "blind", 0, "Test à l'aveugle", "Blind test", 0),
     ("Temps de relecture", "Review time", "blind", 1, "Temps de relecture", "Review time", 0),
 ]
+# Romanian text for INFO_MAP, keyed by the English question (unique per row) so INFO_MAP itself
+# (and the clicks()/tests reading it by position) never has to change shape.
+INFO_MAP_RO = {
+    "Which alerts must I handle?": ("Ce alerte trebuie să tratez?", "De revizuit"),
+    "All alerts, filtered by method": ("Toate alertele, filtrate după metodă", "Toate alertele"),
+    "Decide on an alert": ("Decideți asupra unei alerte", ""),
+    "Run an analysis": ("Lansați o analiză", ""),
+    "Is the file complete and valid?": ("Fișierul este complet și valid?", ""),
+    "Alerts by severity": ("Repartiția alertelor după gravitate", "Gravitate și tipuri"),
+    "Missing evidence (AN08 alerts)": ("Dovezi lipsă (alerte AN08)", "Dosar de probe"),
+    "Verify or replay a run": ("Verificați sau reluați o analiză", "Dosar de probe"),
+    "Execution log": ("Jurnal de execuție", "Jurnal de execuție"),
+    "Run history": ("Istoricul analizelor", "Istoricul analizelor"),
+    "Detection thresholds and settings version": ("Praguri de detectare și versiunea setărilor", ""),
+    "Control rules and owners": ("Reguli și responsabili ai controalelor", ""),
+    "Blind test": ("Test orb", "Test orb"),
+    "Review time": ("Timp de revizuire", "Timp de revizuire"),
+}
 
 
 def clicks(entry) -> int:

@@ -1,10 +1,12 @@
 """End-to-end tests: pipeline, review, integrity, replay and every screen."""
 import csv
+import json
 import subprocess
 import sys
 from pathlib import Path
 
 import pytest
+import yaml
 from streamlit.testing.v1 import AppTest
 
 ROOT = Path(__file__).resolve().parents[1]
@@ -301,3 +303,68 @@ def test_stage_cards_show_where_the_run_is():
     for expected in ("step done", "step running", "step failed", "step waiting", "step todo", "Terminé", "En cours…", "Échec", "À vous : décider sur les alertes"):
         assert expected in html, expected
     assert html.count('class="step "') == 6  # the plain version carries no state
+
+
+def test_control_owner_can_edit_thresholds_and_the_change_is_logged(tmp_path, monkeypatch):
+    monkeypatch.setattr(pl, "RUNS", tmp_path)
+    config_dir = tmp_path / "config"  # mirrors the real "<root>/config/profile.yaml" layout so the sibling "logs" folder resolves correctly
+    config_dir.mkdir()
+    profile_path = config_dir / "profile.yaml"
+    profile_path.write_text((ROOT / "config" / "profile.yaml").read_text(encoding="utf-8"), encoding="utf-8")
+    (config_dir / "profile_bis.yaml").write_text((ROOT / "config" / "profile_bis.yaml").read_text(encoding="utf-8"), encoding="utf-8")
+    monkeypatch.setattr(pl, "PROFILE_PATH", profile_path)
+    before = yaml.safe_load(profile_path.read_text(encoding="utf-8"))
+
+    at = AppTest.from_file(str(ROOT / "app.py"), default_timeout=90)
+    at.session_state["page"] = "settings"
+    at.session_state["role"] = "Control owner"
+    at.run()
+    assert not at.exception
+    # no name yet: the editing form is hidden behind a reminder, not shown
+    assert not [n for n in at.number_input if str(n.key).startswith("th_")]
+    at.sidebar.text_input(key="user").set_value("tester").run()
+    assert not at.exception
+
+    at.number_input(key="th_thresholds.unusual_change.threshold").set_value(4.0)
+    at.text_area(key="threshold_reason").set_value("tightening after an audit finding")
+    next(b for b in at.button if b.label == "Enregistrer les réglages").click().run()
+    assert not at.exception
+
+    after = yaml.safe_load(profile_path.read_text(encoding="utf-8"))
+    assert after["thresholds"]["unusual_change"]["threshold"] == 4.0
+    assert after["profile_version"] == "1.2" and before["profile_version"] == "1.1"  # bumped automatically
+    assert after["thresholds"]["peer"]["threshold"] == before["thresholds"]["peer"]["threshold"]  # untouched fields survive
+
+    log = tmp_path / "logs" / "threshold_changes.jsonl"
+    entries = [json.loads(line) for line in log.read_text(encoding="utf-8").splitlines()]
+    assert len(entries) == 1
+    assert entries[0]["by"] == "tester" and entries[0]["reason"] == "tightening after an audit finding"
+    assert entries[0]["profile_version_from"] == "1.1" and entries[0]["profile_version_to"] == "1.2"
+    assert entries[0]["changes"] == [{"path": "thresholds.unusual_change.threshold", "old": 3.5, "new": 4.0}]
+
+
+def test_threshold_edits_are_rejected_without_a_reason_or_with_a_bad_value(tmp_path, monkeypatch):
+    monkeypatch.setattr(pl, "RUNS", tmp_path)
+    config_dir = tmp_path / "config"
+    config_dir.mkdir()
+    profile_path = config_dir / "profile.yaml"
+    profile_path.write_text((ROOT / "config" / "profile.yaml").read_text(encoding="utf-8"), encoding="utf-8")
+    (config_dir / "profile_bis.yaml").write_text((ROOT / "config" / "profile_bis.yaml").read_text(encoding="utf-8"), encoding="utf-8")
+    monkeypatch.setattr(pl, "PROFILE_PATH", profile_path)
+    before = profile_path.read_text(encoding="utf-8")
+
+    at = AppTest.from_file(str(ROOT / "app.py"), default_timeout=90)
+    at.session_state["page"] = "settings"
+    at.session_state["role"] = "Control owner"
+    at.session_state["user"] = "tester"
+    at.run()
+    at.number_input(key="th_thresholds.unusual_change.threshold").set_value(4.0)
+    next(b for b in at.button if b.label == "Enregistrer les réglages").click().run()
+    assert not at.exception and at.error  # reason is required: nothing is saved
+    assert profile_path.read_text(encoding="utf-8") == before
+
+    at.text_area(key="threshold_reason").set_value("a reason")
+    at.number_input(key="th_expected_rows").set_value(-5)
+    next(b for b in at.button if b.label == "Enregistrer les réglages").click().run()
+    assert not at.exception and at.error  # a negative row count is rejected before anything is written
+    assert profile_path.read_text(encoding="utf-8") == before
