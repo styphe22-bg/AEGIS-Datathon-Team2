@@ -60,6 +60,8 @@ def test_every_page_and_a_decision_in_the_app(tmp_path, monkeypatch):
             screen.session_state["lang"], screen.session_state["page"] = language, page
             screen.run()
             assert not screen.exception, (language, page, screen.exception)
+    at.session_state["run_name"] = out.name  # pick the run before opening it, like a real user would
+    at.run()
     at.sidebar.selectbox(key="role").set_value("Business reviewer").run()
     at.sidebar.button(key="nav_review").click().run()
     at.sidebar.text_input(key="user").set_value("tester").run()
@@ -76,8 +78,11 @@ def test_work_queue_opens_review_and_decision_moves_on(tmp_path, monkeypatch):
     monkeypatch.setattr(pl, "RUNS", tmp_path)
     out = pl.run_pipeline(ROOT / "data" / "test.csv", runs_root=tmp_path)
     alerts = pl.load_run(out)["alerts"]
-    at = AppTest.from_file(str(ROOT / "app.py"), default_timeout=90).run()
-    assert at.session_state["page"] == "queue" and not at.exception  # opens on the work queue when a run exists
+    at = AppTest.from_file(str(ROOT / "app.py"), default_timeout=90)
+    at.session_state["run_name"] = out.name  # simulate a user picking the run from the sidebar
+    at.session_state["page"] = "queue"
+    at.run()
+    assert at.session_state["page"] == "queue" and not at.exception
     next(b for b in at.button if b.label == "Traiter la plus urgente").click().run()
     assert at.session_state["page"] == "review" and at.session_state["review_alert"] == alerts[0]["alert_id"]
     next(b for b in at.button if b.label == "Suivante →").click().run()
@@ -113,7 +118,9 @@ def test_empty_state_offers_a_demo_run_and_charts_render(tmp_path, monkeypatch):
 def test_confirmations_and_grouped_menu(tmp_path, monkeypatch):
     monkeypatch.setattr(pl, "RUNS", tmp_path)
     out = pl.run_pipeline(ROOT / "data" / "test.csv", runs_root=tmp_path)
-    at = AppTest.from_file(str(ROOT / "app.py"), default_timeout=90).run()
+    at = AppTest.from_file(str(ROOT / "app.py"), default_timeout=90)
+    at.session_state["run_name"] = out.name  # simulate a user picking the run from the sidebar
+    at.run()
     at.sidebar.selectbox(key="role").set_value("Business reviewer").run()
     at.sidebar.button(key="nav_review").click().run()
     assert at.session_state["page"] == "review"
@@ -140,9 +147,10 @@ def test_confirmations_and_grouped_menu(tmp_path, monkeypatch):
 
 def test_merged_pages_still_open_through_their_old_names(tmp_path, monkeypatch):
     monkeypatch.setattr(pl, "RUNS", tmp_path)
-    pl.run_pipeline(ROOT / "data" / "test.csv", runs_root=tmp_path)
+    out = pl.run_pipeline(ROOT / "data" / "test.csv", runs_root=tmp_path)
     for old, new in [("alerts", "queue"), ("history", "evidence")]:
         at = AppTest.from_file(str(ROOT / "app.py"), default_timeout=90)
+        at.session_state["run_name"] = out.name  # simulate a user picking the run from the sidebar
         at.session_state["page"] = old
         at.run()
         assert not at.exception and at.session_state["page"] == new
@@ -168,7 +176,10 @@ def _with_extras(monkeypatch, *, impact=False, gaps=False):
 def test_method_filter_and_impact_sort_in_the_work_queue(tmp_path, monkeypatch):
     monkeypatch.setattr(pl, "RUNS", tmp_path)
     out = pl.run_pipeline(ROOT / "data" / "test.csv", runs_root=tmp_path)
-    at = AppTest.from_file(str(ROOT / "app.py"), default_timeout=90).run()
+    at = AppTest.from_file(str(ROOT / "app.py"), default_timeout=90)
+    at.session_state["run_name"] = out.name  # simulate a user picking the run from the sidebar
+    at.session_state["page"] = "queue"
+    at.run()
     assert "Méthode" in [m.label for m in at.multiselect]  # the filter exists on both tabs
     assert [m.label for m in at.multiselect].count("Méthode") == 2
     assert [s.label for s in at.selectbox].count("Trier par") == 2  # detect_all provides impact: sort choice on both tabs
@@ -179,7 +190,10 @@ def test_method_filter_and_impact_sort_in_the_work_queue(tmp_path, monkeypatch):
     assert pl.load_run(out)["alerts"][[a["alert_id"] for a in pl.load_run(out)["alerts"]].index(first)]["method"] == "M4_PEER"
     # with an impact provided by the detection, the sort choice appears and orders by impact
     _with_extras(monkeypatch, impact=True)
-    at = AppTest.from_file(str(ROOT / "app.py"), default_timeout=90).run()
+    at = AppTest.from_file(str(ROOT / "app.py"), default_timeout=90)
+    at.session_state["run_name"] = out.name
+    at.session_state["page"] = "queue"
+    at.run()
     assert [s for s in at.selectbox if s.label == "Trier par"]
     at.selectbox(key="q_sort").set_value("impact").run()
     assert not at.exception
@@ -190,11 +204,17 @@ def test_method_filter_and_impact_sort_in_the_work_queue(tmp_path, monkeypatch):
 
 def test_evidence_gap_alerts_are_shown(tmp_path, monkeypatch):
     monkeypatch.setattr(pl, "RUNS", tmp_path)
-    pl.run_pipeline(ROOT / "data" / "test.csv", runs_root=tmp_path)
-    at = AppTest.from_file(str(ROOT / "app.py"), default_timeout=90).run()
+    out = pl.run_pipeline(ROOT / "data" / "test.csv", runs_root=tmp_path)
+    at = AppTest.from_file(str(ROOT / "app.py"), default_timeout=90)
+    at.session_state["run_name"] = out.name  # simulate a user picking the run from the sidebar
+    at.session_state["page"] = "queue"
+    at.run()
     assert not [m for m in at.markdown if "preuves manquantes" in m.value]  # nothing to show when the pack is complete
     _with_extras(monkeypatch, gaps=True)
-    at = AppTest.from_file(str(ROOT / "app.py"), default_timeout=90).run()
+    at = AppTest.from_file(str(ROOT / "app.py"), default_timeout=90)
+    at.session_state["run_name"] = out.name
+    at.session_state["page"] = "queue"
+    at.run()
     assert [m for m in at.markdown if "1 alerte(s) de preuves manquantes (AN08)" in m.value]
     at.session_state["page"] = "evidence"
     at.run()
@@ -207,6 +227,7 @@ def test_settings_log_history_and_review_time_screens(tmp_path, monkeypatch):
     aid = pl.load_run(out)["alerts"][0]["alert_id"]
     pl.add_review(out, aid, "Expected movement", "tester", "known event", review_seconds=42)
     at = AppTest.from_file(str(ROOT / "app.py"), default_timeout=90)
+    at.session_state["run_name"] = out.name  # simulate a user picking the run from the sidebar
     at.session_state["page"] = "settings"
     at.run()
     assert not at.exception

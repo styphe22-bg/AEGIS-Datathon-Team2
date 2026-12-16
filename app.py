@@ -219,8 +219,9 @@ def step_alert(ids, delta):
 
 # ------------------------------------------------------------------ sidebar
 ui.style()
-if "page" not in st.session_state:  # open on the work queue as soon as there is a run
-    st.session_state["page"] = "queue" if pl.list_runs() else "home"
+NO_RUN = T("(aucune analyse sélectionnée)", "(no run selected)")
+if "page" not in st.session_state:  # start on a clean, empty screen; old runs stay in the list below, nothing pre-opens
+    st.session_state["page"] = "home"
 st.session_state["page"] = PAGE_ALIASES.get(st.session_state["page"], st.session_state["page"])
 st.sidebar.markdown("## AEGIS")
 st.sidebar.radio("Langue / Language", ["Français", "English"], horizontal=True, key="lang")
@@ -233,13 +234,29 @@ with st.sidebar.expander(T("Ma session", "My session"), expanded=True):
                          help=T("Les rôles sont déclarés, sans authentification (limite du MVP).", "Roles are declared, not authenticated (MVP limit)."))
     if runs:
         names = [p.name for p in runs]
+        options = [NO_RUN] + names
         if st.session_state.get("_show_run") in names:  # a run just finished: show it (set before the widget exists)
             st.session_state["run_name"] = st.session_state.pop("_show_run")
-        if st.session_state.get("run_name") not in names:
-            st.session_state["run_name"] = names[0]
-        chosen = st.selectbox(T("Analyse affichée", "Run shown"), names, key="run_name")
-        run = pl.load_run(pl.RUNS / chosen)
-        st.caption(T("Fichier : ", "Dataset: ") + str(run["source"].get("dataset_file", "?")))
+        if st.session_state.get("run_name") not in options:  # new session: nothing pre-selected, never an old run by surprise
+            st.session_state["run_name"] = NO_RUN
+        chosen = st.selectbox(T("Analyse affichée", "Run shown"), options, key="run_name")
+        if chosen != NO_RUN:
+            run = pl.load_run(pl.RUNS / chosen)
+            st.caption(T("Fichier : ", "Dataset: ") + str(run["source"].get("dataset_file", "?")))
+
+            def _finish_run():
+                # Runs as an on_click callback, i.e. before the widgets are
+                # re-instantiated on the next script run, so it is safe to
+                # reset the "run_name" selectbox's state here.
+                st.session_state["run_name"] = NO_RUN
+                st.session_state["page"] = "home"
+
+            st.button(
+                T("Terminer : revenir à l'accueil", "Finish: back to home"),
+                width="stretch",
+                key="finish_run",
+                on_click=_finish_run,
+            )
 for group, members in MENU:
     shown = [p for p in members if p in ROLE_PAGES.get(role, set(PAGES))]
     if not shown:
@@ -273,7 +290,10 @@ if run is None and page not in ("home", "run", "controls", "settings"):
         try:
             with st.spinner(T("Analyse en cours…", "Running…")):
                 out = pl.run_pipeline(ROOT / "data" / "test.csv", started_by=user or "demo")
-            st.session_state.update(page="queue", run_name=out.name)
+            # Use the "_show_run" sentinel (not "run_name" directly): the
+            # sidebar's run selector widget is already instantiated by now,
+            # so its session-state key cannot be reassigned in this script run.
+            st.session_state.update(page="queue", _show_run=out.name)
             st.rerun()
         except pl.RunStopped as e:
             st.error(str(e))
