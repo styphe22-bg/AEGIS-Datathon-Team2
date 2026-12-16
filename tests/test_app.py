@@ -60,8 +60,8 @@ def test_every_page_and_a_decision_in_the_app(tmp_path, monkeypatch):
             screen.session_state["lang"], screen.session_state["page"] = language, page
             screen.run()
             assert not screen.exception, (language, page, screen.exception)
-    at.sidebar.button(key="nav_review").click().run()
     at.sidebar.selectbox(key="role").set_value("Business reviewer").run()
+    at.sidebar.button(key="nav_review").click().run()
     at.sidebar.text_input(key="user").set_value("tester").run()
     at.text_area(key="reason").set_value("checked against the source")
     at.text_input(key="action").set_value("reload the file")
@@ -114,9 +114,9 @@ def test_confirmations_and_grouped_menu(tmp_path, monkeypatch):
     monkeypatch.setattr(pl, "RUNS", tmp_path)
     out = pl.run_pipeline(ROOT / "data" / "test.csv", runs_root=tmp_path)
     at = AppTest.from_file(str(ROOT / "app.py"), default_timeout=90).run()
+    at.sidebar.selectbox(key="role").set_value("Business reviewer").run()
     at.sidebar.button(key="nav_review").click().run()
     assert at.session_state["page"] == "review"
-    at.sidebar.selectbox(key="role").set_value("Business reviewer").run()
     at.sidebar.text_input(key="user").set_value("tester").run()
     # an incomplete decision is refused before any confirmation is offered
     next(b for b in at.button if b.label == "Vérifier la décision").click().run()
@@ -129,6 +129,7 @@ def test_confirmations_and_grouped_menu(tmp_path, monkeypatch):
     at.button(key="decision_edit").click().run()
     assert "pending" not in at.session_state and pl.load_run(out)["reviews"] == []
     # replay: asks first, and cancelling starts nothing
+    at.sidebar.selectbox(key="role").set_value("Internal reviewer or auditor").run()
     at.sidebar.button(key="nav_evidence").click().run()
     at.sidebar.selectbox(key="role").set_value("Production analyst").run()
     next(b for b in at.button if b.label == "Rejouer cette analyse").click().run()
