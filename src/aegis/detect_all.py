@@ -41,6 +41,7 @@ METHOD_LABELS = {
     "M5_CUSUM": ("CUSUM (changement durable)", "CUSUM (lasting shift)"),
     "M6_ISOLATION_FOREST": ("Isolation Forest (apprentissage automatique)", "Isolation Forest (machine learning)"),
     "M7_ROLLING_AVERAGE": ("Écart à la moyenne glissante", "Gap to rolling average"),
+    "M8_POINT_CHANGE": ("Variation en points (séries à valeurs négatives)", "Change in points (series with negative values)"),
 }
 CODE_METHOD = {"AN01": "M1_RULES", "AN02": "M1_RULES", "AN03": "M3_MEDIAN_MAD", "AN09": "M5_CUSUM",
                "ML01": "M6_ISOLATION_FOREST", "AN10": "M7_ROLLING_AVERAGE"}
@@ -55,6 +56,7 @@ DEFAULTS = {
     "leo_rules": {"enabled": True},
     "rolling_average": {"enabled": True, "window": 8, "min_history": 6, "threshold_pct": 15.0,
                         "high_from_pct": 30.0, "min_abs_mean": 10.0},
+    "point_change": {"enabled": True},
 }
 
 
@@ -207,6 +209,54 @@ def rolling_average(meta: dict, cfg: dict) -> list[dict]:
     return out
 
 
+def point_change(clean: dict, meta: dict, profile: dict, cfg: dict) -> list[dict]:
+    """M8. The Median/MAD check (M3) works on log changes, so it cannot read a series that is zero or
+    negative at some quarter (the BIS credit-to-GDP gaps). For those series only, apply the same robust
+    z-score to the change in points. A jump followed at once by an opposite jump is one spike (AN03)."""
+    u = profile["thresholds"]["unusual_change"]
+    w, need = int(cfg.get("window", u["window"])), int(cfg.get("min_history", u["min_history"]))
+    thr, high = float(cfg.get("threshold", u["threshold"])), float(cfg.get("high_from", u["high_from"]))
+    out = []
+    for sid in sorted(clean):
+        vals = clean[sid]
+        if all(v > 0 for v in vals.values()):
+            continue                      # positive series are already read by M3
+        qs = sorted(vals, key=det.q_index)
+        ch = {cur: vals[cur] - vals[prev] for prev, cur in zip(qs, qs[1:]) if det.q_index(cur) - det.q_index(prev) == 1}
+        keys = sorted(ch, key=det.q_index)
+        jumps = []
+        for i, q in enumerate(keys):
+            hist = [ch[k] for k in keys[max(0, i - w):i]]
+            if len(hist) < need:
+                continue
+            med, sd = det.robust(hist)
+            if sd and abs((ch[q] - med) / sd) > thr:
+                jumps.append({"q": q, "z": (ch[q] - med) / sd, "med": med, "sd": sd, "chg": ch[q]})
+        skip = set()
+        for a, j in enumerate(jumps):
+            if a in skip:
+                continue
+            nxt = jumps[a + 1] if a + 1 < len(jumps) else None
+            back = bool(nxt and det.q_index(nxt["q"]) - det.q_index(j["q"]) == 1 and (nxt["z"] > 0) != (j["z"] > 0)
+                        and j["chg"] and 0.5 <= abs(nxt["chg"] / j["chg"]) <= 2)
+            if back:
+                skip.add(a + 1)
+            f = {"observed_change_pct": det.r4(j["chg"]), "typical_change_pct": det.r4(j["med"]),
+                 "robust_sd_pct": det.r4(j["sd"]), "window": w, "change_unit": "points"}
+            if back:
+                f["reversal_in"] = nxt["q"]
+            obs = [(q, vals[q]) for q in qs if det.q_index(j["q"]) - 4 <= det.q_index(q) <= det.q_index(j["q"]) + 1]
+            m = meta[sid]
+            out.append({
+                "alert_id": f"AN03-{sid}-{j['q'].replace('-', '')}", "series_id": sid, "country": m["country"],
+                "country_name": m["country_name"], "measure": m["measure"], "period": j["q"], "periods": [j["q"]],
+                "value": vals[j["q"]], "method": "M8_POINT_CHANGE", "control": "DT-01", "score": det.r4(abs(j["z"])),
+                "threshold": thr, "severity": "High" if (abs(j["z"]) >= high or back) else "Medium", "reason_code": "AN03",
+                "factors": f, "observations": [list(o) for o in obs], "status": "New",
+            })
+    return out
+
+
 # ---------------------------------------------------------------------------------------------
 # merge, link, impact, rank
 # ---------------------------------------------------------------------------------------------
@@ -256,7 +306,9 @@ def _link_and_rank(alerts: list[dict], version: str) -> list[dict]:
         t = a["threshold"]
         return a["score"] / (t or 1) if _num(t) and _num(a["score"]) else 0
 
-    ordered = sorted(alerts, key=lambda a: (SEVERITY_ORDER[a["severity"]], -a["n_methods"], -a["impact"], -ratio(a), a["alert_id"]))
+    # data-quality alerts (missing, duplicate, stale, out of limits) have no measurable impact: rank them first, since they are fixed at the source
+    ordered = sorted(alerts, key=lambda a: (a["reason_code"] not in NOT_A_MOVEMENT, SEVERITY_ORDER[a["severity"]], -a["n_methods"],
+                                            -a["impact"], -ratio(a), a["alert_id"]))
     for i, a in enumerate(ordered, 1):
         a["rank"] = i
     return ordered
@@ -315,6 +367,8 @@ def detect_all(dq_alerts, clean, meta, profile, run_id="RUN") -> tuple[list[dict
     alerts = _merge(alerts, leo_alerts)
     alerts = _merge(alerts, run("M7_ROLLING_AVERAGE", lambda: rolling_average(meta, cfg["rolling_average"]),
                                 cfg["rolling_average"]["enabled"]))
+    alerts = _merge(alerts, run("M8_POINT_CHANGE", lambda: point_change(clean, meta, profile, cfg["point_change"]),
+                                cfg["point_change"]["enabled"]))
     ranked = _link_and_rank(alerts, report["config_version"])
     by_method = {}
     for a in ranked:

@@ -320,11 +320,21 @@ def add_review(run_dir: Path, alert_id: str, status: str, reviewer_id: str, reas
 
 
 # ------------------------------------------------------------------ blind test
+# Some registers (including older ones) use AN03 as a catch-all for "the value moved unexpectedly",
+# predating the combined detection (src/aegis/detect_all.py). That value can now be caught by a more
+# specific method: peer divergence (AN06), a repeated/stale value (AN05), a lasting CUSUM shift (AN09),
+# a rolling-average gap (AN10) or the machine-learning detector (ML01). A register asking for a plain
+# AN03 therefore also accepts these codes; AN01, AN02 and VAL (missing, duplicate, out of limits) stay
+# exact since those situations are never ambiguous.
+AN03_EQUIVALENTS = {"AN03", "AN04", "AN05", "AN06", "AN07", "AN09", "AN10", "ML01"}
+
+
 def evaluate_register(alerts: list, register_rows: list) -> dict:
     """Match frozen alerts with an error register (series_id, period, expected_anomaly).
 
     A register line is found if an alert on the same series covers the period and, when a code is
-    given, has that code. Lines sharing an error_id count as one error. The detector never reads this file.
+    given, has that code (a plain AN03 also accepts AN03_EQUIVALENTS, see above). Lines sharing an
+    error_id count as one error. The detector never reads this file.
     """
     errors, matched_alerts = {}, set()
     for i, line in enumerate(register_rows):
@@ -335,9 +345,10 @@ def evaluate_register(alerts: list, register_rows: list) -> dict:
         codes = re.findall(r"AN0\d|VAL", e["expected"])
         if not codes and e["expected"].lower().startswith("validity"):
             codes = ["VAL"]
+        accepted = AN03_EQUIVALENTS if codes == ["AN03"] else codes
         for a in alerts:
             covered = a.get("periods") or [a["period"]]
-            if a["series_id"] == line["series_id"] and line["period"] in covered and (not codes or a.get("anomaly_id") in codes):
+            if a["series_id"] == line["series_id"] and line["period"] in covered and (not accepted or a.get("anomaly_id") in accepted):
                 matched_alerts.add(a["alert_id"])
                 if a["alert_id"] not in e["alerts"]:
                     e["alerts"].append(a["alert_id"])

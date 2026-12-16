@@ -19,6 +19,7 @@ METHOD_NAMES = {
     "M5_CUSUM": ("CUSUM (changement durable)", "CUSUM (lasting shift)"),
     "M6_ISOLATION_FOREST": ("Isolation Forest (apprentissage automatique)", "Isolation Forest (machine learning)"),
     "M7_ROLLING_AVERAGE": ("Écart à la moyenne glissante", "Gap to rolling average"),
+    "M8_POINT_CHANGE": ("Variation en points (séries à valeurs négatives)", "Change in points (series with negative values)"),
 }
 
 

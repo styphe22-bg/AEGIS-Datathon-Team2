@@ -1,13 +1,14 @@
 [theme]
 base="light"
-primaryColor="#4f46e5"
-backgroundColor="#ffffff"
-secondaryBackgroundColor="#eef2ff"
-textColor="#14213d"
+primaryColor="#E9041E"
+backgroundColor="#FFFFFF"
+secondaryBackgroundColor="#F5F5F5"
+textColor="#1A1A1A"
+font="sans serif"
 [theme.sidebar]
-backgroundColor="#14213d"
-secondaryBackgroundColor="#24345c"
-textColor="#f1f5ff"
-primaryColor="#2dd4bf"
+backgroundColor="#F5F5F5"
+secondaryBackgroundColor="#EAEAEA"
+textColor="#1A1A1A"
+primaryColor="#E9041E"
 [browser]
 gatherUsageStats=false

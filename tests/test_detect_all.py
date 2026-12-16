@@ -33,7 +33,8 @@ def test_every_method_runs_and_contributes(prepared):
     alerts, report = run_all(prepared)
     assert report["warnings"] == []
     assert all(m["status"] == "ok" for m in report["methods"].values())
-    assert set(report["alerts_by_method"]) == set(da.METHOD_LABELS)   # M1..M7 all produced alerts
+    # M1..M7 all produce alerts on the prototype data; M8 only reads series with negative values (BIS gaps)
+    assert set(report["alerts_by_method"]) == set(da.METHOD_LABELS) - {"M8_POINT_CHANGE"}
 
 
 def test_alert_fields_ids_and_rank(prepared):
@@ -84,3 +85,21 @@ def test_rolling_average_flags_a_jump_and_skips_series_around_zero():
     out = da.rolling_average(meta, cfg)
     assert [a["series_id"] for a in out] == ["JUMP"] and out[0]["period"] == q(15)
     assert out[0]["severity"] == "High" and out[0]["factors"]["deviation_pct"] == pytest.approx(40.0)
+
+
+def test_point_change_reads_series_that_cross_zero():
+    """M8: a one-quarter spike on a series with negative values (credit-to-GDP gap) is found; M3 cannot read it."""
+    profile = yaml.safe_load((ROOT / "config" / "profile.yaml").read_text(encoding="utf-8"))
+    quarters = [det.q_name(det.q_index("2014-Q1") + i) for i in range(40)]
+    base = [8.0 - 0.9 * i for i in range(40)]            # smooth decline from +8 to about -27, crossing zero
+    spike_at = 30
+    values = dict(zip(quarters, base))
+    values[quarters[spike_at]] += 12.0                    # injected one-quarter spike
+    clean = {"GAP_X": values}
+    meta = {"GAP_X": {"country": "FR", "country_name": "France", "measure": "gap", "values": values}}
+    cfg = da.settings(profile)["point_change"]
+    found = da.point_change(clean, meta, profile, cfg)
+    assert [a["period"] for a in found] == [quarters[spike_at]]
+    assert found[0]["reason_code"] == "AN03" and found[0]["method"] == "M8_POINT_CHANGE"
+    positive = {"P": {q: 100.0 + i for i, q in enumerate(quarters)}}
+    assert da.point_change(positive, {"P": meta["GAP_X"]}, profile, cfg) == []   # positive series stay with M3

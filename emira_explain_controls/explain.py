@@ -78,9 +78,10 @@ def full_text(code: str, a: dict) -> str:
                 + stated(f.get("excluded"), "It was excluded from detection. ", "It was kept for detection. ")
                 + "Check the source value and its unit.")
     if code == "AN03":
-        return (f"{who}: the change in {period} is {fmt(f['observed_change_pct'])} % against a typical "
-                f"{fmt(f['typical_change_pct'])} % over the previous {fmt(f['window'])} quarters (robust spread "
-                f"{fmt(f['robust_sd_pct'])} %). Its score of {score} exceeds the alert limit of {thr}"
+        unit = f.get("change_unit", "%")
+        return (f"{who}: the change in {period} is {fmt(f['observed_change_pct'])} {unit} against a typical "
+                f"{fmt(f['typical_change_pct'])} {unit} over the previous {fmt(f['window'])} quarters (robust spread "
+                f"{fmt(f['robust_sd_pct'])} {unit}). Its score of {score} exceeds the alert limit of {thr}"
                 + (f", and the value reverses in {f['reversal_in']}" if f.get("reversal_in") else "")
                 + ". The score is not a percentage or proof of an error.")
     if code == "AN04":

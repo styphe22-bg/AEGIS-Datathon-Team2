@@ -51,6 +51,14 @@ ROLE_NAMES = {
     "Control owner": ("Responsable des contrôles", "consulte règles et seuils", "reads rules and thresholds"),
     "Model or data specialist": ("Spécialiste données et modèles", "analyse les méthodes", "studies the methods"),
     "Internal reviewer or auditor": ("Auditeur interne", "vérifie et rejoue", "verifies and replays")}
+# Pages each role sees in the sidebar; "home" is always included so everyone can reach the instructions.
+ROLE_PAGES = {
+    "Production analyst": {"home", "run", "queue", "overview", "quality"},
+    "Business reviewer": {"home", "queue", "review", "overview"},
+    "Control owner": {"home", "settings", "controls", "quality"},
+    "Model or data specialist": {"home", "overview", "quality", "blind"},
+    "Internal reviewer or auditor": {"home", "evidence", "quality", "blind", "overview"},
+}
 
 
 def table(df, **kw):
@@ -100,7 +108,7 @@ def styled(df):
     stat = {ui.status_label(k): v for k, v in ui.STATUS_COLORS.items()}
 
     def paint(mapping):
-        return lambda v: f"background-color:{mapping[v]};color:white;font-weight:600" if v in mapping else ""
+        return lambda v: f"background-color:{mapping[v]}26;color:{ui.RED if mapping[v] == ui.RED else ui.NAVY};font-weight:700" if v in mapping else ""
 
     out = df.style
     if "severity" in df:
@@ -157,7 +165,7 @@ def peer_chart(run, alert):
             continue
         mine = sid == alert["series_id"]
         fig.add_trace(go.Scatter(x=g.period, y=g.value / g.value.iloc[0] * 100, mode="lines+markers" if mine else "lines",
-                                 name=str(g.country_name.iloc[0]), line={"color": ui.INDIGO if mine else "#b6c0d4", "width": 4 if mine else 1.5},
+                                 name=str(g.country_name.iloc[0]), line={"color": ui.ROSE if mine else "#CFCFCF", "width": 4 if mine else 1.5},
                                  opacity=1 if mine else .8))
     fig.update_xaxes(type="category", categoryorder="category ascending")
     fig.update_yaxes(title=T("indice, 100 = début de la période", "index, 100 = start of the period"))
@@ -172,10 +180,10 @@ def series_chart(run, alert):
     fig = go.Figure()
     if xs:
         fig.add_trace(go.Scatter(x=xs, y=hi, mode="lines", line={"width": 0}, hoverinfo="skip", showlegend=False))
-        fig.add_trace(go.Scatter(x=xs, y=lo, mode="lines", line={"width": 0}, fill="tonexty", fillcolor="rgba(13,148,136,.16)",
+        fig.add_trace(go.Scatter(x=xs, y=lo, mode="lines", line={"width": 0}, fill="tonexty", fillcolor="rgba(126,126,126,.16)",
                                  name=T("Plage attendue", "Expected range"), hoverinfo="skip"))
     fig.add_trace(go.Scatter(x=one.period, y=one.value, mode="lines+markers", name=T("Valeurs", "Values"),
-                               line={"color": ui.INDIGO, "width": 3}, fill="tozeroy", fillcolor="rgba(79,70,229,.08)"))
+                               line={"color": ui.INDIGO, "width": 3}, fill="tozeroy", fillcolor="rgba(233,4,30,.06)"))
     flagged = alert.get("periods") or [alert["period"]]
     hit = one[one.period.isin(flagged)]
     fig.add_trace(go.Scatter(x=hit.period, y=hit.value, mode="markers", name=T("Points signalés", "Flagged points"),
@@ -233,8 +241,11 @@ with st.sidebar.expander(T("Ma session", "My session"), expanded=True):
         run = pl.load_run(pl.RUNS / chosen)
         st.caption(T("Fichier : ", "Dataset: ") + str(run["source"].get("dataset_file", "?")))
 for group, members in MENU:
+    shown = [p for p in members if p in ROLE_PAGES.get(role, set(PAGES))]
+    if not shown:
+        continue
     st.sidebar.caption(T(*group).upper())
-    for p in members:
+    for p in shown:
         st.sidebar.button(f":material/{ICONS[p]}: " + T(*PAGE_NAMES[p]), key=f"nav_{p}", on_click=go_to, args=(p,), width="stretch",
                           type="primary" if st.session_state["page"] == p else "secondary")
 page = st.session_state["page"]
@@ -276,7 +287,7 @@ if page == "home":
     ui.box(T("À quoi sert AEGIS ?", "What is AEGIS for?"),
            T("Il repère les valeurs suspectes dans les données de crédit publiées par la BIS, explique pourquoi, laisse une personne décider, "
              "puis garde la preuve de tout ce qui a été fait.",
-             "It spots suspicious values in BIS credit data, explains why, lets a person decide, then keeps proof of everything done."), ui.TEAL)
+             "It spots suspicious values in BIS credit data, explains why, lets a person decide, then keeps proof of everything done."), ui.INDIGO)
     st.subheader(T("Les six étapes", "The six stages"))
     ui.steps()
     st.subheader(T("Utiliser l'application en trois gestes", "Use the application in three moves"))
@@ -284,7 +295,7 @@ if page == "home":
     for col, (title, text, color, target, who, label) in zip(c, [
             (T("1. Analyser", "1. Analyse"), T("Lancez l'analyse d'un fichier.", "Run the analysis of a file."), ui.INDIGO, "run", "Production analyst", T("Lancer", "Run")),
             (T("2. Décider", "2. Decide"), T("Traitez les alertes une par une.", "Handle alerts one by one."), ui.ROSE, "review", "Business reviewer", T("Revoir", "Review")),
-            (T("3. Prouver", "3. Prove"), T("Vérifiez et téléchargez le dossier.", "Check and download the pack."), ui.TEAL, "evidence", "Internal reviewer or auditor", T("Vérifier", "Verify"))]):
+            (T("3. Prouver", "3. Prove"), T("Vérifiez et téléchargez le dossier.", "Check and download the pack."), ui.INDIGO, "evidence", "Internal reviewer or auditor", T("Vérifier", "Verify"))]):
         ui.box(title, text, color, col)
         col.button(label, on_click=go_to, args=(target, who), width="stretch", key=f"go_{target}")
     st.subheader(T("Où trouver quoi (trois clics au plus)", "Where to find what (three clicks at most)"))
@@ -296,7 +307,7 @@ if page == "home":
             (g1, T("Alerte", "Alert"), T("Un point à examiner. Ce n'est pas une erreur prouvée.", "A point to examine, not a proven error."), ui.INDIGO),
             (g2, T("Gravité", "Severity"), T("Élevée : à traiter en premier. Moyenne : à vérifier ensuite.", "High: handle first. Medium: check next."), ui.ROSE),
             (g1, T("Score et seuil", "Score and threshold"), T("Le score mesure l'écart. Au-delà du seuil, une alerte est créée.", "The score measures the gap. Above the threshold, an alert is raised."), ui.VIOLET),
-            (g2, "SHA-256", T("Empreinte d'un fichier : si le fichier change, l'empreinte change.", "A file fingerprint: if the file changes, so does the fingerprint."), ui.TEAL)]:
+            (g2, "SHA-256", T("Empreinte d'un fichier : si le fichier change, l'empreinte change.", "A file fingerprint: if the file changes, so does the fingerprint."), ui.INDIGO)]:
         ui.box(term, text, color, col)
 
 elif page == "queue":
@@ -390,7 +401,7 @@ elif page == "overview":
         with t_geo:
             st.subheader(T("Où se concentrent les alertes ? (pays et type)", "Where are the alerts? (country and type)"))
             pivot = pd.crosstab(df.country, df.type)
-            st.plotly_chart(ui.plot(px.imshow(pivot, text_auto=True, aspect="auto", color_continuous_scale=["#f1f5ff", "#8b5cf6", "#14213d"],
+            st.plotly_chart(ui.plot(px.imshow(pivot, text_auto=True, aspect="auto", color_continuous_scale=["#FFFFFF", "#F6B3BA", "#E9041E"],
                                               labels={"x": "", "y": "", "color": T("alertes", "alerts")}), 330), width="stretch")
         with t_time:
             st.subheader(T("Quand ont-elles eu lieu ?", "When did they happen?"))
@@ -410,6 +421,12 @@ elif page == "run":
     steps_slot = st.empty()
     with steps_slot.container():
         ui.steps()
+    if run is not None:
+        ui.box(T("Une analyse existe déjà", "A run already exists"),
+               T(f"{run['dir'].name} : {len(run['alerts'])} alerte(s). Cette page sert à lancer une NOUVELLE analyse ; pour revoir celle-ci, "
+                 "allez dans File de travail (le fichier téléversé ici est réinitialisé à chaque fois, sans que rien ne soit perdu).",
+                 f"{run['dir'].name}: {len(run['alerts'])} alert(s). This page starts a NEW run; to see that one again, go to Work queue "
+                 "(the file uploaded here resets every time you come back, without losing anything)."), ui.INDIGO)
     if role != "Production analyst":
         ui.box(T("Changez de rôle pour lancer une analyse", "Change role to start a run"),
                T("Seul l'analyste de production peut la lancer.", "Only the Production analyst can start it."), ui.VIOLET)
@@ -500,8 +517,12 @@ elif page == "review":
         with st.expander(T("Valeurs et détails du calcul", "Observations and calculation details")):
             st.dataframe(pd.DataFrame([[str(x) for x in o] for o in a["observations"]], columns=[T("trimestre ou pays", "quarter or country"), T("valeur", "value")]),
                          hide_index=True, width="stretch")
-            st.json({"reason_code": a["reason_code"], "method": a["method"], "control": a.get("control"), "factors": a["factors"],
-                     "explanation_status": a["explanation_status"], "catalogue_version": a["catalogue_version"]})
+            ui.kv_table({"reason_code": a["reason_code"], "method": ins.method_label(a["method"], ui.lang() == "Français"), "control": a.get("control"),
+                        "explanation_status": a["explanation_status"], "catalogue_version": a["catalogue_version"]}, labels={
+                "reason_code": T("Code d'anomalie", "Anomaly code"), "method": T("Méthode", "Method"), "control": T("Contrôle", "Control"),
+                "explanation_status": T("État de l'explication", "Explanation status"), "catalogue_version": T("Version du catalogue", "Catalogue version")})
+            st.caption(T("Détails du calcul (champs techniques)", "Calculation details (technical fields)"))
+            ui.kv_table(a["factors"])
         history = [r for r in run["reviews"] if r["alert_id"] == aid]
         if history:
             with st.expander(T(f"Historique des décisions ({len(history)}) : rien n'est effacé", f"Decision history ({len(history)}): nothing is erased")):
@@ -574,7 +595,8 @@ elif page == "quality":
     st.subheader(T("Résultat de chaque contrôle", "Result of each control"))
     checks = pd.DataFrame(run["checks"])
     colors = {"pass": ui.TEAL, "warning": ui.VIOLET, "fail": ui.ROSE}
-    table(checks.style.map(lambda v: f"background-color:{colors.get(v, '')};color:white;font-weight:600", subset=["status"]))
+    table(checks.style.map(lambda v: f"background-color:{colors.get(v, '#fff')}22;color:{colors.get(v, ui.NAVY)};font-weight:700" if v in colors else "",
+                           subset=["status"]))
     if run["bridge"]:
         st.subheader(T("Aucune ligne perdue : où est passée chaque ligne ?", "Every input row is accounted for"))
         b = run["bridge"]
@@ -585,7 +607,14 @@ elif page == "quality":
             ui.card(col, label, b[key], "", ui.INDIGO)
         (st.success if b["balanced"] else st.error)(T("Le compte est juste.", "Balanced") if b["balanced"] else T("Des lignes manquent.", "Not balanced"))
     st.subheader(T("Origine du fichier", "Source record"))
-    st.json(run["source"])
+    src = run["source"]
+    ui.kv_table({k: v for k, v in src.items() if k != "structure_checks"}, labels={
+        "source_url": (T("Adresse de la source", "Source address")), "download_date": T("Date de téléchargement", "Download date"),
+        "source_file_name": T("Nom du fichier source", "Source file name"), "source_sha256": T("Empreinte SHA-256 (source)", "SHA-256 (source)"),
+        "dataset_file": T("Fichier analysé", "File analysed"), "dataset_sha256": T("Empreinte SHA-256 (fichier)", "SHA-256 (file)"),
+        "dataset_role": T("Rôle du jeu de données", "Dataset role"), "schema_version": T("Version du schéma", "Schema version")})
+    st.caption(T("Le résultat de chaque contrôle (LD-01 à LD-05) est dans le tableau ci-dessus.",
+                 "The result of each control (LD-01 to LD-05) is in the table above."))
 
 elif page == "evidence":
     comp, d = run["completeness"], run["dir"]
@@ -680,7 +709,7 @@ elif page == "evidence":
             ui.box(T("Aucune analyse ne correspond aux filtres", "No run matches the filters"), "", ui.SLATE)
         else:
             table(view)
-            st.plotly_chart(ui.plot(px.bar(view.sort_values("run"), x="run", y=["alerts", "reviewed"], barmode="group", color_discrete_sequence=[ui.INDIGO, ui.TEAL]), 300), width="stretch")
+            st.plotly_chart(ui.plot(px.bar(view.sort_values("run"), x="run", y=["alerts", "reviewed"], barmode="group", color_discrete_sequence=[ui.ROSE, ui.BLUE]), 300), width="stretch")
 
 elif page == "settings":
     profile = yaml.safe_load(pl.PROFILE_PATH.read_text(encoding="utf-8"))
@@ -735,9 +764,12 @@ elif page == "controls":
     table(df[["control_id", "name", "stage", "type", "active", "severity", "owner", "reviewer_role", "validation_status"]])
     if len(df):
         cid = st.selectbox(T("Voir le détail d'un contrôle", "Detail"), list(df.control_id))
-        st.json(next(c for c in cat["controls"] if c["control_id"] == cid))
+        ui.kv_table(next(c for c in cat["controls"] if c["control_id"] == cid))
     st.subheader(T("Réglages de détection (config/profile.yaml)", "Detection settings (config/profile.yaml)"))
-    st.code(pl.PROFILE_PATH.read_text(encoding="utf-8"), language="yaml")
+    detection_profile = yaml.safe_load(pl.PROFILE_PATH.read_text(encoding="utf-8"))
+    table(pd.DataFrame(ins.settings_rows(detection_profile, ui.lang() == "Français")).drop(columns=["path"]),
+          column_config={"setting": st.column_config.Column(T("Paramètre", "Setting")), "value": st.column_config.Column(T("Valeur", "Value")),
+                         "control": st.column_config.Column(T("Contrôle", "Control"))})
 
 elif page == "blind":
     tab_blind, tab_time = st.tabs([T("Test à l'aveugle", "Blind test"), T("Temps de relecture", "Review time")])
@@ -780,7 +812,7 @@ elif page == "blind":
             ui.card(k[1], T("Temps médian", "Median time"), f"{sm['median']:.0f} s", T(f"moyenne {sm['mean']:.0f} s", f"mean {sm['mean']:.0f} s"), ui.TEAL)
             ui.card(k[2], T("9 décisions sur 10 en moins de", "9 in 10 decisions under"), f"{sm['p90']:.0f} s", T(f"le plus long : {sm['max']:.0f} s", f"longest: {sm['max']:.0f} s"), ui.VIOLET)
             ui.card(k[3], T("Dans l'objectif", "Within target"), f"{sm['within_target_pct']:.0f} %", T(f"objectif : {target} s", f"target: {target} s"), ui.BLUE)
-            fig = px.histogram(times, x="seconds", nbins=20, labels={"seconds": T("secondes par décision", "seconds per decision"), "count": T("décisions", "decisions")}, color_discrete_sequence=[ui.INDIGO])
+            fig = px.histogram(times, x="seconds", nbins=20, labels={"seconds": T("secondes par décision", "seconds per decision"), "count": T("décisions", "decisions")}, color_discrete_sequence=[ui.ROSE])
             fig.add_vline(x=target, line_dash="dash", line_color=ui.ROSE)
             st.plotly_chart(ui.plot(fig, 300), width="stretch")
             names = {"status": T("Décision", "Decision"), "reviewer": T("Relecteur", "Reviewer"), "anomaly_id": T("Type d'anomalie", "Anomaly type")}
