@@ -296,6 +296,7 @@ NO_RUN = T("(aucune analyse sélectionnée)", "(no run selected)", '(nicio anali
 if "page" not in st.session_state:  # start on a clean, empty screen; old runs stay in the list below, nothing pre-opens
     st.session_state["page"] = "home"
 st.session_state["page"] = PAGE_ALIASES.get(st.session_state["page"], st.session_state["page"])
+st.sidebar.image(str(ROOT / "assets" / "logo-societe-generale.png"), width=170)
 st.sidebar.markdown("## AEGIS")
 st.sidebar.radio("Langue / Language / Limbă", ["Français", "English", "Română"], horizontal=True, key="lang")
 runs = pl.list_runs()
